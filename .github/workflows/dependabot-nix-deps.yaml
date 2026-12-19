@@ -1,68 +1,79 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/github-workflow.json
-name: Update Nix deps for Dependabot PRs
+name: Update Nix deps for Dependabot
 
 on:
-  pull_request:
+  push:
+    branches: ['dependabot/**']
     paths:
       - '**/*.fsproj'
       - '**/Directory.Packages.props'
 
+permissions:
+  contents: read
+
 jobs:
-  update-nix-deps:
-    # Only run on Dependabot PRs from the same repository
-    if: github.actor == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+  generate:
+    if: github.actor == 'dependabot[bot]' && !github.event.deleted
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@1d87d45818068401a10cf16bdc5f00b24994a83f
+      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: smaug123
+          skipPush: true
+      - name: Refresh NuGet dependencies
+        run: |
+          nix build .#default.fetch-deps
+          ./result nix/deps.json
+      - name: Check for changes
+        id: diff
+        run: |
+          if ! git diff --quiet -- nix/deps.json; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          name: nix-deps
+          path: nix/deps.json
+          if-no-files-found: error
+          retention-days: 1
+
+  # Never run the branch's code on the runner holding the App credentials.
+  publish:
+    needs: generate
+    if: github.actor == 'dependabot[bot]' && needs.generate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: nix-deps
+          path: generated
+      - name: Prepare a single-file commit against the original branch tip
+        run: |
+          jq -e -s 'length == 1 and (.[0] | type == "array")' generated/deps.json > /dev/null
+          base64 -w0 generated/deps.json > deps.b64
+          jq -n --rawfile contents deps.b64 '{
+            query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
+            variables: {input: {
+              branch: {repositoryNameWithOwner: env.GITHUB_REPOSITORY, branchName: env.GITHUB_REF_NAME},
+              expectedHeadOid: env.GITHUB_SHA,
+              message: {headline: "Update nix/deps.json for Dependabot changes"},
+              fileChanges: {additions: [{path: "nix/deps.json", contents: $contents}]}
+            }}
+          }' > commit.json
       - name: Create token
-        id: generate-token
+        id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           app-id: ${{ secrets.DEPS_UPDATER_CLIENT_APP_ID }}
           private-key: ${{ secrets.DEPS_UPDATER_PRIVATE_KEY }}
-
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          token: ${{ steps.generate-token.outputs.token }}
-          fetch-depth: 0
-
-      - name: Get GitHub App bot user ID
-        id: get-user-id
+          permission-contents: write
+      - name: Commit the updated dependency list
         env:
-          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
-        run: echo "user-id=$(gh api '/users/${{ steps.generate-token.outputs.app-slug }}[bot]' --jq .id)" >> "$GITHUB_OUTPUT"
-
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@1d87d45818068401a10cf16bdc5f00b24994a83f # main
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build fetch-deps
-        run: nix build ".#default.fetch-deps"
-
-      - name: Run fetch-deps
-        run: |
-          set -o pipefail
-          ./result nix/deps.json
-
-      - name: Check for changes
-        id: git-check
-        run: |
-          if git diff --quiet nix/deps.json; then
-            echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            echo "changed=true" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Commit and push
-        if: steps.git-check.outputs.changed == 'true'
-        run: |
-          git config user.name "${{ steps.generate-token.outputs.app-slug }}[bot]"
-          git config user.email "${{ steps.get-user-id.outputs.user-id }}+${{ steps.generate-token.outputs.app-slug }}[bot]@users.noreply.github.com"
-          git add nix/deps.json
-          git commit -m "Update nix/deps.json for Dependabot changes"
-          git push
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api graphql --input commit.json --jq '.data.createCommitOnBranch.commit.url'
