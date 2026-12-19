@@ -14,7 +14,10 @@
     flake-utils.lib.eachDefaultSystem (system: let
       pkgs = nixpkgs.legacyPackages.${system};
       pname = "WoofWare.Myriad.Plugins";
-      dotnet-sdk = pkgs.dotnetCorePackages.sdk_9_0;
+      dotnet-sdk = pkgs.dotnetCorePackages.combinePackages [
+        pkgs.dotnetCorePackages.sdk_11_0
+        pkgs.dotnetCorePackages.sdk_9_0
+      ];
       dotnet-runtime = pkgs.dotnetCorePackages.runtime_9_0;
       version = "0.1";
       dotnetTool = dllOverride: toolName: toolVersion: hash:
