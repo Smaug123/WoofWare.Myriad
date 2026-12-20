@@ -6,6 +6,8 @@ on:
     paths:
       - '**/*.fsproj'
       - '**/Directory.Packages.props'
+      # Dependabot can force-push away just the updater's commit.
+      - 'nix/deps.json'
 
 permissions:
   contents: read
