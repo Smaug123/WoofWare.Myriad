@@ -1,7 +1,5 @@
 namespace WoofWare.Myriad.Plugins
 
-open System
-open System.Text
 open Fantomas.FCS.Syntax
 open Fantomas.FCS.SyntaxTrivia
 open WoofWare.Whippet.Fantomas
@@ -614,25 +612,11 @@ module internal JsonParseGenerator =
         let propertyFields =
             fields
             |> List.map (fun fieldData ->
-                let propertyNameAttr =
-                    fieldData.Attrs |> List.tryFind (AstHelper.isAttributeNamed "JsonPropertyName")
-
                 let extensionDataAttr =
                     fieldData.Attrs |> List.tryFind (AstHelper.isAttributeNamed "JsonExtensionData")
 
                 let propertyName =
-                    match propertyNameAttr with
-                    | None ->
-                        let sb = StringBuilder fieldData.Ident.idText.Length
-
-                        sb.Append (Char.ToLowerInvariant fieldData.Ident.idText.[0])
-                        |> ignore<StringBuilder>
-
-                        if fieldData.Ident.idText.Length > 1 then
-                            sb.Append (fieldData.Ident.idText.Substring 1) |> ignore<StringBuilder>
-
-                        sb.ToString () |> SynExpr.CreateConst
-                    | Some name -> name.ArgExpr
+                    JsonSerializeGenerator.getPropertyName fieldData.Ident fieldData.Attrs
 
                 propertyName, extensionDataAttr
             )
@@ -823,7 +807,11 @@ module internal JsonParseGenerator =
             |> List.map (fun (ident, _) ->
                 SynMatchClause.create
                     (SynPat.createConst (
-                        SynConst.String (ident.idText.ToLowerInvariant (), SynStringKind.Regular, range0)
+                        SynConst.String (
+                            StringConstant.escape (ident.idText.ToLowerInvariant ()),
+                            SynStringKind.Regular,
+                            range0
+                        )
                     ))
                     (SynExpr.createLongIdent' (typeName @ [ ident ]))
             )
