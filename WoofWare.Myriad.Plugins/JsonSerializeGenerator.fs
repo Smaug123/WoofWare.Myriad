@@ -216,15 +216,25 @@ module internal JsonSerializeGenerator =
             // fun field ->
             //    let ret = JsonObject ()
             //    for (KeyValue(key, value)) in field do
-            //        ret.Add (key.ToString (), {serializeNode} value)
+            //        ret.Add ({key as a string}, {serializeNode} value)
             //    ret
             // TODO: this is a bit dubious, because user-defined types will
             // by default have non-null ToString
-            let keyTypeHasNonNullToString =
+            let keyAsString, keyIsNonNull =
                 match keyType with
-                | String
-                | Uri -> true
-                | _ -> false
+                | String -> SynExpr.createIdent "key", true
+                | Uri ->
+                    // `ToString` would change the escapes in it. Without the annotation, F# doesn't yet know the type of
+                    // `key` if this map is inside another collection.
+                    SynExpr.createIdent "key"
+                    |> SynExpr.typeAnnotate keyType
+                    |> SynExpr.paren
+                    |> SynExpr.dotGet "OriginalString",
+                    true
+                | _ ->
+                    SynExpr.createLongIdent [ "key" ; "ToString" ]
+                    |> SynExpr.applyTo (SynExpr.CreateConst ()),
+                    false
 
             [
                 SynExpr.ForEach (
@@ -239,7 +249,7 @@ module internal JsonSerializeGenerator =
                         (SynExpr.tuple
                             [
                                 SynExpr.createIdent "key"
-                                |> if keyTypeHasNonNullToString then
+                                |> if keyIsNonNull then
                                        id
                                    else
                                        assertNotNull
@@ -249,14 +259,7 @@ module internal JsonSerializeGenerator =
 
                                 serializeNode valueType (SynExpr.createIdent "value")
                             ])
-                    |> SynExpr.createLet
-                        [
-                            SynBinding.basic
-                                [ Ident.create "key" ]
-                                []
-                                (SynExpr.createLongIdent [ "key" ; "ToString" ]
-                                 |> SynExpr.applyTo (SynExpr.CreateConst ()))
-                        ],
+                    |> SynExpr.createLet [ SynBinding.basic [ Ident.create "key" ] [] keyAsString ],
                     range0
                 )
                 SynExpr.createIdent "ret"

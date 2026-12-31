@@ -173,3 +173,13 @@ type ContainsADateTime =
     {
         Time : DateTime
     }
+
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type MapsFromUri =
+    {
+        Map : Dictionary<Uri, int>
+        // The code for this one serializes the inner maps before F# knows the type of their keys.
+        Nested : Dictionary<Uri, IReadOnlyDictionary<Uri, int> list>
+    }
