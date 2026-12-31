@@ -391,7 +391,10 @@ module GymLocation =
                         if
                             System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                         then
-                            node.AsValue().GetValue<string> () |> System.Double.Parse
+                            System.Double.Parse (
+                                node.AsValue().GetValue<string> (),
+                                System.Globalization.CultureInfo.InvariantCulture
+                            )
                         else
                             reraise ()
                     else
@@ -414,7 +417,10 @@ module GymLocation =
                         if
                             System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                         then
-                            node.AsValue().GetValue<string> () |> System.Double.Parse
+                            System.Double.Parse (
+                                node.AsValue().GetValue<string> (),
+                                System.Globalization.CultureInfo.InvariantCulture
+                            )
                         else
                             reraise ()
                     else
@@ -692,7 +698,11 @@ module MemberJsonParseExtension =
                             sprintf "Required key '%s' not found on JSON object" ("dateofBirth")
                         )
                     )
-                | Some node -> node.AsValue().GetValue<string> () |> System.DateOnly.Parse
+                | Some node ->
+                    System.DateOnly.Parse (
+                        node.AsValue().GetValue<string> (),
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
 
             let arg_7 =
                 match node.["gymAccessPin"] |> Option.ofObj with
@@ -816,7 +826,11 @@ module GymAttendance =
                         sprintf "Required key '%s' not found on JSON object" ("lastRefreshedPeopleInClasses")
                     )
                 )
-            | Some node -> node.AsValue().GetValue<string> () |> System.DateTime.Parse
+            | Some node ->
+                System.DateTime.Parse (
+                    node.AsValue().GetValue<string> (),
+                    System.Globalization.CultureInfo.InvariantCulture
+                )
 
         let arg_6 =
             match node.["lastRefreshed"] |> Option.ofObj with
@@ -826,7 +840,11 @@ module GymAttendance =
                         sprintf "Required key '%s' not found on JSON object" ("lastRefreshed")
                     )
                 )
-            | Some node -> node.AsValue().GetValue<string> () |> System.DateTime.Parse
+            | Some node ->
+                System.DateTime.Parse (
+                    node.AsValue().GetValue<string> (),
+                    System.Globalization.CultureInfo.InvariantCulture
+                )
 
         let arg_5 =
             match node.["attendanceTime"] |> Option.ofObj with
@@ -836,7 +854,11 @@ module GymAttendance =
                         sprintf "Required key '%s' not found on JSON object" ("attendanceTime")
                     )
                 )
-            | Some node -> node.AsValue().GetValue<string> () |> System.DateTime.Parse
+            | Some node ->
+                System.DateTime.Parse (
+                    node.AsValue().GetValue<string> (),
+                    System.Globalization.CultureInfo.InvariantCulture
+                )
 
         let arg_4 =
             match node.["isApproximate"] |> Option.ofObj with
@@ -909,7 +931,11 @@ module MemberActivityDto =
                         sprintf "Required key '%s' not found on JSON object" ("lastRefreshed")
                     )
                 )
-            | Some node -> node.AsValue().GetValue<string> () |> System.DateTime.Parse
+            | Some node ->
+                System.DateTime.Parse (
+                    node.AsValue().GetValue<string> (),
+                    System.Globalization.CultureInfo.InvariantCulture
+                )
 
         let arg_4 =
             match node.["isEstimated"] |> Option.ofObj with
@@ -1088,7 +1114,11 @@ module Visit =
                         sprintf "Required key '%s' not found on JSON object" ("StartTime")
                     )
                 )
-            | Some node -> node.AsValue().GetValue<string> () |> System.DateTime.Parse
+            | Some node ->
+                System.DateTime.Parse (
+                    node.AsValue().GetValue<string> (),
+                    System.Globalization.CultureInfo.InvariantCulture
+                )
 
         let arg_0 =
             match node.["IsDurationEstimated"] |> Option.ofObj with

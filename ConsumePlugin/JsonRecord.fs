@@ -104,3 +104,19 @@ type ContainsNumberHandling =
         [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
         Lenient : int
     }
+
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type CultureSensitive =
+    {
+        Date : System.DateOnly
+        Time : System.DateTime
+        Offset : System.DateTimeOffset
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Float : float
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Decimal : decimal
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Negative : int
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Flag : bool
+    }

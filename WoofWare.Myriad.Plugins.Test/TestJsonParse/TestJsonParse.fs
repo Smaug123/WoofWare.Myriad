@@ -146,6 +146,54 @@ module TestJsonParse =
         finally
             CultureInfo.CurrentCulture <- currentCulture
 
+    [<Test>]
+    [<NonParallelizable>]
+    let ``Dates, and numbers in strings, mean the same in every culture`` () =
+        let json =
+            """{
+    "date": "2024-07-01",
+    "time": "2024-07-01T17:54:00",
+    "offset": "2024-07-01T17:54:00+01:00",
+    "float": "1.5",
+    "decimal": "-2.25",
+    "negative": "-3",
+    "flag": "true"
+}"""
+
+        let expected =
+            {
+                Date = DateOnly (2024, 7, 1)
+                Time = DateTime (2024, 7, 1, 17, 54, 0)
+                Offset = DateTimeOffset (2024, 7, 1, 17, 54, 0, TimeSpan.FromHours 1.0)
+                Float = 1.5
+                Decimal = -2.25m
+                Negative = -3
+                Flag = true
+            }
+
+        // The machine might have no data for any culture, so make one that differs from the invariant culture.
+        let artificial = CultureInfo.InvariantCulture.Clone () :?> CultureInfo
+        artificial.NumberFormat.NegativeSign <- "!"
+        artificial.NumberFormat.NumberDecimalSeparator <- ","
+        artificial.NumberFormat.NumberGroupSeparator <- "."
+
+        let currentCulture = CultureInfo.CurrentCulture
+
+        try
+            Array.append [| artificial |] (CultureInfo.GetCultures CultureTypes.AllCultures)
+            |> Array.filter (fun culture ->
+                CultureInfo.CurrentCulture <- culture
+
+                try
+                    JsonNode.Parse json |> CultureSensitive.jsonParse <> expected
+                with :? FormatException ->
+                    true
+            )
+            |> Array.map (fun culture -> culture.Name)
+            |> shouldBeEmpty
+        finally
+            CultureInfo.CurrentCulture <- currentCulture
+
     [<TestCase(false, false)>]
     [<TestCase(false, true)>]
     [<TestCase(true, false)>]

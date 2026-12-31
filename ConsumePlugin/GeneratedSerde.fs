@@ -1942,7 +1942,11 @@ module JsonRecordTypeWithBothJsonParseExtension =
                             sprintf "Required key '%s' not found on JSON object" ("timestamp")
                         )
                     )
-                | Some node -> node.AsValue().GetValue<string> () |> System.DateTimeOffset.Parse
+                | Some node ->
+                    System.DateTimeOffset.Parse (
+                        node.AsValue().GetValue<string> (),
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
 
             let arg_19 =
                 match node.["enum"] |> Option.ofObj with
