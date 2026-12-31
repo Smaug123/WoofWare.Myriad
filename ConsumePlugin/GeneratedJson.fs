@@ -612,3 +612,49 @@ module ContainsABigIntJsonParseExtension =
             {
                 BigNum = arg_0
             }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the ContainsNumberHandling type
+[<AutoOpen>]
+module ContainsNumberHandlingJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type ContainsNumberHandling with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : ContainsNumberHandling =
+            let arg_1 =
+                match node.["lenient"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("lenient")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                node.AsValue().GetValue<string> () |> System.Int32.Parse
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_0 =
+                match node.["strict"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("strict")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            {
+                Strict = arg_0
+                Lenient = arg_1
+            }
