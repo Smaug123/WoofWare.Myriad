@@ -174,7 +174,6 @@ type ContainsADateTime =
         Time : DateTime
     }
 
-
 [<WoofWare.Myriad.Plugins.JsonSerialize true>]
 [<WoofWare.Myriad.Plugins.JsonParse true>]
 type MapsFromUri =
@@ -182,4 +181,15 @@ type MapsFromUri =
         Map : Dictionary<Uri, int>
         // The code for this one serializes the inner maps before F# knows the type of their keys.
         Nested : Dictionary<Uri, IReadOnlyDictionary<Uri, int> list>
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type NestedCollections =
+    {
+        Offsets : DateTimeOffset list
+        NullablesInLists : Nullable<int> list list
+        NullablesInMaps : Map<string, Nullable<int> list>
+        OptionalOffsets : DateTimeOffset list option
+        Deep : Map<string, DateTimeOffset option list> array
     }

@@ -51,7 +51,8 @@ module InnerTypeWithBothJsonSerializeExtension =
 
                              ret.Add (
                                  key,
-                                 (fun field ->
+                                 value
+                                 |> (fun field ->
                                      let field = System.Text.Json.Nodes.JsonValue.Create<Uri> field
 
                                      (match field with
@@ -64,7 +65,6 @@ module InnerTypeWithBothJsonSerializeExtension =
                                           )
                                       | field -> field)
                                  )
-                                     value
                              )
 
                          ret
@@ -82,12 +82,14 @@ module InnerTypeWithBothJsonSerializeExtension =
 
                              ret.Add (
                                  key,
-                                 (fun field ->
+                                 value
+                                 |> (fun field ->
                                      let arr = System.Text.Json.Nodes.JsonArray ()
 
                                      for mem in field do
                                          arr.Add (
-                                             (fun field ->
+                                             mem
+                                             |> (fun field ->
                                                  let field = System.Text.Json.Nodes.JsonValue.Create<char> field
 
                                                  (match field with
@@ -100,12 +102,10 @@ module InnerTypeWithBothJsonSerializeExtension =
                                                       )
                                                   | field -> field)
                                              )
-                                                 mem
                                          )
 
                                      arr
                                  )
-                                     value
                              )
 
                          ret
@@ -123,7 +123,8 @@ module InnerTypeWithBothJsonSerializeExtension =
 
                              ret.Add (
                                  key,
-                                 (fun field ->
+                                 value
+                                 |> (fun field ->
                                      let field = System.Text.Json.Nodes.JsonValue.Create<bool> field
 
                                      (match field with
@@ -136,7 +137,6 @@ module InnerTypeWithBothJsonSerializeExtension =
                                           )
                                       | field -> field)
                                  )
-                                     value
                              )
 
                          ret
@@ -151,7 +151,7 @@ module InnerTypeWithBothJsonSerializeExtension =
 
                          for (KeyValue (key, value)) in field do
                              let key = key
-                             ret.Add (key, InnerTypeWithBoth.toJsonNode value)
+                             ret.Add (key, value |> InnerTypeWithBoth.toJsonNode)
 
                          ret
                      ))
@@ -379,7 +379,8 @@ module AwkwardJsonCaseJsonSerializeExtension =
 
                 dataNode.Add (
                     "some\\name",
-                    (fun field ->
+                    arg0
+                    |> (fun field ->
                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
                         (match field with
@@ -392,7 +393,6 @@ module AwkwardJsonCaseJsonSerializeExtension =
                              )
                          | field -> field)
                     )
-                        arg0
                 )
 
                 node.Add ("data", dataNode)
@@ -459,7 +459,8 @@ module JsonRecordTypeWithBothJsonSerializeExtension =
 
                          for mem in field do
                              arr.Add (
-                                 (fun field ->
+                                 mem
+                                 |> (fun field ->
                                      let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
                                      (match field with
@@ -472,7 +473,6 @@ module JsonRecordTypeWithBothJsonSerializeExtension =
                                           )
                                       | field -> field)
                                  )
-                                     mem
                              )
 
                          arr
@@ -489,7 +489,8 @@ module JsonRecordTypeWithBothJsonSerializeExtension =
 
                          for mem in field do
                              arr.Add (
-                                 (fun field ->
+                                 mem
+                                 |> (fun field ->
                                      let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                      (match field with
@@ -502,7 +503,6 @@ module JsonRecordTypeWithBothJsonSerializeExtension =
                                           )
                                       | field -> field)
                                  )
-                                     mem
                              )
 
                          arr
@@ -517,7 +517,8 @@ module JsonRecordTypeWithBothJsonSerializeExtension =
 
                          for mem in field do
                              arr.Add (
-                                 (fun field ->
+                                 mem
+                                 |> (fun field ->
                                      let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
                                      (match field with
@@ -530,7 +531,6 @@ module JsonRecordTypeWithBothJsonSerializeExtension =
                                           )
                                       | field -> field)
                                  )
-                                     mem
                              )
 
                          arr
@@ -794,7 +794,19 @@ module JsonRecordTypeWithBothJsonSerializeExtension =
                 node.Add (
                     "timestamp",
                     (input.Timestamp
-                     |> (fun field -> field.ToString "o" |> System.Text.Json.Nodes.JsonValue.Create<string>))
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<string> (field.ToString "o")
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type DateTimeOffset to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
                 )
 
                 node.Add ("unit", (input.Unit |> (fun value -> System.Text.Json.Nodes.JsonObject ())))
@@ -824,7 +836,8 @@ module FirstDuJsonSerializeExtension =
 
                 dataNode.Add (
                     "data",
-                    (fun field ->
+                    arg0
+                    |> (fun field ->
                         let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                         (match field with
@@ -837,18 +850,18 @@ module FirstDuJsonSerializeExtension =
                              )
                          | field -> field)
                     )
-                        arg0
                 )
 
                 node.Add ("data", dataNode)
             | FirstDu.Case2 (arg0, arg1) ->
                 node.Add ("type", System.Text.Json.Nodes.JsonValue.Create "case2")
                 let dataNode = System.Text.Json.Nodes.JsonObject ()
-                dataNode.Add ("record", JsonRecordTypeWithBoth.toJsonNode arg0)
+                dataNode.Add ("record", arg0 |> JsonRecordTypeWithBoth.toJsonNode)
 
                 dataNode.Add (
                     "i",
-                    (fun field ->
+                    arg1
+                    |> (fun field ->
                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
                         (match field with
@@ -861,7 +874,6 @@ module FirstDuJsonSerializeExtension =
                              )
                          | field -> field)
                     )
-                        arg1
                 )
 
                 node.Add ("data", dataNode)
@@ -1441,12 +1453,12 @@ module CollectRemainingJsonSerializeExtension =
                 for KeyValue (key, value) in input.Rest do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
             node :> _
@@ -1470,7 +1482,8 @@ module OuterCollectRemainingJsonSerializeExtension =
                 for KeyValue (key, value) in input.Others do
                     node.Add (
                         key,
-                        (fun field ->
+                        value
+                        |> (fun field ->
                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
                             (match field with
@@ -1483,7 +1496,6 @@ module OuterCollectRemainingJsonSerializeExtension =
                                  )
                              | field -> field)
                         )
-                            value
                     )
 
                 node.Add ("remaining", (input.Remaining |> CollectRemaining.toJsonNode))
@@ -1632,7 +1644,8 @@ module MapsFromUriJsonSerializeExtension =
 
                              ret.Add (
                                  key,
-                                 (fun field ->
+                                 value
+                                 |> (fun field ->
                                      let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
                                      (match field with
@@ -1645,7 +1658,6 @@ module MapsFromUriJsonSerializeExtension =
                                           )
                                       | field -> field)
                                  )
-                                     value
                              )
 
                          ret
@@ -1663,12 +1675,14 @@ module MapsFromUriJsonSerializeExtension =
 
                              ret.Add (
                                  key,
-                                 (fun field ->
+                                 value
+                                 |> (fun field ->
                                      let arr = System.Text.Json.Nodes.JsonArray ()
 
                                      for mem in field do
                                          arr.Add (
-                                             (fun field ->
+                                             mem
+                                             |> (fun field ->
                                                  let ret = System.Text.Json.Nodes.JsonObject ()
 
                                                  for (KeyValue (key, value)) in field do
@@ -1676,7 +1690,8 @@ module MapsFromUriJsonSerializeExtension =
 
                                                      ret.Add (
                                                          key,
-                                                         (fun field ->
+                                                         value
+                                                         |> (fun field ->
                                                              let field =
                                                                  System.Text.Json.Nodes.JsonValue.Create<int> field
 
@@ -1690,20 +1705,267 @@ module MapsFromUriJsonSerializeExtension =
                                                                   )
                                                               | field -> field)
                                                          )
-                                                             value
                                                      )
 
                                                  ret
                                              )
-                                                 mem
                                          )
 
                                      arr
                                  )
-                                     value
                              )
 
                          ret
+                     ))
+                )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the NestedCollections type
+[<AutoOpen>]
+module NestedCollectionsJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type NestedCollections with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : NestedCollections) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "offsets",
+                    (input.Offsets
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     let field = System.Text.Json.Nodes.JsonValue.Create<string> (field.ToString "o")
+
+                                     (match field with
+                                      | null ->
+                                          raise (
+                                              System.ArgumentNullException (
+                                                  "field",
+                                                  "Expected type DateTimeOffset to be non-null, but received a null value when serialising"
+                                              )
+                                          )
+                                      | field -> field)
+                                 )
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "nullablesInLists",
+                    (input.NullablesInLists
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     let arr = System.Text.Json.Nodes.JsonArray ()
+
+                                     for mem in field do
+                                         arr.Add (
+                                             mem
+                                             |> (fun field ->
+                                                 if field.HasValue then
+                                                     (fun field ->
+                                                         let field =
+                                                             System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                                         (match field with
+                                                          | null ->
+                                                              raise (
+                                                                  System.ArgumentNullException (
+                                                                      "field",
+                                                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                                                  )
+                                                              )
+                                                          | field -> field)
+                                                     )
+                                                         field.Value
+                                                     :> System.Text.Json.Nodes.JsonNode
+                                                     |> Some
+                                                 else
+                                                     None
+                                             )
+                                             |> Option.toObj
+                                         )
+
+                                     arr
+                                 )
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "nullablesInMaps",
+                    (input.NullablesInMaps
+                     |> (fun field ->
+                         let ret = System.Text.Json.Nodes.JsonObject ()
+
+                         for (KeyValue (key, value)) in field do
+                             let key = key
+
+                             ret.Add (
+                                 key,
+                                 value
+                                 |> (fun field ->
+                                     let arr = System.Text.Json.Nodes.JsonArray ()
+
+                                     for mem in field do
+                                         arr.Add (
+                                             mem
+                                             |> (fun field ->
+                                                 if field.HasValue then
+                                                     (fun field ->
+                                                         let field =
+                                                             System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                                         (match field with
+                                                          | null ->
+                                                              raise (
+                                                                  System.ArgumentNullException (
+                                                                      "field",
+                                                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                                                  )
+                                                              )
+                                                          | field -> field)
+                                                     )
+                                                         field.Value
+                                                     :> System.Text.Json.Nodes.JsonNode
+                                                     |> Some
+                                                 else
+                                                     None
+                                             )
+                                             |> Option.toObj
+                                         )
+
+                                     arr
+                                 )
+                             )
+
+                         ret
+                     ))
+                )
+
+                node.Add (
+                    "optionalOffsets",
+                    (input.OptionalOffsets
+                     |> (fun field ->
+                         match field with
+                         | None -> None
+                         | Some field ->
+                             (field
+                              |> (fun field ->
+                                  let arr = System.Text.Json.Nodes.JsonArray ()
+
+                                  for mem in field do
+                                      arr.Add (
+                                          mem
+                                          |> (fun field ->
+                                              let field =
+                                                  System.Text.Json.Nodes.JsonValue.Create<string> (
+                                                      field.ToString "o"
+                                                  )
+
+                                              (match field with
+                                               | null ->
+                                                   raise (
+                                                       System.ArgumentNullException (
+                                                           "field",
+                                                           "Expected type DateTimeOffset to be non-null, but received a null value when serialising"
+                                                       )
+                                                   )
+                                               | field -> field)
+                                          )
+                                      )
+
+                                  arr
+                              ))
+                             :> System.Text.Json.Nodes.JsonNode
+                             |> Some
+                     )
+                     |> Option.toObj)
+                )
+
+                node.Add (
+                    "deep",
+                    (input.Deep
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     let ret = System.Text.Json.Nodes.JsonObject ()
+
+                                     for (KeyValue (key, value)) in field do
+                                         let key = key
+
+                                         ret.Add (
+                                             key,
+                                             value
+                                             |> (fun field ->
+                                                 let arr = System.Text.Json.Nodes.JsonArray ()
+
+                                                 for mem in field do
+                                                     arr.Add (
+                                                         mem
+                                                         |> (fun field ->
+                                                             match field with
+                                                             | None -> None
+                                                             | Some field ->
+                                                                 (field
+                                                                  |> (fun field ->
+                                                                      let field =
+                                                                          System.Text.Json.Nodes.JsonValue.Create<
+                                                                              string
+                                                                           > (
+                                                                              field.ToString "o"
+                                                                          )
+
+                                                                      (match field with
+                                                                       | null ->
+                                                                           raise (
+                                                                               System.ArgumentNullException (
+                                                                                   "field",
+                                                                                   "Expected type DateTimeOffset to be non-null, but received a null value when serialising"
+                                                                               )
+                                                                           )
+                                                                       | field -> field)
+                                                                  ))
+                                                                 :> System.Text.Json.Nodes.JsonNode
+                                                                 |> Some
+                                                         )
+                                                         |> Option.toObj
+                                                     )
+
+                                                 arr
+                                             )
+                                         )
+
+                                     ret
+                                 )
+                             )
+
+                         arr
                      ))
                 )
 
@@ -2939,4 +3201,187 @@ module MapsFromUriJsonParseExtension =
             {
                 Map = arg_0
                 Nested = arg_1
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the NestedCollections type
+[<AutoOpen>]
+module NestedCollectionsJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type NestedCollections with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : NestedCollections =
+            let arg_4 =
+                match node.["deep"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("deep")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type map<string, DateTimeOffset option list>) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             elt.AsObject ()
+                             |> Seq.map (fun kvp ->
+                                 let key = (kvp.Key)
+                                 let value = kvp.Value
+
+                                 key,
+                                 (match value with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "value",
+                                              "Expected dictionary value of type DateTimeOffset option list to be non-null, but it was null"
+                                          )
+                                      )
+                                  | value ->
+                                      value.AsArray ()
+                                      |> Seq.map (fun elt ->
+                                          match elt |> Option.ofObj with
+                                          | None -> None
+                                          | Some v ->
+                                              System.DateTimeOffset.Parse (
+                                                  v.AsValue().GetValue<string> (),
+                                                  System.Globalization.CultureInfo.InvariantCulture
+                                              )
+                                              |> Some
+                                      )
+                                      |> List.ofSeq)
+                             )
+                             |> Map.ofSeq)
+                    )
+                    |> Array.ofSeq
+
+            let arg_3 =
+                match node.["optionalOffsets"] |> Option.ofObj with
+                | None -> None
+                | Some v ->
+                    v.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type DateTimeOffset) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             System.DateTimeOffset.Parse (
+                                 elt.AsValue().GetValue<string> (),
+                                 System.Globalization.CultureInfo.InvariantCulture
+                             ))
+                    )
+                    |> List.ofSeq
+                    |> Some
+
+            let arg_2 =
+                match node.["nullablesInMaps"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("nullablesInMaps")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key)
+                        let value = kvp.Value
+
+                        key,
+                        (match value with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "value",
+                                     "Expected dictionary value of type int32 Nullable list to be non-null, but it was null"
+                                 )
+                             )
+                         | value ->
+                             value.AsArray ()
+                             |> Seq.map (fun elt ->
+                                 match elt |> Option.ofObj with
+                                 | None -> System.Nullable ()
+                                 | Some v -> v.AsValue().GetValue<System.Int32> () |> System.Nullable
+                             )
+                             |> List.ofSeq)
+                    )
+                    |> Map.ofSeq
+
+            let arg_1 =
+                match node.["nullablesInLists"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("nullablesInLists")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type int32 Nullable list) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             elt.AsArray ()
+                             |> Seq.map (fun elt ->
+                                 match elt |> Option.ofObj with
+                                 | None -> System.Nullable ()
+                                 | Some v -> v.AsValue().GetValue<System.Int32> () |> System.Nullable
+                             )
+                             |> List.ofSeq)
+                    )
+                    |> List.ofSeq
+
+            let arg_0 =
+                match node.["offsets"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("offsets")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type DateTimeOffset) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             System.DateTimeOffset.Parse (
+                                 elt.AsValue().GetValue<string> (),
+                                 System.Globalization.CultureInfo.InvariantCulture
+                             ))
+                    )
+                    |> List.ofSeq
+
+            {
+                Offsets = arg_0
+                NullablesInLists = arg_1
+                NullablesInMaps = arg_2
+                OptionalOffsets = arg_3
+                Deep = arg_4
             }

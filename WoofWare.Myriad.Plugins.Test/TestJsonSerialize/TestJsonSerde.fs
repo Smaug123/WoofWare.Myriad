@@ -238,6 +238,24 @@ module TestJsonSerde =
             read.Map.Keys |> Seq.toList |> shouldEqual [ uri ]
 
     [<Test>]
+    let ``Collections inside collections roundtrip`` () =
+        let time = DateTimeOffset (2024, 7, 1, 17, 54, 0, TimeSpan.FromHours 1.0)
+
+        let record =
+            {
+                Offsets = [ time ]
+                NullablesInLists = [ [ Nullable 1 ; Nullable () ] ; [] ]
+                NullablesInMaps = Map.ofList [ "a", [ Nullable () ; Nullable 2 ] ]
+                OptionalOffsets = Some [ time ]
+                Deep = [| Map.ofList [ "b", [ Some time ; None ] ] |]
+            }
+
+        (NestedCollections.toJsonNode record).ToJsonString ()
+        |> JsonNode.Parse
+        |> NestedCollections.jsonParse
+        |> shouldEqual record
+
+    [<Test>]
     let ``Serialising a JsonNode field clones it rather than re-parenting the input`` () =
         let payload = JsonNode.Parse """{"x":1}"""
 

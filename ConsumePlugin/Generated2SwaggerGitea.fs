@@ -23,12 +23,12 @@ module APIErrorJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -104,12 +104,12 @@ module AccessTokenJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -179,7 +179,8 @@ module AccessTokenJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -192,7 +193,6 @@ module AccessTokenJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -276,12 +276,12 @@ module ActivityPubJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -330,12 +330,12 @@ module AddCollaboratorOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -384,12 +384,12 @@ module AddTimeOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -483,12 +483,12 @@ module AnnotatedTagObjectJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -591,12 +591,12 @@ module AttachmentJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -807,12 +807,12 @@ module BranchProtectionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -828,7 +828,8 @@ module BranchProtectionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -841,7 +842,6 @@ module BranchProtectionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -865,7 +865,8 @@ module BranchProtectionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -878,7 +879,6 @@ module BranchProtectionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -1199,7 +1199,8 @@ module BranchProtectionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -1212,7 +1213,6 @@ module BranchProtectionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -1236,7 +1236,8 @@ module BranchProtectionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -1249,7 +1250,6 @@ module BranchProtectionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -1327,7 +1327,8 @@ module BranchProtectionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -1340,7 +1341,6 @@ module BranchProtectionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -1364,7 +1364,8 @@ module BranchProtectionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -1377,7 +1378,6 @@ module BranchProtectionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -1482,7 +1482,8 @@ module BranchProtectionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -1495,7 +1496,6 @@ module BranchProtectionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -1579,12 +1579,12 @@ module ChangedFileJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -1849,12 +1849,12 @@ module CommitAffectedFilesJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -1903,12 +1903,12 @@ module CommitDateOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -1984,12 +1984,12 @@ module CommitMetaJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -2092,12 +2092,12 @@ module CommitStatsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -2200,12 +2200,12 @@ module CommitUserJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -2308,12 +2308,12 @@ module CreateAccessTokenOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -2347,7 +2347,8 @@ module CreateAccessTokenOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -2360,7 +2361,6 @@ module CreateAccessTokenOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -2390,12 +2390,12 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -2411,7 +2411,8 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -2424,7 +2425,6 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -2448,7 +2448,8 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -2461,7 +2462,6 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -2755,7 +2755,8 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -2768,7 +2769,6 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -2792,7 +2792,8 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -2805,7 +2806,6 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -2883,7 +2883,8 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -2896,7 +2897,6 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -2920,7 +2920,8 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -2933,7 +2934,6 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -3038,7 +3038,8 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -3051,7 +3052,6 @@ module CreateBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -3108,12 +3108,12 @@ module CreateBranchRepoOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -3180,12 +3180,12 @@ module CreateEmailOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -3201,7 +3201,8 @@ module CreateEmailOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -3214,7 +3215,6 @@ module CreateEmailOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -3244,12 +3244,12 @@ module CreateForkOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -3325,12 +3325,12 @@ module CreateGPGKeyOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -3397,7 +3397,8 @@ module CreateHookOptionConfigJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun field ->
+                        value
+                        |> (fun field ->
                             let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                             (match field with
@@ -3410,7 +3411,6 @@ module CreateHookOptionConfigJsonSerializeExtension =
                                  )
                              | field -> field)
                         )
-                            value
                     )
 
             node :> _
@@ -3432,12 +3432,12 @@ module CreateIssueCommentOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -3477,12 +3477,12 @@ module CreateIssueOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -3525,7 +3525,8 @@ module CreateIssueOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -3538,7 +3539,6 @@ module CreateIssueOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -3643,7 +3643,8 @@ module CreateIssueOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<int64> field
 
                                               (match field with
@@ -3656,7 +3657,6 @@ module CreateIssueOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -3758,12 +3758,12 @@ module CreateKeyOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -3848,12 +3848,12 @@ module CreateLabelOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -3965,12 +3965,12 @@ module CreateMilestoneOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -4100,12 +4100,12 @@ module CreateOAuth2ApplicationOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -4175,7 +4175,8 @@ module CreateOAuth2ApplicationOptionsJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -4188,7 +4189,6 @@ module CreateOAuth2ApplicationOptionsJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -4218,12 +4218,12 @@ module CreateOrgOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -4425,12 +4425,12 @@ module CreatePullRequestOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -4473,7 +4473,8 @@ module CreatePullRequestOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -4486,7 +4487,6 @@ module CreatePullRequestOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -4618,7 +4618,8 @@ module CreatePullRequestOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<int64> field
 
                                               (match field with
@@ -4631,7 +4632,6 @@ module CreatePullRequestOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -4715,12 +4715,12 @@ module CreatePullReviewCommentJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -4850,12 +4850,12 @@ module CreatePushMirrorOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -5012,12 +5012,12 @@ module CreateReleaseOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -5192,12 +5192,12 @@ module CreateRepoOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -5507,12 +5507,12 @@ module CreateStatusOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -5642,12 +5642,12 @@ module CreateTagOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -5741,7 +5741,8 @@ module Type1JsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun field ->
+                        value
+                        |> (fun field ->
                             let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                             (match field with
@@ -5754,7 +5755,6 @@ module Type1JsonSerializeExtension =
                                  )
                              | field -> field)
                         )
-                            value
                     )
 
             node :> _
@@ -5776,12 +5776,12 @@ module CreateTeamOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -5923,7 +5923,8 @@ module CreateTeamOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -5936,7 +5937,6 @@ module CreateTeamOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -5977,12 +5977,12 @@ module CreateUserOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -6274,12 +6274,12 @@ module CreateWikiPageOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -6382,12 +6382,12 @@ module CronJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -6544,12 +6544,12 @@ module DeleteEmailOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -6565,7 +6565,8 @@ module DeleteEmailOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -6578,7 +6579,6 @@ module DeleteEmailOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -6608,12 +6608,12 @@ module DismissPullReviewOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -6689,12 +6689,12 @@ module EditAttachmentOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -6743,12 +6743,12 @@ module EditBranchProtectionOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -6764,7 +6764,8 @@ module EditBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -6777,7 +6778,6 @@ module EditBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -6801,7 +6801,8 @@ module EditBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -6814,7 +6815,6 @@ module EditBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -7081,7 +7081,8 @@ module EditBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -7094,7 +7095,6 @@ module EditBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -7118,7 +7118,8 @@ module EditBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -7131,7 +7132,6 @@ module EditBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -7209,7 +7209,8 @@ module EditBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -7222,7 +7223,6 @@ module EditBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -7246,7 +7246,8 @@ module EditBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -7259,7 +7260,6 @@ module EditBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -7337,7 +7337,8 @@ module EditBranchProtectionOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -7350,7 +7351,6 @@ module EditBranchProtectionOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -7407,12 +7407,12 @@ module EditDeadlineOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -7452,12 +7452,12 @@ module EditGitHookOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -7506,7 +7506,8 @@ module Type2JsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun field ->
+                        value
+                        |> (fun field ->
                             let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                             (match field with
@@ -7519,7 +7520,6 @@ module Type2JsonSerializeExtension =
                                  )
                              | field -> field)
                         )
-                            value
                     )
 
             node :> _
@@ -7541,12 +7541,12 @@ module EditHookOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -7654,7 +7654,8 @@ module EditHookOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -7667,7 +7668,6 @@ module EditHookOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -7697,12 +7697,12 @@ module EditIssueCommentOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -7742,12 +7742,12 @@ module EditIssueOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -7790,7 +7790,8 @@ module EditIssueOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -7803,7 +7804,6 @@ module EditIssueOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -8022,12 +8022,12 @@ module EditLabelOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -8157,12 +8157,12 @@ module EditMilestoneOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -8292,12 +8292,12 @@ module EditOrgOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -8481,12 +8481,12 @@ module EditPullRequestOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -8556,7 +8556,8 @@ module EditPullRequestOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -8569,7 +8570,6 @@ module EditPullRequestOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -8674,7 +8674,8 @@ module EditPullRequestOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<int64> field
 
                                               (match field with
@@ -8687,7 +8688,6 @@ module EditPullRequestOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -8825,12 +8825,12 @@ module EditReactionOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -8879,12 +8879,12 @@ module EditReleaseOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -9068,7 +9068,8 @@ module Type3JsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun field ->
+                        value
+                        |> (fun field ->
                             let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                             (match field with
@@ -9081,7 +9082,6 @@ module Type3JsonSerializeExtension =
                                  )
                              | field -> field)
                         )
-                            value
                     )
 
             node :> _
@@ -9103,12 +9103,12 @@ module EditTeamOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -9250,7 +9250,8 @@ module EditTeamOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -9263,7 +9264,6 @@ module EditTeamOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -9304,12 +9304,12 @@ module EditUserOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -9799,12 +9799,12 @@ module EmailJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -9907,12 +9907,12 @@ module ExternalTrackerJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10042,12 +10042,12 @@ module ExternalWikiJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10096,12 +10096,12 @@ module FileCommitResponseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10219,7 +10219,7 @@ module FileCommitResponseJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (CommitMeta.toJsonNode mem)
+                                      arr.Add (mem |> CommitMeta.toJsonNode)
 
                                   arr
                               ))
@@ -10313,12 +10313,12 @@ module FileLinksResponseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10421,12 +10421,12 @@ module GPGKeyEmailJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10502,12 +10502,12 @@ module GeneralAPISettingsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10637,12 +10637,12 @@ module GeneralAttachmentSettingsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10772,12 +10772,12 @@ module GeneralRepoSettingsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10961,12 +10961,12 @@ module GeneralUISettingsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -10982,7 +10982,8 @@ module GeneralUISettingsJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -10995,7 +10996,6 @@ module GeneralUISettingsJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -11019,7 +11019,8 @@ module GeneralUISettingsJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -11032,7 +11033,6 @@ module GeneralUISettingsJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -11089,12 +11089,12 @@ module GenerateRepoOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -11395,12 +11395,12 @@ module GitBlobResponseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -11557,12 +11557,12 @@ module GitEntryJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -11746,12 +11746,12 @@ module GitHookJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -11854,12 +11854,12 @@ module GitObjectJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -11962,12 +11962,12 @@ module GitTreeResponseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -12063,7 +12063,7 @@ module GitTreeResponseJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (GitEntry.toJsonNode mem)
+                                      arr.Add (mem |> GitEntry.toJsonNode)
 
                                   arr
                               ))
@@ -12146,7 +12146,8 @@ module Type4JsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun field ->
+                        value
+                        |> (fun field ->
                             let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                             (match field with
@@ -12159,7 +12160,6 @@ module Type4JsonSerializeExtension =
                                  )
                              | field -> field)
                         )
-                            value
                     )
 
             node :> _
@@ -12181,12 +12181,12 @@ module HookJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -12294,7 +12294,8 @@ module HookJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -12307,7 +12308,6 @@ module HookJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -12418,12 +12418,12 @@ module IdentityJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -12499,12 +12499,12 @@ module InternalTrackerJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -12607,12 +12607,12 @@ module IssueDeadlineJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -12659,7 +12659,7 @@ module Type5JsonSerializeExtension =
 
             do
                 for KeyValue (key, value) in input.AdditionalProperties do
-                    node.Add (key, (fun value -> System.Text.Json.Nodes.JsonObject ()) value)
+                    node.Add (key, value |> (fun value -> System.Text.Json.Nodes.JsonObject ()))
 
             node :> _
 namespace Gitea
@@ -12678,7 +12678,7 @@ module Type6JsonSerializeExtension =
 
             do
                 for KeyValue (key, value) in input.AdditionalProperties do
-                    node.Add (key, (fun value -> System.Text.Json.Nodes.JsonObject ()) value)
+                    node.Add (key, value |> (fun value -> System.Text.Json.Nodes.JsonObject ()))
 
             node :> _
 namespace Gitea
@@ -12699,12 +12699,12 @@ module IssueLabelsOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -12720,7 +12720,8 @@ module IssueLabelsOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<int64> field
 
                                               (match field with
@@ -12733,7 +12734,6 @@ module IssueLabelsOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -12763,12 +12763,12 @@ module LabelJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -12952,12 +12952,12 @@ module MarkdownOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -13087,12 +13087,12 @@ module MergePullRequestOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -13321,12 +13321,12 @@ module MigrateRepoOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -13870,12 +13870,12 @@ module Type7JsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
             node :> _
@@ -13897,12 +13897,12 @@ module NodeInfoServicesJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -13918,7 +13918,8 @@ module NodeInfoServicesJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -13931,7 +13932,6 @@ module NodeInfoServicesJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -13955,7 +13955,8 @@ module NodeInfoServicesJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -13968,7 +13969,6 @@ module NodeInfoServicesJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -13998,12 +13998,12 @@ module NodeInfoSoftwareJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -14133,12 +14133,12 @@ module NodeInfoUsageUsersJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -14241,12 +14241,12 @@ module NotificationCountJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -14295,12 +14295,12 @@ module OAuth2ApplicationJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -14478,7 +14478,8 @@ module OAuth2ApplicationJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -14491,7 +14492,6 @@ module OAuth2ApplicationJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -14521,12 +14521,12 @@ module OrganizationJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -14818,12 +14818,12 @@ module OrganizationPermissionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -14980,12 +14980,12 @@ module PackageFileJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -15196,12 +15196,12 @@ module PayloadUserJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -15304,12 +15304,12 @@ module PermissionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -15412,12 +15412,12 @@ module PullRequestMetaJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -15493,12 +15493,12 @@ module PullReviewRequestOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -15514,7 +15514,8 @@ module PullReviewRequestOptionsJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -15527,7 +15528,6 @@ module PullReviewRequestOptionsJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -15551,7 +15551,8 @@ module PullReviewRequestOptionsJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -15564,7 +15565,6 @@ module PullReviewRequestOptionsJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -15594,12 +15594,12 @@ module PushMirrorJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -15837,12 +15837,12 @@ module ReferenceJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -15929,12 +15929,12 @@ module RepoTopicOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -15950,7 +15950,8 @@ module RepoTopicOptionsJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -15963,7 +15964,6 @@ module RepoTopicOptionsJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -15993,12 +15993,12 @@ module RepositoryMetaJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -16128,12 +16128,12 @@ module ServerVersionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -16182,12 +16182,12 @@ module StopWatchJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -16398,12 +16398,12 @@ module SubmitPullReviewOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -16479,12 +16479,12 @@ module TagJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -16652,7 +16652,8 @@ module Type8JsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun field ->
+                        value
+                        |> (fun field ->
                             let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                             (match field with
@@ -16665,7 +16666,6 @@ module Type8JsonSerializeExtension =
                                  )
                              | field -> field)
                         )
-                            value
                     )
 
             node :> _
@@ -16687,12 +16687,12 @@ module TeamJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -16881,7 +16881,8 @@ module TeamJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -16894,7 +16895,6 @@ module TeamJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -16935,12 +16935,12 @@ module TopicNameJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -16956,7 +16956,8 @@ module TopicNameJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -16969,7 +16970,6 @@ module TopicNameJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -16999,12 +16999,12 @@ module TopicResponseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -17161,12 +17161,12 @@ module TransferRepoOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -17200,7 +17200,8 @@ module TransferRepoOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<int64> field
 
                                               (match field with
@@ -17213,7 +17214,6 @@ module TransferRepoOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -17243,12 +17243,12 @@ module UpdateFileOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -17474,12 +17474,12 @@ module UserJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -18041,12 +18041,12 @@ module UserHeatmapDataJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -18122,12 +18122,12 @@ module UserSettingsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -18392,12 +18392,12 @@ module UserSettingsOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -18662,12 +18662,12 @@ module WatchInfoJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -18838,12 +18838,12 @@ module WikiCommitJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -18941,12 +18941,12 @@ module WikiCommitListJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -18961,7 +18961,7 @@ module WikiCommitListJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (WikiCommit.toJsonNode mem)
+                                      arr.Add (mem |> WikiCommit.toJsonNode)
 
                                   arr
                               ))
@@ -19017,12 +19017,12 @@ module WikiPageJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -19244,12 +19244,12 @@ module WikiPageMetaDataJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -19363,12 +19363,12 @@ module CommentJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -19383,7 +19383,7 @@ module CommentJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (Attachment.toJsonNode mem)
+                                      arr.Add (mem |> Attachment.toJsonNode)
 
                                   arr
                               ))
@@ -19666,12 +19666,12 @@ module CommitStatusJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -19920,12 +19920,12 @@ module ContentsResponseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -20336,12 +20336,12 @@ module CreateFileOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -20522,12 +20522,12 @@ module CreateHookOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -20626,7 +20626,8 @@ module CreateHookOptionJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -20639,7 +20640,6 @@ module CreateHookOptionJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -20687,12 +20687,12 @@ module CreatePullReviewOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -20734,7 +20734,7 @@ module CreatePullReviewOptionsJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (CreatePullReviewComment.toJsonNode mem)
+                                      arr.Add (mem |> CreatePullReviewComment.toJsonNode)
 
                                   arr
                               ))
@@ -20817,12 +20817,12 @@ module DeleteFileOptionsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -21003,12 +21003,12 @@ module EditRepoOptionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -21711,12 +21711,12 @@ module IssueFormFieldJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -21814,12 +21814,12 @@ module IssueTemplateJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -21861,7 +21861,7 @@ module IssueTemplateJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (IssueFormField.toJsonNode mem)
+                                      arr.Add (mem |> IssueFormField.toJsonNode)
 
                                   arr
                               ))
@@ -21938,7 +21938,8 @@ module IssueTemplateJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -21951,7 +21952,6 @@ module IssueTemplateJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -22062,12 +22062,12 @@ module MilestoneJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -22359,12 +22359,12 @@ module NodeInfoUsageJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -22451,12 +22451,12 @@ module NotificationSubjectJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -22667,12 +22667,12 @@ module PayloadCommitVerificationJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -22813,12 +22813,12 @@ module PublicKeyJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -23067,12 +23067,12 @@ module PullReviewJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -23440,12 +23440,12 @@ module PullReviewCommentJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -23840,12 +23840,12 @@ module ReactionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -23932,12 +23932,12 @@ module ReleaseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -23952,7 +23952,7 @@ module ReleaseJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (Attachment.toJsonNode mem)
+                                      arr.Add (mem |> Attachment.toJsonNode)
 
                                   arr
                               ))
@@ -24343,12 +24343,12 @@ module RepoCollaboratorPermissionJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -24435,12 +24435,12 @@ module RepoCommitJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -24560,12 +24560,12 @@ module RepoTransferJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -24602,7 +24602,7 @@ module RepoTransferJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (Team.toJsonNode mem)
+                                      arr.Add (mem |> Team.toJsonNode)
 
                                   arr
                               ))
@@ -24631,12 +24631,12 @@ module RepositoryJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -25950,12 +25950,12 @@ module SearchResultsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -25970,7 +25970,7 @@ module SearchResultsJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (Repository.toJsonNode mem)
+                                      arr.Add (mem |> Repository.toJsonNode)
 
                                   arr
                               ))
@@ -26026,12 +26026,12 @@ module AnnotatedTagJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -26194,12 +26194,12 @@ module CombinedStatusJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -26306,7 +26306,7 @@ module CombinedStatusJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (CommitStatus.toJsonNode mem)
+                                      arr.Add (mem |> CommitStatus.toJsonNode)
 
                                   arr
                               ))
@@ -26389,12 +26389,12 @@ module CommitJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -26469,7 +26469,7 @@ module CommitJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (CommitAffectedFiles.toJsonNode mem)
+                                      arr.Add (mem |> CommitAffectedFiles.toJsonNode)
 
                                   arr
                               ))
@@ -26518,7 +26518,7 @@ module CommitJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (CommitMeta.toJsonNode mem)
+                                      arr.Add (mem |> CommitMeta.toJsonNode)
 
                                   arr
                               ))
@@ -26612,12 +26612,12 @@ module DeployKeyJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -26866,12 +26866,12 @@ module FileDeleteResponseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -26929,12 +26929,12 @@ module FileResponseJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -26989,12 +26989,12 @@ module IssueJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -27009,7 +27009,7 @@ module IssueJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (Attachment.toJsonNode mem)
+                                      arr.Add (mem |> Attachment.toJsonNode)
 
                                   arr
                               ))
@@ -27042,7 +27042,7 @@ module IssueJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (User.toJsonNode mem)
+                                      arr.Add (mem |> User.toJsonNode)
 
                                   arr
                               ))
@@ -27280,7 +27280,7 @@ module IssueJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (Label.toJsonNode mem)
+                                      arr.Add (mem |> Label.toJsonNode)
 
                                   arr
                               ))
@@ -27569,12 +27569,12 @@ module NodeInfoJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -27628,7 +27628,8 @@ module NodeInfoJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -27641,7 +27642,6 @@ module NodeInfoJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -27731,12 +27731,12 @@ module NoteJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -27796,12 +27796,12 @@ module NotificationThreadJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -27980,12 +27980,12 @@ module PRBranchInfoJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -28126,12 +28126,12 @@ module PackageJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -28321,12 +28321,12 @@ module PayloadCommitJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -28342,7 +28342,8 @@ module PayloadCommitJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -28355,7 +28356,6 @@ module PayloadCommitJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -28455,7 +28455,8 @@ module PayloadCommitJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -28468,7 +28469,6 @@ module PayloadCommitJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -28492,7 +28492,8 @@ module PayloadCommitJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -28505,7 +28506,6 @@ module PayloadCommitJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -28600,12 +28600,12 @@ module PullRequestJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -28658,7 +28658,7 @@ module PullRequestJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (User.toJsonNode mem)
+                                      arr.Add (mem |> User.toJsonNode)
 
                                   arr
                               ))
@@ -28945,7 +28945,7 @@ module PullRequestJsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (Label.toJsonNode mem)
+                                      arr.Add (mem |> Label.toJsonNode)
 
                                   arr
                               ))
@@ -29304,12 +29304,12 @@ module TrackedTimeJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -29504,12 +29504,12 @@ module BranchJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -29671,7 +29671,8 @@ module BranchJsonSerializeExtension =
 
                                   for mem in field do
                                       arr.Add (
-                                          (fun field ->
+                                          mem
+                                          |> (fun field ->
                                               let field = System.Text.Json.Nodes.JsonValue.Create<string> field
 
                                               (match field with
@@ -29684,7 +29685,6 @@ module BranchJsonSerializeExtension =
                                                    )
                                                | field -> field)
                                           )
-                                              mem
                                       )
 
                                   arr
@@ -29768,12 +29768,12 @@ module TimelineCommentJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -30402,7 +30402,8 @@ module LanguageStatisticsJsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun field ->
+                        value
+                        |> (fun field ->
                             let field = System.Text.Json.Nodes.JsonValue.Create<int64> field
 
                             (match field with
@@ -30415,7 +30416,6 @@ module LanguageStatisticsJsonSerializeExtension =
                                  )
                              | field -> field)
                         )
-                            value
                     )
 
             node :> _
@@ -30437,12 +30437,12 @@ module Type9JsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -30457,7 +30457,7 @@ module Type9JsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (Team.toJsonNode mem)
+                                      arr.Add (mem |> Team.toJsonNode)
 
                                   arr
                               ))
@@ -30513,12 +30513,12 @@ module Type10JsonSerializeExtension =
                 for KeyValue (key, value) in input.AdditionalProperties do
                     node.Add (
                         key,
-                        (fun node ->
+                        value
+                        |> (fun node ->
                             match node |> box with
                             | null -> Unchecked.defaultof<System.Text.Json.Nodes.JsonNode>
                             | _ -> (node : System.Text.Json.Nodes.JsonNode).DeepClone ()
                         )
-                            value
                     )
 
                 node.Add (
@@ -30533,7 +30533,7 @@ module Type10JsonSerializeExtension =
                                   let arr = System.Text.Json.Nodes.JsonArray ()
 
                                   for mem in field do
-                                      arr.Add (User.toJsonNode mem)
+                                      arr.Add (mem |> User.toJsonNode)
 
                                   arr
                               ))
