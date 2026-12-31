@@ -67,6 +67,14 @@ module internal JsonSerializeGenerator =
         |> SynExpr.createLambda "field"
         |> fun e -> e, false
 
+    /// Upcast `node` to `JsonNode`, unless it already is one: F# warns of a needless upcast.
+    let private asJsonNode (isJsonNode : bool) (node : SynExpr) : SynExpr =
+        if isJsonNode then
+            node
+        else
+            SynExpr.paren node
+            |> SynExpr.upcast' (SynType.createLongIdent' [ "System" ; "Text" ; "Json" ; "Nodes" ; "JsonNode" ])
+
     /// The output of this will be an *optional* JsonNode.
     let rec serializeNodeNullable (fieldType : SynType) : SynExpr * bool =
         match fieldType with
@@ -82,8 +90,7 @@ module internal JsonSerializeGenerator =
 
             SynExpr.createLongIdent [ "field" ; "Value" ]
             |> SynExpr.pipeThroughFunction inner
-            |> SynExpr.paren
-            |> SynExpr.upcast' (SynType.createLongIdent' [ "System" ; "Text" ; "Json" ; "Nodes" ; "JsonNode" ])
+            |> asJsonNode innerIsJsonNode
             |> SynExpr.pipeThroughFunction (SynExpr.createIdent "Some")
             |> SynExpr.ifThenElse (SynExpr.createLongIdent [ "field" ; "HasValue" ]) (jsonNull ())
             |> SynExpr.createLambda "field"
@@ -100,14 +107,9 @@ module internal JsonSerializeGenerator =
 
             let someClause =
                 let inner, innerIsJsonNode = serializeNodeNonNullable ty
-                let target = SynExpr.pipeThroughFunction inner (SynExpr.createIdent "field")
 
-                if innerIsJsonNode then
-                    target
-                else
-                    target
-                    |> SynExpr.paren
-                    |> SynExpr.upcast' (SynType.createLongIdent' [ "System" ; "Text" ; "Json" ; "Nodes" ; "JsonNode" ])
+                SynExpr.pipeThroughFunction inner (SynExpr.createIdent "field")
+                |> asJsonNode innerIsJsonNode
                 |> SynExpr.pipeThroughFunction (SynExpr.createIdent "Some")
                 |> SynMatchClause.create (SynPat.nameWithArgs "Some" [ SynPat.named "field" ])
 

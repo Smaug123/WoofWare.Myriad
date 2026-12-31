@@ -249,6 +249,8 @@ module TestJsonSerde =
                 OptionalOffsets = Some [ time ]
                 NullableOffset = Nullable time
                 NullableOffsets = [ Nullable time ; Nullable () ]
+                NullableEnum = Nullable SomeEnum.Blah
+                NullableBigInt = Nullable 3I
                 Deep = [| Map.ofList [ "b", [ Some time ; None ] ] |]
             }
 
