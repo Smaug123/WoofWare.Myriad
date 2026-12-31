@@ -2358,3 +2358,220 @@ module AwkwardJsonEnumJsonParseExtension =
                 | "back\\table" -> AwkwardJsonEnum.``back\table``
                 | v -> failwith ("Unrecognised value for enum: " + v)
             | _ -> failwith ("Unrecognised kind for enum of type: " + "AwkwardJsonEnum")
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the CollectionsOfNullable type
+[<AutoOpen>]
+module CollectionsOfNullableJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type CollectionsOfNullable with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : CollectionsOfNullable =
+            let arg_7 =
+                match node.["nested"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("nested")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        match elt |> Option.ofObj with
+                        | None -> None
+                        | Some v ->
+                            v.AsArray ()
+                            |> Seq.map (fun elt ->
+                                match elt |> Option.ofObj with
+                                | None -> None
+                                | Some v -> v.AsValue().GetValue<System.Int32> () |> Some
+                            )
+                            |> List.ofSeq
+                            |> Some
+                    )
+                    |> List.ofSeq
+
+            let arg_6 =
+                match node.["records"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("records")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        match elt |> Option.ofObj with
+                        | None -> None
+                        | Some v -> HeaderAndValue.jsonParse v |> Some
+                    )
+                    |> List.ofSeq
+
+            let arg_5 =
+                match node.["nullableMap"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("nullableMap")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key)
+                        let value = kvp.Value |> Option.ofObj
+
+                        key,
+                        match value with
+                        | None -> System.Nullable ()
+                        | Some v -> v.AsValue().GetValue<System.Int32> () |> System.Nullable
+                    )
+                    |> Map.ofSeq
+
+            let arg_4 =
+                match node.["optionMap"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("optionMap")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key)
+                        let value = kvp.Value |> Option.ofObj
+
+                        key,
+                        match value with
+                        | None -> None
+                        | Some v -> v.AsValue().GetValue<System.Int32> () |> Some
+                    )
+                    |> Map.ofSeq
+
+            let arg_3 =
+                match node.["nullableArray"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("nullableArray")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        match elt |> Option.ofObj with
+                        | None -> System.Nullable ()
+                        | Some v -> v.AsValue().GetValue<System.Int32> () |> System.Nullable
+                    )
+                    |> Array.ofSeq
+
+            let arg_2 =
+                match node.["nullableList"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("nullableList")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        match elt |> Option.ofObj with
+                        | None -> System.Nullable ()
+                        | Some v -> v.AsValue().GetValue<System.Int32> () |> System.Nullable
+                    )
+                    |> List.ofSeq
+
+            let arg_1 =
+                match node.["optionArray"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("optionArray")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        match elt |> Option.ofObj with
+                        | None -> None
+                        | Some v -> v.AsValue().GetValue<System.String> () |> Some
+                    )
+                    |> Array.ofSeq
+
+            let arg_0 =
+                match node.["optionList"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("optionList")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        match elt |> Option.ofObj with
+                        | None -> None
+                        | Some v -> v.AsValue().GetValue<System.Int32> () |> Some
+                    )
+                    |> List.ofSeq
+
+            {
+                OptionList = arg_0
+                OptionArray = arg_1
+                NullableList = arg_2
+                NullableArray = arg_3
+                OptionMap = arg_4
+                NullableMap = arg_5
+                Records = arg_6
+                Nested = arg_7
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the UnionOfNullable type
+[<AutoOpen>]
+module UnionOfNullableJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type UnionOfNullable with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : UnionOfNullable =
+            let ty =
+                (match node.["type"] |> Option.ofObj with
+                 | None ->
+                     raise (
+                         System.Collections.Generic.KeyNotFoundException (
+                             sprintf "Required key '%s' not found on JSON object" ("type")
+                         )
+                     )
+                 | Some v -> v)
+                |> (fun v -> v.GetValue<string> ())
+
+            match ty with
+            | "nullableCase" ->
+                let node =
+                    (match node.["data"] |> Option.ofObj with
+                     | None ->
+                         raise (
+                             System.Collections.Generic.KeyNotFoundException (
+                                 sprintf "Required key '%s' not found on JSON object" ("data")
+                             )
+                         )
+                     | Some v -> v)
+
+                UnionOfNullable.NullableCase (
+                    match node.["option"] |> Option.ofObj with
+                    | None -> None
+                    | Some v -> v.AsValue().GetValue<System.Int32> () |> Some
+                    , match node.["nullable"] |> Option.ofObj with
+                      | None -> System.Nullable ()
+                      | Some v -> v.AsValue().GetValue<System.Int32> () |> System.Nullable
+                    , match node.["record"] |> Option.ofObj with
+                      | None -> None
+                      | Some v -> HeaderAndValue.jsonParse v |> Some
+                )
+            | v -> failwith ("Unrecognised 'type' field value: " + v)

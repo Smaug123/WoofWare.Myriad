@@ -78,6 +78,7 @@ module internal JsonParseGenerator =
     /// {assertPropertyExists node}.AsArray()
     /// |> Seq.map (fun elt -> {assertNotNull} {body})
     /// |> {collectionType}.ofSeq
+    /// If the element type is nullable, then `elt` may be null, and we leave it to `body` to handle that.
     let asArrayMapped
         (propertyName : SynExpr option)
         (elementType : SynType)
@@ -91,18 +92,21 @@ module internal JsonParseGenerator =
         | Some propertyName -> assertPropertyExists propertyName node
         |> SynExpr.callMethod "AsArray"
         |> SynExpr.pipeThroughFunction (
-            body
-            |> JsonSerializeGenerator.assertNotNull
-                (Ident.create "elt")
-                (match propertyName with
-                 | None ->
-                     SynExpr.CreateConst
-                         $"Expected element of array (element type %s{SynType.toHumanReadableString elementType}) to be non-null, but found a null element"
-                 | Some propertyName ->
-                     SynExpr.CreateConst
-                         $"Expected element of array (element type %s{SynType.toHumanReadableString elementType}) to be non-null, but found a null element, at %%s"
-                     |> SynExpr.applyFunction (SynExpr.createIdent "sprintf")
-                     |> SynExpr.applyTo propertyName)
+            match JsonNodeWithNullability.Identify elementType with
+            | Nullable -> body
+            | CannotBeNull ->
+                body
+                |> JsonSerializeGenerator.assertNotNull
+                    (Ident.create "elt")
+                    (match propertyName with
+                     | None ->
+                         SynExpr.CreateConst
+                             $"Expected element of array (element type %s{SynType.toHumanReadableString elementType}) to be non-null, but found a null element"
+                     | Some propertyName ->
+                         SynExpr.CreateConst
+                             $"Expected element of array (element type %s{SynType.toHumanReadableString elementType}) to be non-null, but found a null element, at %%s"
+                         |> SynExpr.applyFunction (SynExpr.createIdent "sprintf")
+                         |> SynExpr.applyTo propertyName)
             |> SynExpr.createLambda "elt"
             |> SynExpr.applyFunction (SynExpr.createLongIdent [ "Seq" ; "map" ])
         )
@@ -308,7 +312,9 @@ module internal JsonParseGenerator =
                 parseNonNullableNode None options ty (SynExpr.createIdent "elt")
                 |> asArrayMapped propertyName ty "List" node
             | Nullable ->
-                parseNullableNode None options ty (SynExpr.createIdent "elt")
+                SynExpr.createIdent "elt"
+                |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "Option" ; "ofObj" ])
+                |> parseNullableNode None options ty
                 |> asArrayMapped propertyName ty "List" node
         | ArrayType ty ->
             match JsonNodeWithNullability.Identify ty with
@@ -316,7 +322,9 @@ module internal JsonParseGenerator =
                 parseNonNullableNode None options ty (SynExpr.createIdent "elt")
                 |> asArrayMapped propertyName ty "Array" node
             | Nullable ->
-                parseNullableNode None options ty (SynExpr.createIdent "elt")
+                SynExpr.createIdent "elt"
+                |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "Option" ; "ofObj" ])
+                |> parseNullableNode None options ty
                 |> asArrayMapped propertyName ty "Array" node
         | IDictionaryType (keyType, valueType) ->
             match JsonNodeWithNullability.Identify valueType with

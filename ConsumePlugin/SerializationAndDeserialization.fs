@@ -137,6 +137,7 @@ type AwkwardJsonEnum =
     | ``back\table`` = 1
 
 [<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
 type CollectionsOfNullable =
     {
         OptionList : int option list
@@ -150,6 +151,7 @@ type CollectionsOfNullable =
     }
 
 [<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
 type UnionOfNullable = | NullableCase of option : int option * nullable : Nullable<int> * record : HeaderAndValue option
 
 [<WoofWare.Myriad.Plugins.JsonSerialize true>]
