@@ -638,7 +638,10 @@ module ContainsNumberHandlingJsonParseExtension =
                             if
                                 System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                             then
-                                node.AsValue().GetValue<string> () |> System.Int32.Parse
+                                System.Int32.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
                             else
                                 reraise ()
                         else
@@ -657,4 +660,162 @@ module ContainsNumberHandlingJsonParseExtension =
             {
                 Strict = arg_0
                 Lenient = arg_1
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the CultureSensitive type
+[<AutoOpen>]
+module CultureSensitiveJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type CultureSensitive with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : CultureSensitive =
+            let arg_6 =
+                match node.["flag"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("flag")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Boolean> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                System.Boolean.Parse (node.AsValue().GetValue<string> ())
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_5 =
+                match node.["negative"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("negative")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                System.Int32.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_4 =
+                match node.["decimal"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("decimal")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Decimal> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                System.Decimal.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_3 =
+                match node.["float"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("float")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                System.Double.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_2 =
+                match node.["offset"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("offset")
+                        )
+                    )
+                | Some node ->
+                    System.DateTimeOffset.Parse (
+                        node.AsValue().GetValue<string> (),
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
+
+            let arg_1 =
+                match node.["time"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("time")
+                        )
+                    )
+                | Some node ->
+                    System.DateTime.Parse (
+                        node.AsValue().GetValue<string> (),
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
+
+            let arg_0 =
+                match node.["date"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("date")
+                        )
+                    )
+                | Some node ->
+                    System.DateOnly.Parse (
+                        node.AsValue().GetValue<string> (),
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
+
+            {
+                Date = arg_0
+                Time = arg_1
+                Offset = arg_2
+                Float = arg_3
+                Decimal = arg_4
+                Negative = arg_5
+                Flag = arg_6
             }

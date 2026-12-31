@@ -112,8 +112,20 @@ module internal JsonParseGenerator =
         )
         |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ collectionType ; "ofSeq" ])
 
-    let dotParse (typeName : LongIdent) : LongIdent =
-        List.append typeName [ Ident.create "Parse" ]
+    let private invariantCulture : SynExpr =
+        SynExpr.createLongIdent [ "System" ; "Globalization" ; "CultureInfo" ; "InvariantCulture" ]
+
+    /// {typeName}.Parse ({text}, System.Globalization.CultureInfo.InvariantCulture)
+    ///
+    /// JSON looks the same in every culture. Without this, "1.5" means 15 in Germany.
+    let private parseInvariant (typeName : LongIdent) (text : SynExpr) : SynExpr =
+        let parse =
+            List.append typeName [ Ident.create "Parse" ] |> SynExpr.createLongIdent'
+
+        match List.last(typeName).idText with
+        // A `bool` is the same in every culture, so `Boolean.Parse` can't be given one.
+        | "Boolean" -> SynExpr.applyFunction parse (SynExpr.paren text)
+        | _ -> SynExpr.tuple [ text ; invariantCulture ] |> SynExpr.applyFunction parse
 
     /// fun kvp -> let key = {key(kvp)} in let value = {value(kvp)} in (key, value))
     /// The inputs will be fed with appropriate SynExprs to apply them to the `kvp.Key` and `kvp.Value` args.
@@ -191,7 +203,7 @@ module internal JsonParseGenerator =
 
             let handler =
                 asValueGetValue propertyName "string" node
-                |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent' (typeName |> dotParse))
+                |> parseInvariant typeName
                 |> SynExpr.ifThenElse
                     (SynExpr.equals
                         option
@@ -286,11 +298,11 @@ module internal JsonParseGenerator =
         | DateOnly ->
             node
             |> asValueGetValue propertyName "string"
-            |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "System" ; "DateOnly" ; "Parse" ])
+            |> parseInvariant [ Ident.create "System" ; Ident.create "DateOnly" ]
         | DateTime ->
             node
             |> asValueGetValue propertyName "string"
-            |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "System" ; "DateTime" ; "Parse" ])
+            |> parseInvariant [ Ident.create "System" ; Ident.create "DateTime" ]
         | NumberType typeName -> parseNumberType options propertyName node typeName
         | Guid ->
             node
@@ -304,7 +316,7 @@ module internal JsonParseGenerator =
         | DateTimeOffset ->
             node
             |> asValueGetValue propertyName "string"
-            |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "System" ; "DateTimeOffset" ; "Parse" ])
+            |> parseInvariant [ Ident.create "System" ; Ident.create "DateTimeOffset" ]
         | PrimitiveType typeName -> asValueGetValueIdent propertyName typeName node
         | ListType ty ->
             match JsonNodeWithNullability.Identify ty with
@@ -467,7 +479,7 @@ module internal JsonParseGenerator =
                     [
                         node |> SynExpr.callMethod "ToJsonString"
                         SynExpr.createLongIdent [ "System" ; "Globalization" ; "NumberStyles" ; "Float" ]
-                        SynExpr.createLongIdent [ "System" ; "Globalization" ; "CultureInfo" ; "InvariantCulture" ]
+                        invariantCulture
                     ]
             )
 
