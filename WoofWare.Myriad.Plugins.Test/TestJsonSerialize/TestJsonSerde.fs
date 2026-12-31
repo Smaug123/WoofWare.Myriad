@@ -516,6 +516,92 @@ module TestJsonSerde =
         |> shouldEqual """{"x":1,"y":null}"""
 
     [<Test>]
+    let ``Collections of options and nullables round-trip`` () =
+        let int = ArbMap.generate<int> ArbMap.defaults
+        let string = ArbMap.generate<NonNull<string>> ArbMap.defaults |> Gen.map _.Get
+        let nullable = int |> Gen.optionOf |> Gen.map Option.toNullable
+
+        let headerAndValue =
+            Gen.map2
+                (fun header value ->
+                    {
+                        Header = header
+                        Value = value
+                    }
+                )
+                string
+                string
+
+        let values =
+            gen {
+                let! optionList = Gen.listOf (Gen.optionOf int)
+                let! optionArray = Gen.arrayOf (Gen.optionOf string)
+                let! nullableList = Gen.listOf nullable
+                let! nullableArray = Gen.arrayOf nullable
+                let! keys = Gen.listOf string |> Gen.map List.distinct
+                let! optionValues = Gen.listOfLength keys.Length (Gen.optionOf int)
+                let! nullableValues = Gen.listOfLength keys.Length nullable
+                let! records = Gen.listOf (Gen.optionOf headerAndValue)
+                let! nested = Gen.listOf (Gen.optionOf (Gen.listOf (Gen.optionOf int)))
+
+                return
+                    {
+                        OptionList = optionList
+                        OptionArray = optionArray
+                        NullableList = nullableList
+                        NullableArray = nullableArray
+                        OptionMap = List.zip keys optionValues |> Map.ofList
+                        NullableMap = List.zip keys nullableValues |> Map.ofList
+                        Records = records
+                        Nested = nested
+                    }
+            }
+
+        let property (value : CollectionsOfNullable) : unit =
+            let node = CollectionsOfNullable.toJsonNode value
+
+            // Both the node itself and its text must parse.
+            node |> CollectionsOfNullable.jsonParse |> shouldEqual value
+
+            node.ToJsonString ()
+            |> JsonNode.Parse
+            |> CollectionsOfNullable.jsonParse
+            |> shouldEqual value
+
+        property |> Prop.forAll (Arb.fromGen values) |> Check.QuickThrowOnFailure
+
+    [<Test>]
+    let ``A union with options and nullables round-trips`` () =
+        for value in
+            [
+                UnionOfNullable.NullableCase (Some 1, Nullable (), None)
+                UnionOfNullable.NullableCase (
+                    None,
+                    Nullable 2,
+                    Some
+                        {
+                            Header = "a"
+                            Value = "b"
+                        }
+                )
+            ] do
+            value
+            |> UnionOfNullable.toJsonNode
+            |> UnionOfNullable.jsonParse
+            |> shouldEqual value
+
+    [<Test>]
+    let ``A null in a list of non-nullable elements is still an error`` () =
+        let node =
+            """{"a":1,"another-thing":"","hi":[null],"d":{"something":""},"e":[],"f":[],"g":{}}"""
+            |> JsonNode.Parse
+
+        let exc =
+            Assert.Throws<ArgumentNullException> (fun () -> JsonRecordType.jsonParse node |> ignore<JsonRecordType>)
+
+        exc.ParamName |> shouldEqual "elt"
+
+    [<Test>]
     let ``Can collect extension data, nested`` () =
         let str =
             """{
