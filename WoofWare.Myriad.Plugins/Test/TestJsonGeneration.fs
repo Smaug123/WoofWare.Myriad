@@ -58,3 +58,20 @@ type Foo =
                 recordWithAttribute "SomeOtherAttribute" fieldType |> generate generator
 
             (name, actual) |> shouldEqual (name, expected)
+
+    [<TestCase("JsonPropertyName", " \"baz\"", "int")>]
+    [<TestCase("System.Text.Json.Serialization.JsonPropertyName", " \"baz\"", "int")>]
+    [<TestCase("JsonExtensionData", "", "System.Collections.Generic.Dictionary<string, int>")>]
+    [<TestCase("JsonNumberHandling", "(JsonNumberHandling.AllowReadingFromString)", "int")>]
+    let ``An attribute means the same with and without its Attribute suffix``
+        (attribute : string, args : string, fieldType : string)
+        =
+        for name, generator in generators do
+            let actual =
+                recordWithAttribute $"%s{attribute}Attribute%s{args}" fieldType
+                |> generate generator
+
+            let expected =
+                recordWithAttribute $"%s{attribute}%s{args}" fieldType |> generate generator
+
+            (name, actual) |> shouldEqual (name, expected)
