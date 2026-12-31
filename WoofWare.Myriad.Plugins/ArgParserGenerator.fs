@@ -96,28 +96,6 @@ type private Accumulation<'choice> =
 [<RequireQualifiedAccess>]
 module private ArgFormEmission =
 
-    /// Rewrite a string so that it can be dropped between the quotes of a generated regular string
-    /// literal and read back as itself.
-    ///
-    /// This is not simply "the F# escaping rules", because Fantomas has its own view: it emits a
-    /// `SynConst.String`'s text between quotes having escaped the quotes and nothing else. Anything
-    /// else which needs escaping is therefore ours to do (otherwise `C:\temp` would be emitted as
-    /// `"C:\temp"`, whose `\t` is a tab), and we escape the quote as `\u0022` rather than `\"` so
-    /// that Fantomas finds no quote to escape and hands our text through unaltered.
-    let escapeStringConstant (s : string) : string =
-        s
-        |> String.collect (fun c ->
-            match c with
-            | '\\' -> @"\\"
-            | '"' -> @"\u0022"
-            // Everything outside printable ASCII goes out as an escape: `\uXXXX` is a UTF-16 code
-            // unit, which is exactly what a char of a .NET string is, so this is faithful even for
-            // an unpaired surrogate, and it keeps the generated file free of any dependence on how
-            // it is encoded.
-            | c when c >= ' ' && c <= '~' -> System.Char.ToString c
-            | c -> sprintf @"\u%04x" (int c)
-        )
-
     /// Ready an argument's spelling to be written into the generated file.
     ///
     /// `ArgForm` holds the *semantic* spelling: a `SynConst.String` carries decoded text, and the
@@ -134,7 +112,7 @@ module private ArgFormEmission =
         // `[<ArgumentLongForm ("back\\tab")>]` would be checked as one name and emitted as another.
         match SynExpr.stripOptionalParen form with
         | SynExpr.Const (SynConst.String (s, _, _), _) ->
-            SynExpr.Const (SynConst.String (escapeStringConstant s, SynStringKind.Regular, range0), range0)
+            SynExpr.Const (SynConst.String (StringConstant.escape s, SynStringKind.Regular, range0), range0)
         | form -> form
 
 type private ParseFunction<'acc> =
@@ -1027,10 +1005,7 @@ module internal ArgParserGenerator =
         match c with
         | SynConst.Char c -> SynExpr.CreateConst c
         | SynConst.String (text = s) ->
-            SynExpr.Const (
-                SynConst.String (ArgFormEmission.escapeStringConstant s, SynStringKind.Regular, range0),
-                range0
-            )
+            SynExpr.Const (SynConst.String (StringConstant.escape s, SynStringKind.Regular, range0), range0)
         | c -> SynExpr.Const (c, range0)
 
     /// Builds a function or lambda of one string argument, which returns a `ty` (as modified by the `Accumulation`;
@@ -1506,10 +1481,7 @@ module internal ArgParserGenerator =
             // matches only a bare constant, so nothing here reaches the name checks -- and the
             // constant we are about to write out needs escaping like any other.
             SynExpr.plus
-                (SynExpr.Const (
-                    SynConst.String (ArgFormEmission.escapeStringConstant prefix, SynStringKind.Regular, range0),
-                    range0
-                ))
+                (SynExpr.Const (SynConst.String (StringConstant.escape prefix, SynStringKind.Regular, range0), range0))
                 (SynExpr.paren form)
 
     /// An argument schema must be a finite tree: a record or union which refers to itself, even
@@ -2156,11 +2128,7 @@ module internal ArgParserGenerator =
             // splice.)
             let label =
                 SynExpr.Const (
-                    SynConst.String (
-                        ArgFormEmission.escapeStringConstant (indent + header.Label),
-                        SynStringKind.Regular,
-                        range0
-                    ),
+                    SynConst.String (StringConstant.escape (indent + header.Label), SynStringKind.Regular, range0),
                     range0
                 )
 
