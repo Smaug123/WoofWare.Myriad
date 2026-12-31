@@ -829,7 +829,8 @@ module GymAttendance =
             | Some node ->
                 System.DateTime.Parse (
                     node.AsValue().GetValue<string> (),
-                    System.Globalization.CultureInfo.InvariantCulture
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.RoundtripKind
                 )
 
         let arg_6 =
@@ -843,7 +844,8 @@ module GymAttendance =
             | Some node ->
                 System.DateTime.Parse (
                     node.AsValue().GetValue<string> (),
-                    System.Globalization.CultureInfo.InvariantCulture
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.RoundtripKind
                 )
 
         let arg_5 =
@@ -857,7 +859,8 @@ module GymAttendance =
             | Some node ->
                 System.DateTime.Parse (
                     node.AsValue().GetValue<string> (),
-                    System.Globalization.CultureInfo.InvariantCulture
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.RoundtripKind
                 )
 
         let arg_4 =
@@ -934,7 +937,8 @@ module MemberActivityDto =
             | Some node ->
                 System.DateTime.Parse (
                     node.AsValue().GetValue<string> (),
-                    System.Globalization.CultureInfo.InvariantCulture
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.RoundtripKind
                 )
 
         let arg_4 =
@@ -1117,7 +1121,8 @@ module Visit =
             | Some node ->
                 System.DateTime.Parse (
                     node.AsValue().GetValue<string> (),
-                    System.Globalization.CultureInfo.InvariantCulture
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.RoundtripKind
                 )
 
         let arg_0 =

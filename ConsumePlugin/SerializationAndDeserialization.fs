@@ -166,3 +166,10 @@ type ``Type whose name needs backticks`` =
     {
         ``Some field`` : int
     }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type ContainsADateTime =
+    {
+        Time : DateTime
+    }

@@ -1568,6 +1568,42 @@ module ``Type whose name needs backticksJsonSerializeExtension`` =
                 )
 
             node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the ContainsADateTime type
+[<AutoOpen>]
+module ContainsADateTimeJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type ContainsADateTime with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : ContainsADateTime) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "time",
+                    (input.Time
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<DateTime> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type DateTime to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+            node :> _
 
 namespace ConsumePlugin
 
@@ -2671,4 +2707,32 @@ module ``Type whose name needs backticksJsonParseExtension`` =
 
             {
                 ``Some field`` = arg_0
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the ContainsADateTime type
+[<AutoOpen>]
+module ContainsADateTimeJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type ContainsADateTime with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : ContainsADateTime =
+            let arg_0 =
+                match node.["time"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("time")
+                        )
+                    )
+                | Some node ->
+                    System.DateTime.Parse (
+                        node.AsValue().GetValue<string> (),
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.RoundtripKind
+                    )
+
+            {
+                Time = arg_0
             }

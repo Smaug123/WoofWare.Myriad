@@ -186,6 +186,24 @@ module TestJsonSerde =
 
         property |> Prop.forAll (Arb.fromGen bigIntGen) |> Check.QuickThrowOnFailure
 
+    [<TestCase(DateTimeKind.Utc)>]
+    [<TestCase(DateTimeKind.Local)>]
+    [<TestCase(DateTimeKind.Unspecified)>]
+    let ``A DateTime roundtrips with its kind`` (kind : DateTimeKind) =
+        let record =
+            {
+                Time = DateTime (2024, 7, 1, 17, 54, 0, 123, kind)
+            }
+
+        let actual =
+            (ContainsADateTime.toJsonNode record).ToJsonString ()
+            |> JsonNode.Parse
+            |> ContainsADateTime.jsonParse
+
+        actual |> shouldEqual record
+        // Two `DateTime`s can be equal and differ in this.
+        actual.Time.Kind |> shouldEqual kind
+
     [<Test>]
     let ``Serialising a JsonNode field clones it rather than re-parenting the input`` () =
         let payload = JsonNode.Parse """{"x":1}"""
