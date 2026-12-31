@@ -2,6 +2,10 @@ namespace WoofWare.Myriad.Plugins.Test
 
 open System
 open System.IO
+open System.Text.RegularExpressions
+open Fantomas.FCS.Syntax
+open FsCheck
+open FsCheck.FSharp
 open Myriad.Core
 open NUnit.Framework
 open FsUnitTyped
@@ -45,6 +49,127 @@ type Foo =
         Bar : %s{fieldType}
     }}
 """
+
+    /// The value of an F# string literal.
+    let private readLiteral (literal : string) : string =
+        match Ast.parse $"module M\nlet x = %s{literal}" with
+        | ParsedInput.ImplFile (ParsedImplFileInput (contents = [ SynModuleOrNamespace (decls = [ decl ]) ])) ->
+            match decl with
+            | SynModuleDecl.Let (_, [ SynBinding (expr = SynExpr.Const (SynConst.String (text = text), _)) ], _) -> text
+            | _ -> failwith $"Not a string literal: %s{literal}"
+        | _ -> failwith $"Not a string literal: %s{literal}"
+
+    /// The literal for this string's key in the generated code.
+    let private keyIn (generated : string) : string =
+        let literal =
+            [ "\"\"\".*?\"\"\"" ; "@\"(?:[^\"]|\"\")*\"" ; "\"(?:[^\"\\\\]|\\\\.)*\"" ]
+            |> String.concat "|"
+
+        let matched =
+            Regex.Match (generated, @"node(?:\.\[|\.Add ?\(\s*\(?)(" + literal + ")", RegexOptions.Singleline)
+
+        if not matched.Success then
+            failwith $"No key found in:\n%s{generated}"
+
+        readLiteral matched.Groups.[1].Value
+
+    [<Test>]
+    let ``A string in JsonPropertyName keeps its value however it is written`` () =
+        let awkward =
+            [
+                '\\'
+                '"'
+                '\n'
+                '\t'
+                '\000'
+                'n'
+                'b'
+                'u'
+                'x'
+                '0'
+                '4'
+                ' '
+                '%'
+                '{'
+                'é'
+                '\ud83d'
+            ]
+
+        let names =
+            Gen.oneof [ Gen.elements awkward ; ArbMap.generate<char> ArbMap.defaults ]
+            |> Gen.listOf
+            |> Gen.map (List.toArray >> String)
+
+        let property (name : string) : unit =
+            let isPlain =
+                name
+                |> Seq.forall (fun c -> not (Char.IsControl c) && not (Char.IsSurrogate c) && Char.IsAscii c)
+
+            /// Every way to write `name` in a string literal, given how to write one character of it.
+            let spellings (plain : char -> string) (escaped : char -> string) : string list =
+                let text = String.collect plain name
+
+                [
+                    "\"" + String.collect escaped name + "\""
+
+                    if isPlain then
+                        "\"" + text.Replace("\\", "\\\\").Replace ("\"", "\\\"") + "\""
+                        "@\"" + text.Replace ("\"", "\"\"") + "\""
+
+                        if not (name.Contains "\"\"\"") && not (name.EndsWith '"') then
+                            "\"\"\"" + text + "\"\"\""
+                ]
+
+            let unicode (c : char) : string = $"\\u%04x{int c}"
+            let ordinary = spellings string<char> unicode
+
+            // Check the test itself: these are all ways to write `name`.
+            for spelling in ordinary do
+                readLiteral spelling |> shouldEqual name
+
+            let interpolated =
+                // An interpolated string has escapes of its own for these characters.
+                let doubled (otherwise : char -> string) (c : char) : string =
+                    if List.contains c [ '%' ; '{' ; '}' ] then
+                        $"%c{c}%c{c}"
+                    else
+                        otherwise c
+
+                spellings (doubled string<char>) (doubled unicode) |> List.map ((+) "$")
+
+            for spelling in ordinary @ interpolated do
+                for generatorName, generator in generators do
+                    let actual =
+                        recordWithAttribute $"JsonPropertyName %s{spelling}" "int"
+                        |> generate generator
+                        |> keyIn
+
+                    (generatorName, spelling, actual) |> shouldEqual (generatorName, spelling, name)
+
+        property |> Prop.forAll (Arb.fromGen names) |> Check.QuickThrowOnFailure
+
+    [<TestCase "(LITERAL)">]
+    [<TestCase "(LITERAL : string)">]
+    [<TestCase "(LITERAL :> string)">]
+    [<TestCase "(upcast LITERAL : string)">]
+    [<TestCase "(if true then LITERAL else LITERAL)">]
+    [<TestCase "(Constants.start + LITERAL + (LITERAL : string))">]
+    let ``A string keeps its value wherever it is in the argument of JsonPropertyName`` (argument : string) =
+        for literal in [ "\"back\\\\table\"" ; "@\"back\\table\"" ; "$\"back\\\\table\"" ] do
+            for name, generator in generators do
+                let argumentWith (literal : string) : string = argument.Replace ("LITERAL", literal)
+
+                let generated (argument : string) : string =
+                    recordWithAttribute $"JsonPropertyName %s{argument}" "int" |> generate generator
+
+                let actual = argumentWith literal |> generated
+
+                // The generated code has the same literals wherever a plain string has them.
+                let expected =
+                    (argumentWith "\"plain\"" |> generated).Replace ("\"plain\"", "\"back\\\\table\"")
+
+                (name, literal, String.filter (Char.IsWhiteSpace >> not) actual)
+                |> shouldEqual (name, literal, String.filter (Char.IsWhiteSpace >> not) expected)
 
     [<TestCase("MyJsonPropertyName \"baz\"", "int")>]
     [<TestCase("My.OtherJsonPropertyName \"baz\"", "int")>]

@@ -132,6 +132,37 @@ module internal StringConstant =
             | c -> sprintf @"\u%04x" (int c)
         )
 
+    /// The literal whose value is this string.
+    let create (s : string) : SynExpr =
+        SynExpr.Const (SynConst.String (escape s, SynStringKind.Regular, range0), range0)
+
+    /// Ready an attribute's argument, such as `"foo"` or `("foo" + Constants.bar)`, to be written into
+    /// the generated file: replace each string literal in it with one which will be written correctly.
+    let rec escapeWithin (expr : SynExpr) : SynExpr =
+        match expr with
+        | SynExpr.Const (SynConst.String (text = s), _) -> create s
+        | SynExpr.Paren (inner, left, right, range) -> SynExpr.Paren (escapeWithin inner, left, right, range)
+        | SynExpr.App (flag, isInfix, func, arg, range) ->
+            SynExpr.App (flag, isInfix, escapeWithin func, escapeWithin arg, range)
+        // F# also allows these in an attribute's argument.
+        | SynExpr.Typed (inner, ty, range) -> SynExpr.Typed (escapeWithin inner, ty, range)
+        | SynExpr.Upcast (inner, ty, range) -> SynExpr.Upcast (escapeWithin inner, ty, range)
+        | SynExpr.InferredUpcast (inner, range) -> SynExpr.InferredUpcast (escapeWithin inner, range)
+        | SynExpr.IfThenElse (cond, ifTrue, ifFalse, debugPoint, isFromErrorRecovery, range, trivia) ->
+            SynExpr.IfThenElse (
+                cond,
+                escapeWithin ifTrue,
+                Option.map escapeWithin ifFalse,
+                debugPoint,
+                isFromErrorRecovery,
+                range,
+                trivia
+            )
+        | SynExpr.InterpolatedString (contents = [ SynInterpolatedStringPart.String (value = s) ]) ->
+            // The parser has replaced every escape but this one.
+            create (s.Replace ("%%", "%"))
+        | expr -> expr
+
 [<RequireQualifiedAccess>]
 module internal AstHelper =
 

@@ -22,6 +22,41 @@ type SomeEnum =
     | Blah = 1
     | Thing = 0
 
+module AwkwardStrings =
+    [<Literal>]
+    let Start = "start"
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type AwkwardJsonNames =
+    {
+        [<JsonPropertyName "back\\table">]
+        Regular : int
+        [<JsonPropertyName @"verbatim ""quote"" \n">]
+        Verbatim : int
+        [<JsonPropertyName """triple "quote" \n""">]
+        Triple : int
+        [<JsonPropertyName "line\nbreak">]
+        LineBreak : int
+        [<JsonPropertyName(AwkwardStrings.Start + "\\new")>]
+        Sum : int
+        [<JsonPropertyName(AwkwardStrings.Start + ("\\typed" : string))>]
+        Typed : int
+        [<JsonPropertyName(if true then "\\branch" else "\\other")>]
+        Conditional : int
+        [<JsonPropertyName($"interpolated\\name {{{{braces}}}} 100%%")>]
+        Interpolated : int
+        ``field\name`` : int
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type AwkwardJsonCase = | [<JsonPropertyName "back\\table">] Case of ``some\name`` : int
+
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type AwkwardJsonEnum =
+    | ``back\table`` = 1
+
 [<Measure>]
 type measure
 
