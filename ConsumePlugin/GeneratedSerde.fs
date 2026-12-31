@@ -767,20 +767,20 @@ module JsonRecordTypeWithBothJsonSerializeExtension =
                     (input.IntMeasureNullable
                      |> (fun field ->
                          if field.HasValue then
-                             (fun field ->
-                                 let field = System.Text.Json.Nodes.JsonValue.Create<int<measure>> field
+                             (field.Value
+                              |> (fun field ->
+                                  let field = System.Text.Json.Nodes.JsonValue.Create<int<measure>> field
 
-                                 (match field with
-                                  | null ->
-                                      raise (
-                                          System.ArgumentNullException (
-                                              "field",
-                                              "Expected type int32<measure> to be non-null, but received a null value when serialising"
-                                          )
-                                      )
-                                  | field -> field)
-                             )
-                                 field.Value
+                                  (match field with
+                                   | null ->
+                                       raise (
+                                           System.ArgumentNullException (
+                                               "field",
+                                               "Expected type int32<measure> to be non-null, but received a null value when serialising"
+                                           )
+                                       )
+                                   | field -> field)
+                              ))
                              :> System.Text.Json.Nodes.JsonNode
                              |> Some
                          else
@@ -1064,20 +1064,20 @@ module CollectionsOfNullableJsonSerializeExtension =
                                  mem
                                  |> (fun field ->
                                      if field.HasValue then
-                                         (fun field ->
-                                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+                                         (field.Value
+                                          |> (fun field ->
+                                              let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
-                                             (match field with
-                                              | null ->
-                                                  raise (
-                                                      System.ArgumentNullException (
-                                                          "field",
-                                                          "Expected type int32 to be non-null, but received a null value when serialising"
-                                                      )
-                                                  )
-                                              | field -> field)
-                                         )
-                                             field.Value
+                                              (match field with
+                                               | null ->
+                                                   raise (
+                                                       System.ArgumentNullException (
+                                                           "field",
+                                                           "Expected type int32 to be non-null, but received a null value when serialising"
+                                                       )
+                                                   )
+                                               | field -> field)
+                                          ))
                                          :> System.Text.Json.Nodes.JsonNode
                                          |> Some
                                      else
@@ -1101,20 +1101,20 @@ module CollectionsOfNullableJsonSerializeExtension =
                                  mem
                                  |> (fun field ->
                                      if field.HasValue then
-                                         (fun field ->
-                                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+                                         (field.Value
+                                          |> (fun field ->
+                                              let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
-                                             (match field with
-                                              | null ->
-                                                  raise (
-                                                      System.ArgumentNullException (
-                                                          "field",
-                                                          "Expected type int32 to be non-null, but received a null value when serialising"
-                                                      )
-                                                  )
-                                              | field -> field)
-                                         )
-                                             field.Value
+                                              (match field with
+                                               | null ->
+                                                   raise (
+                                                       System.ArgumentNullException (
+                                                           "field",
+                                                           "Expected type int32 to be non-null, but received a null value when serialising"
+                                                       )
+                                                   )
+                                               | field -> field)
+                                          ))
                                          :> System.Text.Json.Nodes.JsonNode
                                          |> Some
                                      else
@@ -1181,20 +1181,20 @@ module CollectionsOfNullableJsonSerializeExtension =
                                  value
                                  |> (fun field ->
                                      if field.HasValue then
-                                         (fun field ->
-                                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+                                         (field.Value
+                                          |> (fun field ->
+                                              let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
-                                             (match field with
-                                              | null ->
-                                                  raise (
-                                                      System.ArgumentNullException (
-                                                          "field",
-                                                          "Expected type int32 to be non-null, but received a null value when serialising"
-                                                      )
-                                                  )
-                                              | field -> field)
-                                         )
-                                             field.Value
+                                              (match field with
+                                               | null ->
+                                                   raise (
+                                                       System.ArgumentNullException (
+                                                           "field",
+                                                           "Expected type int32 to be non-null, but received a null value when serialising"
+                                                       )
+                                                   )
+                                               | field -> field)
+                                          ))
                                          :> System.Text.Json.Nodes.JsonNode
                                          |> Some
                                      else
@@ -1340,20 +1340,20 @@ module UnionOfNullableJsonSerializeExtension =
                     arg1
                     |> (fun field ->
                         if field.HasValue then
-                            (fun field ->
-                                let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+                            (field.Value
+                             |> (fun field ->
+                                 let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
-                                (match field with
-                                 | null ->
-                                     raise (
-                                         System.ArgumentNullException (
-                                             "field",
-                                             "Expected type int32 to be non-null, but received a null value when serialising"
-                                         )
-                                     )
-                                 | field -> field)
-                            )
-                                field.Value
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             ))
                             :> System.Text.Json.Nodes.JsonNode
                             |> Some
                         else
@@ -1399,20 +1399,20 @@ module CollectRemainingSystemNullableJsonSerializeExtension =
                         value
                         |> (fun field ->
                             if field.HasValue then
-                                (fun field ->
-                                    let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+                                (field.Value
+                                 |> (fun field ->
+                                     let field = System.Text.Json.Nodes.JsonValue.Create<int> field
 
-                                    (match field with
-                                     | null ->
-                                         raise (
-                                             System.ArgumentNullException (
-                                                 "field",
-                                                 "Expected type int32 to be non-null, but received a null value when serialising"
-                                             )
-                                         )
-                                     | field -> field)
-                                )
-                                    field.Value
+                                     (match field with
+                                      | null ->
+                                          raise (
+                                              System.ArgumentNullException (
+                                                  "field",
+                                                  "Expected type int32 to be non-null, but received a null value when serialising"
+                                              )
+                                          )
+                                      | field -> field)
+                                 ))
                                 :> System.Text.Json.Nodes.JsonNode
                                 |> Some
                             else
@@ -1782,21 +1782,21 @@ module NestedCollectionsJsonSerializeExtension =
                                              mem
                                              |> (fun field ->
                                                  if field.HasValue then
-                                                     (fun field ->
-                                                         let field =
-                                                             System.Text.Json.Nodes.JsonValue.Create<int> field
+                                                     (field.Value
+                                                      |> (fun field ->
+                                                          let field =
+                                                              System.Text.Json.Nodes.JsonValue.Create<int> field
 
-                                                         (match field with
-                                                          | null ->
-                                                              raise (
-                                                                  System.ArgumentNullException (
-                                                                      "field",
-                                                                      "Expected type int32 to be non-null, but received a null value when serialising"
-                                                                  )
-                                                              )
-                                                          | field -> field)
-                                                     )
-                                                         field.Value
+                                                          (match field with
+                                                           | null ->
+                                                               raise (
+                                                                   System.ArgumentNullException (
+                                                                       "field",
+                                                                       "Expected type int32 to be non-null, but received a null value when serialising"
+                                                                   )
+                                                               )
+                                                           | field -> field)
+                                                      ))
                                                      :> System.Text.Json.Nodes.JsonNode
                                                      |> Some
                                                  else
@@ -1833,21 +1833,21 @@ module NestedCollectionsJsonSerializeExtension =
                                              mem
                                              |> (fun field ->
                                                  if field.HasValue then
-                                                     (fun field ->
-                                                         let field =
-                                                             System.Text.Json.Nodes.JsonValue.Create<int> field
+                                                     (field.Value
+                                                      |> (fun field ->
+                                                          let field =
+                                                              System.Text.Json.Nodes.JsonValue.Create<int> field
 
-                                                         (match field with
-                                                          | null ->
-                                                              raise (
-                                                                  System.ArgumentNullException (
-                                                                      "field",
-                                                                      "Expected type int32 to be non-null, but received a null value when serialising"
-                                                                  )
-                                                              )
-                                                          | field -> field)
-                                                     )
-                                                         field.Value
+                                                          (match field with
+                                                           | null ->
+                                                               raise (
+                                                                   System.ArgumentNullException (
+                                                                       "field",
+                                                                       "Expected type int32 to be non-null, but received a null value when serialising"
+                                                                   )
+                                                               )
+                                                           | field -> field)
+                                                      ))
                                                      :> System.Text.Json.Nodes.JsonNode
                                                      |> Some
                                                  else
@@ -1902,6 +1902,73 @@ module NestedCollectionsJsonSerializeExtension =
                              |> Some
                      )
                      |> Option.toObj)
+                )
+
+                node.Add (
+                    "nullableOffset",
+                    (input.NullableOffset
+                     |> (fun field ->
+                         if field.HasValue then
+                             (field.Value
+                              |> (fun field ->
+                                  let field = System.Text.Json.Nodes.JsonValue.Create<string> (field.ToString "o")
+
+                                  (match field with
+                                   | null ->
+                                       raise (
+                                           System.ArgumentNullException (
+                                               "field",
+                                               "Expected type DateTimeOffset to be non-null, but received a null value when serialising"
+                                           )
+                                       )
+                                   | field -> field)
+                              ))
+                             :> System.Text.Json.Nodes.JsonNode
+                             |> Some
+                         else
+                             None
+                     )
+                     |> Option.toObj)
+                )
+
+                node.Add (
+                    "nullableOffsets",
+                    (input.NullableOffsets
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     if field.HasValue then
+                                         (field.Value
+                                          |> (fun field ->
+                                              let field =
+                                                  System.Text.Json.Nodes.JsonValue.Create<string> (
+                                                      field.ToString "o"
+                                                  )
+
+                                              (match field with
+                                               | null ->
+                                                   raise (
+                                                       System.ArgumentNullException (
+                                                           "field",
+                                                           "Expected type DateTimeOffset to be non-null, but received a null value when serialising"
+                                                       )
+                                                   )
+                                               | field -> field)
+                                          ))
+                                         :> System.Text.Json.Nodes.JsonNode
+                                         |> Some
+                                     else
+                                         None
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         arr
+                     ))
                 )
 
                 node.Add (
@@ -3212,7 +3279,7 @@ module NestedCollectionsJsonParseExtension =
 
         /// Parse from a JSON node.
         static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : NestedCollections =
-            let arg_4 =
+            let arg_6 =
                 match node.["deep"] |> Option.ofObj with
                 | None ->
                     raise (
@@ -3263,6 +3330,38 @@ module NestedCollectionsJsonParseExtension =
                              |> Map.ofSeq)
                     )
                     |> Array.ofSeq
+
+            let arg_5 =
+                match node.["nullableOffsets"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("nullableOffsets")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        match elt |> Option.ofObj with
+                        | None -> System.Nullable ()
+                        | Some v ->
+                            System.DateTimeOffset.Parse (
+                                v.AsValue().GetValue<string> (),
+                                System.Globalization.CultureInfo.InvariantCulture
+                            )
+                            |> System.Nullable
+                    )
+                    |> List.ofSeq
+
+            let arg_4 =
+                match node.["nullableOffset"] |> Option.ofObj with
+                | None -> System.Nullable ()
+                | Some v ->
+                    System.DateTimeOffset.Parse (
+                        v.AsValue().GetValue<string> (),
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
+                    |> System.Nullable
 
             let arg_3 =
                 match node.["optionalOffsets"] |> Option.ofObj with
@@ -3383,5 +3482,7 @@ module NestedCollectionsJsonParseExtension =
                 NullablesInLists = arg_1
                 NullablesInMaps = arg_2
                 OptionalOffsets = arg_3
-                Deep = arg_4
+                NullableOffset = arg_4
+                NullableOffsets = arg_5
+                Deep = arg_6
             }
