@@ -812,7 +812,7 @@ module internal JsonParseGenerator =
             |> SynExpr.applyFunction (SynExpr.createIdent "failwith")
 
         let failString =
-            SynExpr.plus (SynExpr.CreateConst "Unrecognised value for enum: %i") (SynExpr.createIdent "v")
+            SynExpr.plus (SynExpr.CreateConst "Unrecognised value for enum: ") (SynExpr.createIdent "v")
             |> SynExpr.paren
             |> SynExpr.applyFunction (SynExpr.createIdent "failwith")
 
@@ -877,6 +877,7 @@ module internal JsonParseGenerator =
                         List.last ident
                         |> fun i -> i.idText
                         |> fun s -> s + "JsonParseExtension"
+                        |> BacktickIdent.escape
                         |> Ident.create
 
                     List.take (List.length ident - 1) ident @ [ expanded ]
