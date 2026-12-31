@@ -558,3 +558,14 @@ module TestJsonSerde =
         let actual = OuterCollectRemaining.toJsonNode toWrite |> fun s -> s.ToJsonString ()
 
         actual |> shouldEqual expected
+
+    [<Test>]
+    let ``Extension methods work on a type whose name needs backticks`` () =
+        let value =
+            {
+                ``Some field`` = 3
+            }
+
+        let node = ``Type whose name needs backticks``.toJsonNode value
+        node.ToJsonString () |> shouldEqual """{"some field":3}"""
+        ``Type whose name needs backticks``.jsonParse node |> shouldEqual value
