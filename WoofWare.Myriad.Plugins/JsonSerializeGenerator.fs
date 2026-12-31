@@ -47,6 +47,26 @@ module internal JsonSerializeGenerator =
         |> SynExpr.createMatch (SynExpr.createIdent' boundIdent)
         |> SynExpr.paren
 
+    /// `fun field -> JsonValue.Create<{writtenAs}> {value}`, but failing if that gives null. `fieldType` is the type of
+    /// `field`.
+    let private createValue (fieldType : SynType) (writtenAs : SynType) (value : SynExpr) : SynExpr * bool =
+        SynExpr.createIdent "field"
+        |> assertNotNull
+            (Ident.create "field")
+            (SynExpr.CreateConst
+                $"Expected type %s{SynType.toHumanReadableString fieldType} to be non-null, but received a null value when serialising")
+        |> SynExpr.createLet
+            [
+                SynBinding.basic
+                    [ Ident.create "field" ]
+                    []
+                    (SynExpr.createLongIdent [ "System" ; "Text" ; "Json" ; "Nodes" ; "JsonValue" ; "Create" ]
+                     |> SynExpr.typeApp [ writtenAs ]
+                     |> SynExpr.applyTo value)
+            ]
+        |> SynExpr.createLambda "field"
+        |> fun e -> e, false
+
     /// The output of this will be an *optional* JsonNode.
     let rec serializeNodeNullable (fieldType : SynType) : SynExpr * bool =
         match fieldType with
@@ -98,10 +118,11 @@ module internal JsonSerializeGenerator =
     /// Serialise the expression `value`, which has type `fieldType`, to something we can add to a JsonObject or a
     /// JsonArray.
     and serializeNode (fieldType : SynType) (value : SynExpr) : SynExpr =
+        // Pipe the value in, so that F# knows its type before it reaches something like `field.HasValue`. This matters
+        // even for a collection which has no such thing itself, as a collection inside it might.
         match JsonNodeWithNullability.Identify fieldType with
-        | CannotBeNull -> SynExpr.applyFunction (fst (serializeNodeNonNullable fieldType)) value
+        | CannotBeNull -> SynExpr.pipeThroughFunction (fst (serializeNodeNonNullable fieldType)) value
         | Nullable ->
-            // Pipe the value in, so that F# knows its type before it reaches `field.HasValue`.
             value
             |> SynExpr.pipeThroughFunction (fst (serializeNodeNullable fieldType))
             |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "Option" ; "toObj" ])
@@ -122,23 +143,8 @@ module internal JsonSerializeGenerator =
         | PrimitiveType _
         | Guid
         | Uri ->
-            // JsonValue.Create<type>
-            (SynExpr.createIdent "field")
-            |> assertNotNull
-                (Ident.create "field")
-                (SynExpr.CreateConst
-                    $"Expected type %s{SynType.toHumanReadableString fieldType} to be non-null, but received a null value when serialising")
-            |> SynExpr.createLet
-                [
-                    SynBinding.basic
-                        [ Ident.create "field" ]
-                        []
-                        (SynExpr.createLongIdent [ "System" ; "Text" ; "Json" ; "Nodes" ; "JsonValue" ; "Create" ]
-                         |> SynExpr.typeApp [ fieldType ]
-                         |> SynExpr.applyTo (SynExpr.createIdent "field"))
-                ]
-            |> SynExpr.createLambda "field"
-            |> fun e -> e, false
+            // JsonValue.Create<type> field
+            SynExpr.createIdent "field" |> createValue fieldType fieldType
         | BigInt ->
             // JsonValue.Create<BigInteger> serialises BigInteger's public properties as an object.
             // Parse its invariant decimal representation to force a JSON numeric node instead.
@@ -169,16 +175,11 @@ module internal JsonSerializeGenerator =
             |> SynExpr.createLambda "field"
             |> fun expr -> expr, true
         | DateTimeOffset ->
-            // fun field -> field.ToString("o") |> JsonValue.Create<string>
-            let create =
-                SynExpr.createLongIdent [ "System" ; "Text" ; "Json" ; "Nodes" ; "JsonValue" ; "Create" ]
-                |> SynExpr.typeApp [ SynType.named "string" ]
-
+            // JsonValue.Create<string> (field.ToString "o")
             SynExpr.createIdent "field"
             |> SynExpr.callMethodArg "ToString" (SynExpr.CreateConst "o")
-            |> SynExpr.pipeThroughFunction create
-            |> SynExpr.createLambda "field"
-            |> fun e -> e, false
+            |> SynExpr.paren
+            |> createValue fieldType (SynType.named "string")
         | ArrayType ty
         | ListType ty ->
             // fun field ->

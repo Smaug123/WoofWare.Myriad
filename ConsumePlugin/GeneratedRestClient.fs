@@ -375,7 +375,8 @@ module PureGymApi =
 
                                              ret.Add (
                                                  key,
-                                                 (fun field ->
+                                                 value
+                                                 |> (fun field ->
                                                      let field =
                                                          System.Text.Json.Nodes.JsonValue.Create<string> field
 
@@ -389,7 +390,6 @@ module PureGymApi =
                                                           )
                                                       | field -> field)
                                                  )
-                                                     value
                                              )
 
                                          ret
