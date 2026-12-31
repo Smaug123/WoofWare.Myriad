@@ -95,6 +95,17 @@ module internal JsonSerializeGenerator =
             |> fun e -> e, true
         | _ -> failwith $"Did not recognise type %s{SynType.toHumanReadableString fieldType} as nullable"
 
+    /// Serialise the expression `value`, which has type `fieldType`, to something we can add to a JsonObject or a
+    /// JsonArray.
+    and serializeNode (fieldType : SynType) (value : SynExpr) : SynExpr =
+        match JsonNodeWithNullability.Identify fieldType with
+        | CannotBeNull -> SynExpr.applyFunction (fst (serializeNodeNonNullable fieldType)) value
+        | Nullable ->
+            // Pipe the value in, so that F# knows its type before it reaches `field.HasValue`.
+            value
+            |> SynExpr.pipeThroughFunction (fst (serializeNodeNullable fieldType))
+            |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "Option" ; "toObj" ])
+
     /// Given `input.Ident`, for example, choose how to add it to the ambient `node`.
     /// The result is a line like `(fun ident -> InnerType.toJsonNode ident)` or `(fun ident -> JsonValue.Create ident)`.
     /// Returns also a bool which is true if the resulting SynExpr represents something of type JsonNode.
@@ -174,11 +185,6 @@ module internal JsonSerializeGenerator =
             //     let arr = JsonArray ()
             //     for mem in field do arr.Add ({serializeNode} mem)
             //     arr
-            let isNullableChild =
-                match JsonNodeWithNullability.Identify ty with
-                | CannotBeNull -> false
-                | Nullable -> true
-
             [
                 SynExpr.ForEach (
                     DebugPointAtFor.Yes range0,
@@ -189,17 +195,7 @@ module internal JsonSerializeGenerator =
                     SynExpr.createIdent "field",
                     SynExpr.applyFunction
                         (SynExpr.createLongIdent [ "arr" ; "Add" ])
-                        (SynExpr.paren (
-                            SynExpr.applyFunction
-                                (fst (
-                                    (if isNullableChild then
-                                         serializeNodeNullable
-                                     else
-                                         serializeNodeNonNullable)
-                                        ty
-                                ))
-                                (SynExpr.createIdent "mem")
-                        )),
+                        (SynExpr.paren (serializeNode ty (SynExpr.createIdent "mem"))),
                     range0
                 )
                 SynExpr.createIdent "arr"
@@ -222,11 +218,6 @@ module internal JsonSerializeGenerator =
             //    for (KeyValue(key, value)) in field do
             //        ret.Add (key.ToString (), {serializeNode} value)
             //    ret
-            let isNullableValueField =
-                match JsonNodeWithNullability.Identify valueType with
-                | CannotBeNull -> false
-                | Nullable -> true
-
             // TODO: this is a bit dubious, because user-defined types will
             // by default have non-null ToString
             let keyTypeHasNonNullToString =
@@ -256,15 +247,7 @@ module internal JsonSerializeGenerator =
                                            (SynExpr.CreateConst
                                                "A map key unexpectedly yielded null when we `ToString`'ed it. Map keys must yield non-null strings on `ToString`.")
 
-                                SynExpr.applyFunction
-                                    (fst (
-                                        (if isNullableValueField then
-                                             serializeNodeNullable
-                                         else
-                                             serializeNodeNonNullable)
-                                            valueType
-                                    ))
-                                    (SynExpr.createIdent "value")
+                                serializeNode valueType (SynExpr.createIdent "value")
                             ])
                     |> SynExpr.createLet
                         [
@@ -496,19 +479,7 @@ module internal JsonSerializeGenerator =
                     | DictionaryType (String, v) -> v
                     | _ -> failwith "Expected JsonExtensionData to be a Dictionary<string, something>"
 
-                let isNullable, serialise =
-                    match JsonNodeWithNullability.Identify valType with
-                    | CannotBeNull -> false, fst (serializeNodeNonNullable valType)
-                    | Nullable -> true, fst (serializeNodeNullable valType)
-
-                let serialised = SynExpr.applyFunction serialise (SynExpr.createIdent "value")
-
-                let serialised =
-                    if isNullable then
-                        serialised
-                        |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "Option" ; "toObj" ])
-                    else
-                        serialised
+                let serialised = serializeNode valType (SynExpr.createIdent "value")
 
                 SynExpr.createIdent "node"
                 |> SynExpr.callMethodArg "Add" (SynExpr.tuple [ SynExpr.createIdent "key" ; serialised ])
@@ -566,16 +537,7 @@ module internal JsonSerializeGenerator =
                 |> List.map (fun (fieldData, caseName) ->
                     let propertyName = getPropertyName (Option.get fieldData.Ident) fieldData.Attrs
 
-                    let node =
-                        match JsonNodeWithNullability.Identify fieldData.Type with
-                        | CannotBeNull ->
-                            SynExpr.applyFunction
-                                (fst (serializeNodeNonNullable fieldData.Type))
-                                (SynExpr.createIdent caseName)
-                        | Nullable ->
-                            SynExpr.applyFunction
-                                (fst (serializeNodeNullable fieldData.Type))
-                                (SynExpr.createIdent caseName)
+                    let node = serializeNode fieldData.Type (SynExpr.createIdent caseName)
 
                     [ propertyName ; node ]
                     |> SynExpr.tuple
