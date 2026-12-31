@@ -114,11 +114,11 @@ module internal AstHelper =
         | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Enum _, _) -> true
         | _ -> false
 
-    /// Whether this attribute is called `name`, in any namespace.
+    /// Whether this attribute is called `name`, in any namespace, with or without the suffix `Attribute`.
     let isAttributeNamed (name : string) (attr : SynAttribute) : bool =
         match List.tryLast attr.TypeName.LongIdent with
         | None -> false
-        | Some ident -> ident.idText = name
+        | Some ident -> ident.idText = name || ident.idText = name + "Attribute"
 
     let defineRecordType (record : RecordType) : SynTypeDefn =
         let name =
