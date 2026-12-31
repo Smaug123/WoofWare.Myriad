@@ -384,10 +384,7 @@ module internal JsonSerializeGenerator =
 
     let getPropertyName (fieldId : Ident) (attrs : SynAttribute list) : SynExpr =
         let propertyNameAttr =
-            attrs
-            |> List.tryFind (fun attr ->
-                (SynLongIdent.toString attr.TypeName).EndsWith ("JsonPropertyName", StringComparison.Ordinal)
-            )
+            attrs |> List.tryFind (AstHelper.isAttributeNamed "JsonPropertyName")
 
         match propertyNameAttr with
         | None ->
@@ -402,9 +399,7 @@ module internal JsonSerializeGenerator =
 
     let getIsJsonExtension (attrs : SynAttribute list) : bool =
         attrs
-        |> List.tryFind (fun attr ->
-            (SynLongIdent.toString attr.TypeName).EndsWith ("JsonExtensionData", StringComparison.Ordinal)
-        )
+        |> List.tryFind (AstHelper.isAttributeNamed "JsonExtensionData")
         |> Option.isSome
 
     /// `populateNode` will be inserted before we return the `node` variable.
