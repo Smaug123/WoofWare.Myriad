@@ -302,7 +302,15 @@ module internal JsonParseGenerator =
         | DateTime ->
             node
             |> asValueGetValue propertyName "string"
-            |> parseInvariant [ Ident.create "System" ; Ident.create "DateTime" ]
+            |> fun text ->
+                // Without the style, a time in UTC is converted to the machine's time zone.
+                SynExpr.tuple
+                    [
+                        text
+                        invariantCulture
+                        SynExpr.createLongIdent [ "System" ; "Globalization" ; "DateTimeStyles" ; "RoundtripKind" ]
+                    ]
+            |> SynExpr.applyFunction (SynExpr.createLongIdent [ "System" ; "DateTime" ; "Parse" ])
         | NumberType typeName -> parseNumberType options propertyName node typeName
         | Guid ->
             node

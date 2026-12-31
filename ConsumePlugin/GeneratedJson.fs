@@ -793,7 +793,8 @@ module CultureSensitiveJsonParseExtension =
                 | Some node ->
                     System.DateTime.Parse (
                         node.AsValue().GetValue<string> (),
-                        System.Globalization.CultureInfo.InvariantCulture
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.RoundtripKind
                     )
 
             let arg_0 =
