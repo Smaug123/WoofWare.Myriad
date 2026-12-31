@@ -570,7 +570,7 @@ module internal JsonParseGenerator =
     let getParseOptions (fieldAttrs : SynAttribute list) =
         (JsonParseOption.None, fieldAttrs)
         ||> List.fold (fun options attr ->
-            if (SynLongIdent.toString attr.TypeName).EndsWith ("JsonNumberHandling", StringComparison.Ordinal) then
+            if AstHelper.isAttributeNamed "JsonNumberHandling" attr then
                 let numberHandling =
                     match SynExpr.stripOptionalParen attr.ArgExpr with
                     | SynExpr.LongIdent (_, SynLongIdent (ident, _, _), _, _) when isJsonNumberHandling ident ->
@@ -607,16 +607,10 @@ module internal JsonParseGenerator =
             fields
             |> List.map (fun fieldData ->
                 let propertyNameAttr =
-                    fieldData.Attrs
-                    |> List.tryFind (fun attr ->
-                        (SynLongIdent.toString attr.TypeName).EndsWith ("JsonPropertyName", StringComparison.Ordinal)
-                    )
+                    fieldData.Attrs |> List.tryFind (AstHelper.isAttributeNamed "JsonPropertyName")
 
                 let extensionDataAttr =
-                    fieldData.Attrs
-                    |> List.tryFind (fun attr ->
-                        (SynLongIdent.toString attr.TypeName).EndsWith ("JsonExtensionData", StringComparison.Ordinal)
-                    )
+                    fieldData.Attrs |> List.tryFind (AstHelper.isAttributeNamed "JsonExtensionData")
 
                 let propertyName =
                     match propertyNameAttr with
