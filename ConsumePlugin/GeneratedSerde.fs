@@ -1972,6 +1972,49 @@ module NestedCollectionsJsonSerializeExtension =
                 )
 
                 node.Add (
+                    "nullableEnum",
+                    (input.NullableEnum
+                     |> (fun field ->
+                         if field.HasValue then
+                             field.Value |> SomeEnum.toJsonNode |> Some
+                         else
+                             None
+                     )
+                     |> Option.toObj)
+                )
+
+                node.Add (
+                    "nullableBigInt",
+                    (input.NullableBigInt
+                     |> (fun field ->
+                         if field.HasValue then
+                             field.Value
+                             |> (fun field ->
+                                 let value = field : bigint
+
+                                 let node =
+                                     System.Text.Json.Nodes.JsonNode.Parse (
+                                         value.ToString ("D", System.Globalization.CultureInfo.InvariantCulture)
+                                     )
+
+                                 (match node with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "node",
+                                              "Invariant BigInteger text unexpectedly parsed as JSON null."
+                                          )
+                                      )
+                                  | node -> node)
+                             )
+                             |> Some
+                         else
+                             None
+                     )
+                     |> Option.toObj)
+                )
+
+                node.Add (
                     "deep",
                     (input.Deep
                      |> (fun field ->
@@ -3279,7 +3322,7 @@ module NestedCollectionsJsonParseExtension =
 
         /// Parse from a JSON node.
         static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : NestedCollections =
-            let arg_6 =
+            let arg_8 =
                 match node.["deep"] |> Option.ofObj with
                 | None ->
                     raise (
@@ -3330,6 +3373,22 @@ module NestedCollectionsJsonParseExtension =
                              |> Map.ofSeq)
                     )
                     |> Array.ofSeq
+
+            let arg_7 =
+                match node.["nullableBigInt"] |> Option.ofObj with
+                | None -> System.Nullable ()
+                | Some v ->
+                    System.Numerics.BigInteger.Parse (
+                        v.ToJsonString (),
+                        System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
+                    |> System.Nullable
+
+            let arg_6 =
+                match node.["nullableEnum"] |> Option.ofObj with
+                | None -> System.Nullable ()
+                | Some v -> SomeEnum.jsonParse v |> System.Nullable
 
             let arg_5 =
                 match node.["nullableOffsets"] |> Option.ofObj with
@@ -3484,5 +3543,7 @@ module NestedCollectionsJsonParseExtension =
                 OptionalOffsets = arg_3
                 NullableOffset = arg_4
                 NullableOffsets = arg_5
-                Deep = arg_6
+                NullableEnum = arg_6
+                NullableBigInt = arg_7
+                Deep = arg_8
             }

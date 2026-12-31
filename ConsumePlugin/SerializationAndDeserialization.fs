@@ -193,5 +193,7 @@ type NestedCollections =
         OptionalOffsets : DateTimeOffset list option
         NullableOffset : Nullable<DateTimeOffset>
         NullableOffsets : Nullable<DateTimeOffset> list
+        NullableEnum : Nullable<SomeEnum>
+        NullableBigInt : Nullable<bigint>
         Deep : Map<string, DateTimeOffset option list> array
     }
