@@ -121,6 +121,13 @@ module TestJsonParse =
         |> shouldEqual expected
 
     [<Test>]
+    let ``A string which is not a case of an enum is quoted in the error message`` () =
+        let exc =
+            Assert.Throws<exn> (fun () -> JsonNode.Parse "\"100% wrong\"" |> SomeEnum.jsonParse |> ignore<SomeEnum>)
+
+        exc.Message |> shouldEqual "Unrecognised value for enum: 100% wrong"
+
+    [<Test>]
     [<NonParallelizable>]
     let ``Bigints are parsed in the invariant culture`` () =
         let currentCulture = CultureInfo.CurrentCulture

@@ -1016,7 +1016,7 @@ module SomeEnumJsonParseExtension =
                 match node.AsValue().GetValue<string>().ToLowerInvariant () with
                 | "blah" -> SomeEnum.Blah
                 | "thing" -> SomeEnum.Thing
-                | v -> failwith ("Unrecognised value for enum: %i" + v)
+                | v -> failwith ("Unrecognised value for enum: " + v)
             | _ -> failwith ("Unrecognised kind for enum of type: " + "SomeEnum")
 namespace ConsumePlugin
 
