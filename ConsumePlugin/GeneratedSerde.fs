@@ -47,7 +47,7 @@ module InnerTypeWithBothJsonSerializeExtension =
                          let ret = System.Text.Json.Nodes.JsonObject ()
 
                          for (KeyValue (key, value)) in field do
-                             let key = key.ToString ()
+                             let key = key
 
                              ret.Add (
                                  key,
@@ -78,7 +78,7 @@ module InnerTypeWithBothJsonSerializeExtension =
                          let ret = System.Text.Json.Nodes.JsonObject ()
 
                          for (KeyValue (key, value)) in field do
-                             let key = key.ToString ()
+                             let key = key
 
                              ret.Add (
                                  key,
@@ -119,7 +119,7 @@ module InnerTypeWithBothJsonSerializeExtension =
                          let ret = System.Text.Json.Nodes.JsonObject ()
 
                          for (KeyValue (key, value)) in field do
-                             let key = key.ToString ()
+                             let key = (key : Uri).OriginalString
 
                              ret.Add (
                                  key,
@@ -150,7 +150,7 @@ module InnerTypeWithBothJsonSerializeExtension =
                          let ret = System.Text.Json.Nodes.JsonObject ()
 
                          for (KeyValue (key, value)) in field do
-                             let key = key.ToString ()
+                             let key = key
                              ret.Add (key, InnerTypeWithBoth.toJsonNode value)
 
                          ret
@@ -1122,7 +1122,7 @@ module CollectionsOfNullableJsonSerializeExtension =
                          let ret = System.Text.Json.Nodes.JsonObject ()
 
                          for (KeyValue (key, value)) in field do
-                             let key = key.ToString ()
+                             let key = key
 
                              ret.Add (
                                  key,
@@ -1162,7 +1162,7 @@ module CollectionsOfNullableJsonSerializeExtension =
                          let ret = System.Text.Json.Nodes.JsonObject ()
 
                          for (KeyValue (key, value)) in field do
-                             let key = key.ToString ()
+                             let key = key
 
                              ret.Add (
                                  key,
@@ -1600,6 +1600,110 @@ module ContainsADateTimeJsonSerializeExtension =
                                   )
                               )
                           | field -> field)
+                     ))
+                )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the MapsFromUri type
+[<AutoOpen>]
+module MapsFromUriJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type MapsFromUri with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : MapsFromUri) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "map",
+                    (input.Map
+                     |> (fun field ->
+                         let ret = System.Text.Json.Nodes.JsonObject ()
+
+                         for (KeyValue (key, value)) in field do
+                             let key = (key : Uri).OriginalString
+
+                             ret.Add (
+                                 key,
+                                 (fun field ->
+                                     let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                     (match field with
+                                      | null ->
+                                          raise (
+                                              System.ArgumentNullException (
+                                                  "field",
+                                                  "Expected type int32 to be non-null, but received a null value when serialising"
+                                              )
+                                          )
+                                      | field -> field)
+                                 )
+                                     value
+                             )
+
+                         ret
+                     ))
+                )
+
+                node.Add (
+                    "nested",
+                    (input.Nested
+                     |> (fun field ->
+                         let ret = System.Text.Json.Nodes.JsonObject ()
+
+                         for (KeyValue (key, value)) in field do
+                             let key = (key : Uri).OriginalString
+
+                             ret.Add (
+                                 key,
+                                 (fun field ->
+                                     let arr = System.Text.Json.Nodes.JsonArray ()
+
+                                     for mem in field do
+                                         arr.Add (
+                                             (fun field ->
+                                                 let ret = System.Text.Json.Nodes.JsonObject ()
+
+                                                 for (KeyValue (key, value)) in field do
+                                                     let key = (key : Uri).OriginalString
+
+                                                     ret.Add (
+                                                         key,
+                                                         (fun field ->
+                                                             let field =
+                                                                 System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                                             (match field with
+                                                              | null ->
+                                                                  raise (
+                                                                      System.ArgumentNullException (
+                                                                          "field",
+                                                                          "Expected type int32 to be non-null, but received a null value when serialising"
+                                                                      )
+                                                                  )
+                                                              | field -> field)
+                                                         )
+                                                             value
+                                                     )
+
+                                                 ret
+                                             )
+                                                 mem
+                                         )
+
+                                     arr
+                                 )
+                                     value
+                             )
+
+                         ret
                      ))
                 )
 
@@ -2735,4 +2839,104 @@ module ContainsADateTimeJsonParseExtension =
 
             {
                 Time = arg_0
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the MapsFromUri type
+[<AutoOpen>]
+module MapsFromUriJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type MapsFromUri with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : MapsFromUri =
+            let arg_1 =
+                match node.["nested"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("nested")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key) |> System.Uri
+                        let value = kvp.Value
+
+                        key,
+                        (match value with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "value",
+                                     "Expected dictionary value of type map<URI, int32> list to be non-null, but it was null"
+                                 )
+                             )
+                         | value ->
+                             value.AsArray ()
+                             |> Seq.map (fun elt ->
+                                 (match elt with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "elt",
+                                              "Expected element of array (element type map<URI, int32>) to be non-null, but found a null element"
+                                          )
+                                      )
+                                  | elt ->
+                                      elt.AsObject ()
+                                      |> Seq.map (fun kvp ->
+                                          let key = (kvp.Key) |> System.Uri
+                                          let value = kvp.Value
+
+                                          key,
+                                          (match value with
+                                           | null ->
+                                               raise (
+                                                   System.ArgumentNullException (
+                                                       "value",
+                                                       "Expected dictionary value of type int32 to be non-null, but it was null"
+                                                   )
+                                               )
+                                           | value -> value.AsValue().GetValue<System.Int32> ())
+                                      )
+                                      |> readOnlyDict)
+                             )
+                             |> List.ofSeq)
+                    )
+                    |> Seq.map System.Collections.Generic.KeyValuePair
+                    |> System.Collections.Generic.Dictionary
+
+            let arg_0 =
+                match node.["map"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("map")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key) |> System.Uri
+                        let value = kvp.Value
+
+                        key,
+                        (match value with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "value",
+                                     "Expected dictionary value of type int32 to be non-null, but it was null"
+                                 )
+                             )
+                         | value -> value.AsValue().GetValue<System.Int32> ())
+                    )
+                    |> Seq.map System.Collections.Generic.KeyValuePair
+                    |> System.Collections.Generic.Dictionary
+
+            {
+                Map = arg_0
+                Nested = arg_1
             }

@@ -371,7 +371,7 @@ module PureGymApi =
                                          let ret = System.Text.Json.Nodes.JsonObject ()
 
                                          for (KeyValue (key, value)) in field do
-                                             let key = key.ToString ()
+                                             let key = key
 
                                              ret.Add (
                                                  key,
