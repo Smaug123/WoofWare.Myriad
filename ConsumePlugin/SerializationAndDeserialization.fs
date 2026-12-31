@@ -76,6 +76,29 @@ type Foo =
     }
 
 [<WoofWare.Myriad.Plugins.JsonSerialize true>]
+type CollectionsOfNullable =
+    {
+        OptionList : int option list
+        OptionArray : string option array
+        NullableList : int Nullable list
+        NullableArray : Nullable<int>[]
+        OptionMap : Map<string, int option>
+        NullableMap : Map<string, Nullable<int>>
+        Records : HeaderAndValue option list
+        Nested : int option list option list
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+type UnionOfNullable = | NullableCase of option : int option * nullable : Nullable<int> * record : HeaderAndValue option
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+type CollectRemainingSystemNullable =
+    {
+        [<JsonExtensionData>]
+        Others : Dictionary<string, Nullable<int>>
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
 [<WoofWare.Myriad.Plugins.JsonParse true>]
 type CollectRemaining =
     {
@@ -98,4 +121,11 @@ type CollectRemainingNullable =
     {
         [<JsonExtensionData>]
         Rest : Dictionary<string, int option>
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type ``Type whose name needs backticks`` =
+    {
+        ``Some field`` : int
     }

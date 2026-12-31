@@ -481,6 +481,41 @@ module TestJsonSerde =
         |> shouldEqual """{"present":3,"absent":null}"""
 
     [<Test>]
+    let ``None and an empty Nullable inside a collection or a union are null in JSON`` () =
+        let node =
+            {
+                OptionList = [ Some 1 ; None ]
+                OptionArray = [| None ; Some "a" |]
+                NullableList = [ Nullable () ; Nullable 2 ]
+                NullableArray = [| Nullable 3 ; Nullable () |]
+                OptionMap = Map.ofList [ "x", Some 4 ; "y", None ]
+                NullableMap = Map.ofList [ "x", Nullable () ; "y", Nullable 5 ]
+                Records = [ None ]
+                Nested = [ Some [ None ] ; None ]
+            }
+            |> CollectionsOfNullable.toJsonNode
+
+        node.ToJsonString ()
+        |> shouldEqual
+            """{"optionList":[1,null],"optionArray":[null,"a"],"nullableList":[null,2],"nullableArray":[3,null],"optionMap":{"x":4,"y":null},"nullableMap":{"x":null,"y":5},"records":[null],"nested":[[null],null]}"""
+
+        // The elements are ordinary JSON numbers, not F# options wrapped in a JsonValue.
+        node.["optionList"].[0].GetValue<int> () |> shouldEqual 1
+
+        (UnionOfNullable.NullableCase (Some 1, Nullable (), None)
+         |> UnionOfNullable.toJsonNode)
+            .ToJsonString ()
+        |> shouldEqual """{"type":"nullableCase","data":{"option":1,"nullable":null,"record":null}}"""
+
+        let extensionData : CollectRemainingSystemNullable =
+            {
+                Others = dict [ "x", Nullable 1 ; "y", Nullable () ]
+            }
+
+        (CollectRemainingSystemNullable.toJsonNode extensionData).ToJsonString ()
+        |> shouldEqual """{"x":1,"y":null}"""
+
+    [<Test>]
     let ``Can collect extension data, nested`` () =
         let str =
             """{
@@ -558,3 +593,14 @@ module TestJsonSerde =
         let actual = OuterCollectRemaining.toJsonNode toWrite |> fun s -> s.ToJsonString ()
 
         actual |> shouldEqual expected
+
+    [<Test>]
+    let ``Extension methods work on a type whose name needs backticks`` () =
+        let value =
+            {
+                ``Some field`` = 3
+            }
+
+        let node = ``Type whose name needs backticks``.toJsonNode value
+        node.ToJsonString () |> shouldEqual """{"some field":3}"""
+        ``Type whose name needs backticks``.jsonParse node |> shouldEqual value
