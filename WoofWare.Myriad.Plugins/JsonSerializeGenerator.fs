@@ -80,7 +80,9 @@ module internal JsonSerializeGenerator =
 
             let inner, innerIsJsonNode = serializeNodeNonNullable ty
 
-            SynExpr.applyFunction inner (SynExpr.createLongIdent [ "field" ; "Value" ])
+            SynExpr.createLongIdent [ "field" ; "Value" ]
+            |> SynExpr.pipeThroughFunction inner
+            |> SynExpr.paren
             |> SynExpr.upcast' (SynType.createLongIdent' [ "System" ; "Text" ; "Json" ; "Nodes" ; "JsonNode" ])
             |> SynExpr.pipeThroughFunction (SynExpr.createIdent "Some")
             |> SynExpr.ifThenElse (SynExpr.createLongIdent [ "field" ; "HasValue" ]) (jsonNull ())

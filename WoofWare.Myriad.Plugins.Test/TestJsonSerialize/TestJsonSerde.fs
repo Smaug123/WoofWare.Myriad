@@ -247,6 +247,8 @@ module TestJsonSerde =
                 NullablesInLists = [ [ Nullable 1 ; Nullable () ] ; [] ]
                 NullablesInMaps = Map.ofList [ "a", [ Nullable () ; Nullable 2 ] ]
                 OptionalOffsets = Some [ time ]
+                NullableOffset = Nullable time
+                NullableOffsets = [ Nullable time ; Nullable () ]
                 Deep = [| Map.ofList [ "b", [ Some time ; None ] ] |]
             }
 
