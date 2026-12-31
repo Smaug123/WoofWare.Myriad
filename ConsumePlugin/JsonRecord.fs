@@ -95,3 +95,12 @@ type ContainsAJsonNode =
     {
         Payload : System.Text.Json.Nodes.JsonNode
     }
+
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type ContainsNumberHandling =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.Strict)>]
+        Strict : int
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Lenient : int
+    }
