@@ -1310,6 +1310,42 @@ module CollectRemainingNullable =
                 )
 
         node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the Type whose name needs backticks type
+[<AutoOpen>]
+module ``Type whose name needs backticksJsonSerializeExtension`` =
+    /// Extension methods for JSON parsing
+    type ``Type whose name needs backticks`` with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : ``Type whose name needs backticks``) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "some field",
+                    (input.``Some field``
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+            node :> _
 
 namespace ConsumePlugin
 
@@ -1476,7 +1512,7 @@ module SomeEnumJsonParseExtension =
                 match node.AsValue().GetValue<string>().ToLowerInvariant () with
                 | "blah" -> SomeEnum.Blah
                 | "thing" -> SomeEnum.Thing
-                | v -> failwith ("Unrecognised value for enum: %i" + v)
+                | v -> failwith ("Unrecognised value for enum: " + v)
             | _ -> failwith ("Unrecognised kind for enum of type: " + "SomeEnum")
 namespace ConsumePlugin
 
@@ -1991,4 +2027,27 @@ module OuterCollectRemainingJsonParseExtension =
             {
                 Others = arg_0
                 Remaining = arg_1
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the Type whose name needs backticks type
+[<AutoOpen>]
+module ``Type whose name needs backticksJsonParseExtension`` =
+    /// Extension methods for JSON parsing
+    type ``Type whose name needs backticks`` with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : ``Type whose name needs backticks`` =
+            let arg_0 =
+                match node.["some field"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("some field")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            {
+                ``Some field`` = arg_0
             }
