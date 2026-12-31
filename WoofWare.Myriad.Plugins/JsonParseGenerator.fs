@@ -574,6 +574,14 @@ module internal JsonParseGenerator =
                 let qualifiedEnumValue =
                     match SynExpr.stripOptionalParen attr.ArgExpr with
                     | SynExpr.LongIdent (_, SynLongIdent (ident, _, _), _, _) when isJsonNumberHandling ident ->
+                        if (List.last ident).idText = "Strict" then
+                            // This is how we read numbers when there is no attribute.
+                            None
+                        else
+
+                        // We treat every other name as `AllowReadingFromString`. That is more lenient than
+                        // System.Text.Json, which reads no strings for `WriteAsString`, and only "NaN" and the
+                        // infinities for `AllowNamedFloatingPointLiterals`.
                         // Make sure it's fully qualified
                         SynExpr.createLongIdent
                             [
@@ -584,10 +592,11 @@ module internal JsonParseGenerator =
                                 "JsonNumberHandling"
                                 "AllowReadingFromString"
                             ]
-                    | _ -> attr.ArgExpr
+                        |> Some
+                    | _ -> Some attr.ArgExpr
 
                 {
-                    JsonNumberHandlingArg = Some qualifiedEnumValue
+                    JsonNumberHandlingArg = qualifiedEnumValue
                 }
             else
                 options

@@ -3,6 +3,7 @@ namespace WoofWare.Myriad.Plugins.Test
 open System
 open System.Collections.Generic
 open System.Globalization
+open System.Text.Json
 open System.Text.Json.Nodes
 open ConsumePlugin
 open NUnit.Framework
@@ -137,3 +138,32 @@ module TestJsonParse =
             |> shouldEqual (bigint -3)
         finally
             CultureInfo.CurrentCulture <- currentCulture
+
+    [<TestCase(false, false)>]
+    [<TestCase(false, true)>]
+    [<TestCase(true, false)>]
+    [<TestCase(true, true)>]
+    let ``JsonNumberHandling lets the same strings through as System.Text.Json does`` (strict : bool, lenient : bool) =
+        // Each flag says whether to write that field's number as a string.
+        let number (asString : bool) (n : int) : string =
+            if asString then $"\"%i{n}\"" else $"%i{n}"
+
+        let json = $"""{{"strict": %s{number strict 3}, "lenient": %s{number lenient 4}}}"""
+
+        let tryParse (parse : string -> ContainsNumberHandling) : ContainsNumberHandling option =
+            try
+                parse json |> Some
+            with
+            | :? InvalidOperationException
+            | :? JsonException -> None
+
+        let options =
+            JsonSerializerOptions (PropertyNamingPolicy = JsonNamingPolicy.CamelCase)
+
+        let expected =
+            tryParse (fun s -> JsonSerializer.Deserialize<ContainsNumberHandling> (s, options))
+
+        expected.IsSome |> shouldEqual (not strict)
+
+        tryParse (JsonNode.Parse >> ContainsNumberHandling.jsonParse)
+        |> shouldEqual expected
