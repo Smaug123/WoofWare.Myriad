@@ -132,6 +132,20 @@ module internal StringConstant =
             | c -> sprintf @"\u%04x" (int c)
         )
 
+    /// The literal whose value is this string.
+    let create (s : string) : SynExpr =
+        SynExpr.Const (SynConst.String (escape s, SynStringKind.Regular, range0), range0)
+
+    /// Ready an attribute's argument, such as `"foo"` or `("foo" + Constants.bar)`, to be written into
+    /// the generated file: replace each string literal in it with one which will be written correctly.
+    let rec escapeWithin (expr : SynExpr) : SynExpr =
+        match expr with
+        | SynExpr.Const (SynConst.String (text = s), _) -> create s
+        | SynExpr.Paren (inner, left, right, range) -> SynExpr.Paren (escapeWithin inner, left, right, range)
+        | SynExpr.App (flag, isInfix, func, arg, range) ->
+            SynExpr.App (flag, isInfix, escapeWithin func, escapeWithin arg, range)
+        | expr -> expr
+
 [<RequireQualifiedAccess>]
 module internal AstHelper =
 

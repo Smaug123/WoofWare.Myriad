@@ -411,8 +411,8 @@ module internal JsonSerializeGenerator =
             if fieldId.idText.Length > 1 then
                 sb.Append fieldId.idText.[1..] |> ignore
 
-            sb.ToString () |> SynExpr.CreateConst
-        | Some name -> name.ArgExpr
+            sb.ToString () |> StringConstant.create
+        | Some name -> StringConstant.escapeWithin name.ArgExpr
 
     let getIsJsonExtension (attrs : SynAttribute list) : bool =
         attrs

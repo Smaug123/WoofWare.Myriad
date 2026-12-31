@@ -2,6 +2,7 @@ namespace WoofWare.Myriad.Plugins.Test
 
 open System
 open System.Collections.Generic
+open System.Text.Json
 open System.Text.Json.Nodes
 open FsCheck.FSharp
 open Microsoft.FSharp.Reflection
@@ -569,3 +570,36 @@ module TestJsonSerde =
         let node = ``Type whose name needs backticks``.toJsonNode value
         node.ToJsonString () |> shouldEqual """{"some field":3}"""
         ``Type whose name needs backticks``.jsonParse node |> shouldEqual value
+
+    [<Test>]
+    let ``Backslashes, quotes and control characters in JSON names are kept`` () =
+        let value =
+            {
+                Regular = 1
+                Verbatim = 2
+                Triple = 3
+                LineBreak = 4
+                Sum = 5
+                ``field\name`` = 6
+            }
+
+        // System.Text.Json reads the attributes at runtime, so it has the names that the source gives.
+        let expected = JsonSerializer.Serialize value
+
+        (AwkwardJsonNames.toJsonNode value).ToJsonString () |> shouldEqual expected
+
+        JsonNode.Parse expected |> AwkwardJsonNames.jsonParse |> shouldEqual value
+
+    [<Test>]
+    let ``Backslashes in the names of a union's cases and fields are kept`` () =
+        let value = AwkwardJsonCase.Case 3
+        let expected = """{"type":"back\\table","data":{"some\\name":3}}"""
+
+        (AwkwardJsonCase.toJsonNode value).ToJsonString () |> shouldEqual expected
+        JsonNode.Parse expected |> AwkwardJsonCase.jsonParse |> shouldEqual value
+
+    [<Test>]
+    let ``Backslashes in the names of an enum's cases are kept`` () =
+        JsonNode.Parse "\"back\\\\table\""
+        |> AwkwardJsonEnum.jsonParse
+        |> shouldEqual AwkwardJsonEnum.``back\table``

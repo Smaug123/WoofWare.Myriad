@@ -886,6 +886,174 @@ module ``Type whose name needs backticksJsonSerializeExtension`` =
                 )
 
             node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the AwkwardJsonNames type
+[<AutoOpen>]
+module AwkwardJsonNamesJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type AwkwardJsonNames with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : AwkwardJsonNames) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "back\\table",
+                    (input.Regular
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "verbatim \u0022quote\u0022 \\n",
+                    (input.Verbatim
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "triple \u0022quote\u0022 \\n",
+                    (input.Triple
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "line\u000abreak",
+                    (input.LineBreak
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    (AwkwardStrings.Start + "\\new"),
+                    (input.Sum
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "field\\name",
+                    (input.``field\name``
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the AwkwardJsonCase type
+[<AutoOpen>]
+module AwkwardJsonCaseJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type AwkwardJsonCase with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : AwkwardJsonCase) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            match input with
+            | AwkwardJsonCase.Case arg0 ->
+                node.Add ("type", System.Text.Json.Nodes.JsonValue.Create "back\\table")
+                let dataNode = System.Text.Json.Nodes.JsonObject ()
+
+                dataNode.Add (
+                    "some\\name",
+                    (fun field ->
+                        let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                        (match field with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "field",
+                                     "Expected type int32 to be non-null, but received a null value when serialising"
+                                 )
+                             )
+                         | field -> field)
+                    )
+                        arg0
+                )
+
+                node.Add ("data", dataNode)
+
+            node :> _
 
 namespace ConsumePlugin
 
@@ -1591,3 +1759,142 @@ module ``Type whose name needs backticksJsonParseExtension`` =
             {
                 ``Some field`` = arg_0
             }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the AwkwardJsonNames type
+[<AutoOpen>]
+module AwkwardJsonNamesJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type AwkwardJsonNames with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : AwkwardJsonNames =
+            let arg_5 =
+                match node.["field\\name"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("field\\name")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            let arg_4 =
+                match node.[(AwkwardStrings.Start + "\\new")] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ((AwkwardStrings.Start + "\\new"))
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            let arg_3 =
+                match node.["line\u000abreak"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("line\u000abreak")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            let arg_2 =
+                match node.["triple \u0022quote\u0022 \\n"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("triple \u0022quote\u0022 \\n")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            let arg_1 =
+                match node.["verbatim \u0022quote\u0022 \\n"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("verbatim \u0022quote\u0022 \\n")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            let arg_0 =
+                match node.["back\\table"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("back\\table")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            {
+                Regular = arg_0
+                Verbatim = arg_1
+                Triple = arg_2
+                LineBreak = arg_3
+                Sum = arg_4
+                ``field\name`` = arg_5
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the AwkwardJsonCase type
+[<AutoOpen>]
+module AwkwardJsonCaseJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type AwkwardJsonCase with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : AwkwardJsonCase =
+            let ty =
+                (match node.["type"] |> Option.ofObj with
+                 | None ->
+                     raise (
+                         System.Collections.Generic.KeyNotFoundException (
+                             sprintf "Required key '%s' not found on JSON object" ("type")
+                         )
+                     )
+                 | Some v -> v)
+                |> (fun v -> v.GetValue<string> ())
+
+            match ty with
+            | "back\\table" ->
+                let node =
+                    (match node.["data"] |> Option.ofObj with
+                     | None ->
+                         raise (
+                             System.Collections.Generic.KeyNotFoundException (
+                                 sprintf "Required key '%s' not found on JSON object" ("data")
+                             )
+                         )
+                     | Some v -> v)
+
+                AwkwardJsonCase.Case (
+                    match node.["some\\name"] |> Option.ofObj with
+                    | None ->
+                        raise (
+                            System.Collections.Generic.KeyNotFoundException (
+                                sprintf "Required key '%s' not found on JSON object" ("some\\name")
+                            )
+                        )
+                    | Some node -> node.AsValue().GetValue<System.Int32> ()
+                )
+            | v -> failwith ("Unrecognised 'type' field value: " + v)
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the AwkwardJsonEnum type
+[<AutoOpen>]
+module AwkwardJsonEnumJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type AwkwardJsonEnum with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : AwkwardJsonEnum =
+            match node.GetValueKind () with
+            | System.Text.Json.JsonValueKind.Number -> node.AsValue().GetValue<int> () |> enum<AwkwardJsonEnum>
+            | System.Text.Json.JsonValueKind.String ->
+                match node.AsValue().GetValue<string>().ToLowerInvariant () with
+                | "back\\table" -> AwkwardJsonEnum.``back\table``
+                | v -> failwith ("Unrecognised value for enum: " + v)
+            | _ -> failwith ("Unrecognised kind for enum of type: " + "AwkwardJsonEnum")

@@ -106,3 +106,32 @@ type ``Type whose name needs backticks`` =
     {
         ``Some field`` : int
     }
+
+module AwkwardStrings =
+    [<Literal>]
+    let Start = "start"
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type AwkwardJsonNames =
+    {
+        [<JsonPropertyName "back\\table">]
+        Regular : int
+        [<JsonPropertyName @"verbatim ""quote"" \n">]
+        Verbatim : int
+        [<JsonPropertyName """triple "quote" \n""">]
+        Triple : int
+        [<JsonPropertyName "line\nbreak">]
+        LineBreak : int
+        [<JsonPropertyName(AwkwardStrings.Start + "\\new")>]
+        Sum : int
+        ``field\name`` : int
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type AwkwardJsonCase = | [<JsonPropertyName "back\\table">] Case of ``some\name`` : int
+
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type AwkwardJsonEnum =
+    | ``back\table`` = 1
