@@ -868,6 +868,7 @@ module internal JsonParseGenerator =
                         List.last ident
                         |> fun i -> i.idText
                         |> fun s -> s + "JsonParseExtension"
+                        |> BacktickIdent.escape
                         |> Ident.create
 
                     List.take (List.length ident - 1) ident @ [ expanded ]

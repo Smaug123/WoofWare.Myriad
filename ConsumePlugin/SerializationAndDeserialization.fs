@@ -99,3 +99,10 @@ type CollectRemainingNullable =
         [<JsonExtensionData>]
         Rest : Dictionary<string, int option>
     }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type ``Type whose name needs backticks`` =
+    {
+        ``Some field`` : int
+    }
