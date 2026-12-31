@@ -734,6 +734,466 @@ open System
 open System.Collections.Generic
 open System.Text.Json.Serialization
 
+/// Module containing JSON serializing extension members for the CollectionsOfNullable type
+[<AutoOpen>]
+module CollectionsOfNullableJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type CollectionsOfNullable with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : CollectionsOfNullable) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "optionList",
+                    (input.OptionList
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     match field with
+                                     | None -> None
+                                     | Some field ->
+                                         (field
+                                          |> (fun field ->
+                                              let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                              (match field with
+                                               | null ->
+                                                   raise (
+                                                       System.ArgumentNullException (
+                                                           "field",
+                                                           "Expected type int32 to be non-null, but received a null value when serialising"
+                                                       )
+                                                   )
+                                               | field -> field)
+                                          ))
+                                         :> System.Text.Json.Nodes.JsonNode
+                                         |> Some
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "optionArray",
+                    (input.OptionArray
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     match field with
+                                     | None -> None
+                                     | Some field ->
+                                         (field
+                                          |> (fun field ->
+                                              let field = System.Text.Json.Nodes.JsonValue.Create<string> field
+
+                                              (match field with
+                                               | null ->
+                                                   raise (
+                                                       System.ArgumentNullException (
+                                                           "field",
+                                                           "Expected type string to be non-null, but received a null value when serialising"
+                                                       )
+                                                   )
+                                               | field -> field)
+                                          ))
+                                         :> System.Text.Json.Nodes.JsonNode
+                                         |> Some
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "nullableList",
+                    (input.NullableList
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     if field.HasValue then
+                                         (fun field ->
+                                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                             (match field with
+                                              | null ->
+                                                  raise (
+                                                      System.ArgumentNullException (
+                                                          "field",
+                                                          "Expected type int32 to be non-null, but received a null value when serialising"
+                                                      )
+                                                  )
+                                              | field -> field)
+                                         )
+                                             field.Value
+                                         :> System.Text.Json.Nodes.JsonNode
+                                         |> Some
+                                     else
+                                         None
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "nullableArray",
+                    (input.NullableArray
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     if field.HasValue then
+                                         (fun field ->
+                                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                             (match field with
+                                              | null ->
+                                                  raise (
+                                                      System.ArgumentNullException (
+                                                          "field",
+                                                          "Expected type int32 to be non-null, but received a null value when serialising"
+                                                      )
+                                                  )
+                                              | field -> field)
+                                         )
+                                             field.Value
+                                         :> System.Text.Json.Nodes.JsonNode
+                                         |> Some
+                                     else
+                                         None
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "optionMap",
+                    (input.OptionMap
+                     |> (fun field ->
+                         let ret = System.Text.Json.Nodes.JsonObject ()
+
+                         for (KeyValue (key, value)) in field do
+                             let key = key.ToString ()
+
+                             ret.Add (
+                                 key,
+                                 value
+                                 |> (fun field ->
+                                     match field with
+                                     | None -> None
+                                     | Some field ->
+                                         (field
+                                          |> (fun field ->
+                                              let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                              (match field with
+                                               | null ->
+                                                   raise (
+                                                       System.ArgumentNullException (
+                                                           "field",
+                                                           "Expected type int32 to be non-null, but received a null value when serialising"
+                                                       )
+                                                   )
+                                               | field -> field)
+                                          ))
+                                         :> System.Text.Json.Nodes.JsonNode
+                                         |> Some
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         ret
+                     ))
+                )
+
+                node.Add (
+                    "nullableMap",
+                    (input.NullableMap
+                     |> (fun field ->
+                         let ret = System.Text.Json.Nodes.JsonObject ()
+
+                         for (KeyValue (key, value)) in field do
+                             let key = key.ToString ()
+
+                             ret.Add (
+                                 key,
+                                 value
+                                 |> (fun field ->
+                                     if field.HasValue then
+                                         (fun field ->
+                                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                             (match field with
+                                              | null ->
+                                                  raise (
+                                                      System.ArgumentNullException (
+                                                          "field",
+                                                          "Expected type int32 to be non-null, but received a null value when serialising"
+                                                      )
+                                                  )
+                                              | field -> field)
+                                         )
+                                             field.Value
+                                         :> System.Text.Json.Nodes.JsonNode
+                                         |> Some
+                                     else
+                                         None
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         ret
+                     ))
+                )
+
+                node.Add (
+                    "records",
+                    (input.Records
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     match field with
+                                     | None -> None
+                                     | Some field -> field |> HeaderAndValue.toJsonNode |> Some
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "nested",
+                    (input.Nested
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     match field with
+                                     | None -> None
+                                     | Some field ->
+                                         (field
+                                          |> (fun field ->
+                                              let arr = System.Text.Json.Nodes.JsonArray ()
+
+                                              for mem in field do
+                                                  arr.Add (
+                                                      mem
+                                                      |> (fun field ->
+                                                          match field with
+                                                          | None -> None
+                                                          | Some field ->
+                                                              (field
+                                                               |> (fun field ->
+                                                                   let field =
+                                                                       System.Text.Json.Nodes.JsonValue.Create<int>
+                                                                           field
+
+                                                                   (match field with
+                                                                    | null ->
+                                                                        raise (
+                                                                            System.ArgumentNullException (
+                                                                                "field",
+                                                                                "Expected type int32 to be non-null, but received a null value when serialising"
+                                                                            )
+                                                                        )
+                                                                    | field -> field)
+                                                               ))
+                                                              :> System.Text.Json.Nodes.JsonNode
+                                                              |> Some
+                                                      )
+                                                      |> Option.toObj
+                                                  )
+
+                                              arr
+                                          ))
+                                         :> System.Text.Json.Nodes.JsonNode
+                                         |> Some
+                                 )
+                                 |> Option.toObj
+                             )
+
+                         arr
+                     ))
+                )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the UnionOfNullable type
+[<AutoOpen>]
+module UnionOfNullableJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type UnionOfNullable with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : UnionOfNullable) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            match input with
+            | UnionOfNullable.NullableCase (arg0, arg1, arg2) ->
+                node.Add ("type", System.Text.Json.Nodes.JsonValue.Create "nullableCase")
+                let dataNode = System.Text.Json.Nodes.JsonObject ()
+
+                dataNode.Add (
+                    "option",
+                    arg0
+                    |> (fun field ->
+                        match field with
+                        | None -> None
+                        | Some field ->
+                            (field
+                             |> (fun field ->
+                                 let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             ))
+                            :> System.Text.Json.Nodes.JsonNode
+                            |> Some
+                    )
+                    |> Option.toObj
+                )
+
+                dataNode.Add (
+                    "nullable",
+                    arg1
+                    |> (fun field ->
+                        if field.HasValue then
+                            (fun field ->
+                                let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                (match field with
+                                 | null ->
+                                     raise (
+                                         System.ArgumentNullException (
+                                             "field",
+                                             "Expected type int32 to be non-null, but received a null value when serialising"
+                                         )
+                                     )
+                                 | field -> field)
+                            )
+                                field.Value
+                            :> System.Text.Json.Nodes.JsonNode
+                            |> Some
+                        else
+                            None
+                    )
+                    |> Option.toObj
+                )
+
+                dataNode.Add (
+                    "record",
+                    arg2
+                    |> (fun field ->
+                        match field with
+                        | None -> None
+                        | Some field -> field |> HeaderAndValue.toJsonNode |> Some
+                    )
+                    |> Option.toObj
+                )
+
+                node.Add ("data", dataNode)
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the CollectRemainingSystemNullable type
+[<AutoOpen>]
+module CollectRemainingSystemNullableJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type CollectRemainingSystemNullable with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : CollectRemainingSystemNullable) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                for KeyValue (key, value) in input.Others do
+                    node.Add (
+                        key,
+                        value
+                        |> (fun field ->
+                            if field.HasValue then
+                                (fun field ->
+                                    let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                    (match field with
+                                     | null ->
+                                         raise (
+                                             System.ArgumentNullException (
+                                                 "field",
+                                                 "Expected type int32 to be non-null, but received a null value when serialising"
+                                             )
+                                         )
+                                     | field -> field)
+                                )
+                                    field.Value
+                                :> System.Text.Json.Nodes.JsonNode
+                                |> Some
+                            else
+                                None
+                        )
+                        |> Option.toObj
+                    )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
 /// Module containing JSON serializing extension members for the CollectRemaining type
 [<AutoOpen>]
 module CollectRemainingJsonSerializeExtension =
@@ -824,7 +1284,8 @@ module CollectRemainingNullable =
             for KeyValue (key, value) in input.Rest do
                 node.Add (
                     key,
-                    (fun field ->
+                    value
+                    |> (fun field ->
                         match field with
                         | None -> None
                         | Some field ->
@@ -845,7 +1306,6 @@ module CollectRemainingNullable =
                             :> System.Text.Json.Nodes.JsonNode
                             |> Some
                     )
-                        value
                     |> Option.toObj
                 )
 
