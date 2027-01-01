@@ -1793,7 +1793,10 @@ module CombinedFeaturesArgParse =
                         "%s  %s%s%s"
                         (sprintf "--%s / --no-%s" "verbose" "verbose")
                         "bool"
-                        (CombinedFeatures.DefaultVerbose().ToString () |> sprintf " (default value: %s)")
+                        (try
+                            CombinedFeatures.DefaultVerbose().ToString () |> sprintf " (default value: %s)"
+                         with _ as exc ->
+                             " (has a default value)")
                         "")
 
                     (sprintf

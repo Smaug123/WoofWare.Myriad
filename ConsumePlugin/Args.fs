@@ -309,6 +309,21 @@ type ContainsAwkwardStringDefaults =
         Unicode : Choice<string, string>
     }
 
+/// The help text shows what a default function returns. These two give it nothing to show.
+[<ArgParser true>]
+type DefaultsWhichCannotBeShown =
+    {
+        Count : int
+        [<ArgumentDefaultFunction>]
+        ConfigFile : Choice<string, string>
+        [<ArgumentDefaultFunction>]
+        Nickname : Choice<string, string>
+    }
+
+    static member DefaultConfigFile () : string = failwith "there is no config file"
+
+    static member DefaultNickname () : string = Unchecked.defaultof<string>
+
 /// An argument's *spelling* goes through the same round trip as a default value, and needs the same
 /// care: a `SynConst.String` holds decoded text, so re-emitting `"back\\tab"` naively gives
 /// `"back\tab"`, whose `\t` is a tab, and the argument answers to a name other than the one

@@ -2051,6 +2051,8 @@ module internal ArgParserGenerator =
                 |> SynExpr.pipeThroughFunction (
                     SynExpr.applyFunction (SynExpr.createIdent "sprintf") (SynExpr.CreateConst " (default value: %s)")
                 )
+                // The function may throw or return null. The user still needs to see the rest of the help.
+                |> SynExpr.pipeThroughTryWith SynPat.anon (SynExpr.CreateConst " (has a default value)")
                 |> SynExpr.paren
             | Accumulation.Choice (ArgumentDefaultSpec.Literal value) ->
                 // A literal written in the user's own source is not a secret, so unlike the env-var

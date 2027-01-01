@@ -875,6 +875,40 @@ Secondary: Where to fail over to
 
         exc.Message |> shouldEqual expected
 
+    let private helpWhenDefaultsCannotBeShown =
+        """--count  int32
+--config-file  string (has a default value)
+--nickname  string (has a default value)"""
+
+    [<Test>]
+    let ``Help text doesn't need the default functions to work`` () =
+        let getEnvVar (_ : string) = failwith "do not call"
+
+        let exc =
+            Assert.Throws<exn> (fun () ->
+                DefaultsWhichCannotBeShown.parse' getEnvVar [ "--help" ]
+                |> ignore<DefaultsWhichCannotBeShown>
+            )
+
+        exc.Message
+        |> shouldEqual ("Help text requested.\n" + helpWhenDefaultsCannotBeShown)
+
+    [<Test>]
+    let ``The error for an unknown argument doesn't need the default functions to work`` () =
+        let getEnvVar (_ : string) = failwith "do not call"
+
+        let exc =
+            Assert.Throws<exn> (fun () ->
+                DefaultsWhichCannotBeShown.parse' getEnvVar [ "--typo" ; "3" ]
+                |> ignore<DefaultsWhichCannotBeShown>
+            )
+
+        exc.Message
+        |> shouldEqual (
+            "Unable to process supplied arg --typo. Help text follows.\n"
+            + helpWhenDefaultsCannotBeShown
+        )
+
     [<Test>]
     let ``Help text for flag DU`` () =
         let getEnvVar (_ : string) = failwith "do not call"
