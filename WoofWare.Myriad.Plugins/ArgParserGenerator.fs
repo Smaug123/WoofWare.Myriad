@@ -3348,11 +3348,35 @@ module internal ArgParserGenerator =
         ]
         |> SynModuleOrNamespace.createNamespace ns
 
+    /// `Ast.getTypes` doesn't look inside nested modules, so without this we would ignore the attribute there.
+    /// We can't support it: F# doesn't let another file add to a module, or have a namespace with the module's name.
+    let private rejectNestedModules (ast : ParsedInput) : unit =
+        let rec check (isNested : bool) (decls : SynModuleDecl list) : unit =
+            for decl in decls do
+                match decl with
+                | SynModuleDecl.NestedModule (decls = decls) -> check true decls
+                | SynModuleDecl.Types (types, _) when isNested ->
+                    for ty in types do
+                        if (SynTypeDefn.getAttribute typeof<ArgParserAttribute>.Name ty).IsSome then
+                            let name = SynTypeDefn.getName ty |> List.last
+
+                            failwith
+                                $"[<ArgParser>] is on the type '%s{name.idText}', which is in a nested module. It only works on a type which is directly in a namespace. Move the type out of the module."
+                | _ -> ()
+
+        match ast with
+        | ParsedInput.ImplFile (ParsedImplFileInput (contents = contents)) ->
+            for SynModuleOrNamespace (decls = decls) in contents do
+                check false decls
+        | ParsedInput.SigFile _ -> ()
+
     /// Everything the generator does after parsing: locate the [<ArgParser>] types and build the
     /// generated namespaces (one embedded-runtime module per namespace containing a tagged type,
     /// then one module per tagged type). Split out from IMyriadGenerator.Generate so that tests
     /// can drive the generator over in-memory source.
     let generate (ast : ParsedInput) : SynModuleOrNamespace list =
+        rejectNestedModules ast
+
         let types = Ast.getTypes ast
 
         let namespaceAndTypes =
