@@ -161,9 +161,9 @@ open System
 open WoofWare.Myriad.Plugins
 
 [<RequireQualifiedAccess>]
-module internal PrivateTypeMockCalls =
+module private PrivateTypeMockCalls =
     /// All the calls made to a PrivateTypeMock mock
-    type internal Calls =
+    type Calls =
         {
             Mem1 : ResizeArray<string * int>
             Mem2 : ResizeArray<string>
@@ -206,9 +206,9 @@ open System
 open WoofWare.Myriad.Plugins
 
 [<RequireQualifiedAccess>]
-module internal PrivateTypeInternalFalseMockCalls =
+module private PrivateTypeInternalFalseMockCalls =
     /// All the calls made to a PrivateTypeInternalFalseMock mock
-    type internal Calls =
+    type Calls =
         {
             Mem1 : ResizeArray<string * int>
             Mem2 : ResizeArray<string>
@@ -245,6 +245,67 @@ type private PrivateTypeInternalFalseMock =
         member this.Mem2 arg_0_0 =
             lock this.Calls.Mem2 (fun _ -> this.Calls.Mem2.Add (arg_0_0))
             this.Mem2 (arg_0_0)
+namespace SomeNamespace.CapturingMock
+
+open System
+open WoofWare.Myriad.Plugins
+
+[<RequireQualifiedAccess>]
+module private PrivateTypeWithPrivateArgumentMockCalls =
+    /// A single call to the Mem2 method
+    type Mem2Call =
+        {
+            Arg0 : PrivateArgument
+            Arg1 : string
+        }
+
+    /// All the calls made to a PrivateTypeWithPrivateArgumentMock mock
+    type Calls =
+        {
+            Mem1 : ResizeArray<PrivateArgument>
+            Mem2 : ResizeArray<Mem2Call>
+        }
+
+        /// A fresh calls object which has not yet had any calls made.
+        static member Empty () : Calls =
+            {
+                Mem1 = ResizeArray ()
+                Mem2 = ResizeArray ()
+            }
+
+/// Mock record type for an interface
+type private PrivateTypeWithPrivateArgumentMock =
+    {
+        Calls : PrivateTypeWithPrivateArgumentMockCalls.Calls
+        Mem1 : PrivateArgument -> int
+        Mem2 : PrivateArgument -> string -> int
+    }
+
+    /// An implementation where every non-disposal method throws.
+    static member Empty () : PrivateTypeWithPrivateArgumentMock =
+        {
+            Calls = PrivateTypeWithPrivateArgumentMockCalls.Calls.Empty ()
+            Mem1 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem1"))
+            Mem2 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem2"))
+        }
+
+    interface PrivateTypeWithPrivateArgument with
+        member this.Mem1 arg_0_0 =
+            lock this.Calls.Mem1 (fun _ -> this.Calls.Mem1.Add (arg_0_0))
+            this.Mem1 (arg_0_0)
+
+        member this.Mem2 arg_0_0 arg_1_0 =
+            lock
+                this.Calls.Mem2
+                (fun _ ->
+                    this.Calls.Mem2.Add
+                        {
+                            Arg0 = arg_0_0
+                            Arg1 = arg_1_0
+                        }
+                )
+
+            this.Mem2 (arg_0_0) (arg_1_0)
 namespace SomeNamespace.CapturingMock
 
 open System

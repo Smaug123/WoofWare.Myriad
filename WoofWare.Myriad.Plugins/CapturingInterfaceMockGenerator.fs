@@ -25,19 +25,13 @@ module internal CapturingInterfaceMockGenerator =
 
     /// Expects the input `args` list to have more than one element.
     let private createTypeForArgs
-        (spec : CapturingInterfaceMockOutputSpec)
+        (access : SynAccess option)
         (memberName : Ident)
         (generics : SynTyparDecls option)
         (args : TupledArg list)
         : Ident * SynTypeDefn
         =
         let name = memberName.idText + "Call" |> BacktickIdent.escape |> Ident.create
-
-        let access =
-            if spec.IsInternal then
-                SynAccess.Internal range0
-            else
-                SynAccess.Public range0
 
         let recordFields =
             args
@@ -71,7 +65,7 @@ module internal CapturingInterfaceMockGenerator =
                 Members = None
                 XmlDoc = Some (PreXmlDoc.create $"A single call to the %s{memberName.idText} method")
                 Generics = generics
-                TypeAccessibility = Some access
+                TypeAccessibility = access
                 ImplAccessibility = None
                 Attributes = []
             }
@@ -127,7 +121,9 @@ module internal CapturingInterfaceMockGenerator =
 
     /// Builds the record field for the mock object, and also if applicable a type representing a single call to
     /// that object (packaging up the args of the call).
-    let private constructMember (spec : CapturingInterfaceMockOutputSpec) (mem : MemberInfo) : SynField * CallField =
+    ///
+    /// `access` is what the type of a call says of its accessibility.
+    let private constructMember (access : SynAccess option) (mem : MemberInfo) : SynField * CallField =
         let inputType = mem.Args |> List.map constructMemberSinglePlace
 
         let funcType = SynType.toFun inputType mem.ReturnType
@@ -172,7 +168,7 @@ module internal CapturingInterfaceMockGenerator =
                         |> fun l -> SynTyparDecls.PostfixList (l, [], range0)
                         |> Some
 
-                let name, defn = createTypeForArgs spec mem.Identifier genericsUsed args
+                let name, defn = createTypeForArgs access mem.Identifier genericsUsed args
                 CallField.ArgsObject (name, defn, genericsUsed)
 
         field, argsType
@@ -193,9 +189,32 @@ module internal CapturingInterfaceMockGenerator =
         (xmlDoc : PreXmlDoc)
         : SynModuleDecl option * SynModuleDecl
         =
+        let access =
+            match interfaceType.Accessibility, spec.IsInternal with
+            | Some (SynAccess.Public _), true
+            | None, true -> SynAccess.Internal range0
+            | Some (SynAccess.Public _), false -> SynAccess.Public range0
+            | None, false -> SynAccess.Public range0
+            | Some (SynAccess.Internal _), _ -> SynAccess.Internal range0
+            | Some (SynAccess.Private _), _ -> SynAccess.Private range0
+
+        /// The types of the calls are in a module as accessible as the mock. If that is private, the types themselves
+        /// say nothing: F# lets those use the private types of the namespace, and wouldn't if they were internal.
+        let callAccess, callsAccess =
+            match access with
+            | SynAccess.Private _ -> None, None
+            | access ->
+                let ofCall =
+                    if spec.IsInternal then
+                        SynAccess.Internal range0
+                    else
+                        SynAccess.Public range0
+
+                Some ofCall, Some access
+
         let fields =
             interfaceType.Members
-            |> List.map (constructMember spec)
+            |> List.map (constructMember callAccess)
             |> List.append (
                 interfaceType.Properties
                 |> List.map constructProperty
@@ -353,20 +372,6 @@ module internal CapturingInterfaceMockGenerator =
 
             calls :: extras @ nonExtras
 
-        let access =
-            match interfaceType.Accessibility, spec.IsInternal with
-            | Some (SynAccess.Public _), true
-            | None, true -> SynAccess.Internal range0
-            | Some (SynAccess.Public _), false -> SynAccess.Public range0
-            | None, false -> SynAccess.Public range0
-            | Some (SynAccess.Internal _), _ -> SynAccess.Internal range0
-            | Some (SynAccess.Private _), _ -> SynAccess.Private range0
-
-        let accessAtLeastInternal =
-            match access with
-            | SynAccess.Private _ -> SynAccess.Internal range0
-            | access -> access
-
         let callsObject =
             let fields' =
                 fields
@@ -431,7 +436,7 @@ module internal CapturingInterfaceMockGenerator =
                 Members = Some [ emptyMember ]
                 XmlDoc = PreXmlDoc.create $"All the calls made to a %s{name} mock" |> Some
                 Generics = interfaceType.Generics
-                TypeAccessibility = Some accessAtLeastInternal
+                TypeAccessibility = callsAccess
                 ImplAccessibility = None
                 Attributes = [ SynAttribute.requireQualifiedAccess ]
             }
@@ -630,7 +635,7 @@ module internal CapturingInterfaceMockGenerator =
             types @ [ SynModuleDecl.Types ([ callsObject ], range0) ]
             |> SynModuleDecl.nestedModule (
                 SynComponentInfo.create (Ident.create $"%s{name}Calls")
-                |> SynComponentInfo.withAccessibility accessAtLeastInternal
+                |> SynComponentInfo.withAccessibility access
                 |> SynComponentInfo.addAttributes [ SynAttribute.requireQualifiedAccess ]
             )
             |> Some

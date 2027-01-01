@@ -30,6 +30,16 @@ type private PrivateTypeInternalFalse =
     abstract Mem1 : string * int -> unit
     abstract Mem2 : string -> int
 
+type private PrivateArgument =
+    {
+        Value : int
+    }
+
+[<GenerateCapturingMock>]
+type private PrivateTypeWithPrivateArgument =
+    abstract Mem1 : PrivateArgument -> int
+    abstract Mem2 : PrivateArgument -> string -> int
+
 [<GenerateCapturingMock>]
 type VeryPublicType<'a, 'b> =
     abstract Mem1 : 'a -> 'b

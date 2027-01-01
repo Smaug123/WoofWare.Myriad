@@ -157,9 +157,9 @@ namespace SomeNamespace.CapturingMock
 open System
 
 [<RequireQualifiedAccess>]
-module internal PrivateTypeNoAttrMockCalls =
+module private PrivateTypeNoAttrMockCalls =
     /// All the calls made to a PrivateTypeNoAttrMock mock
-    type internal Calls =
+    type Calls =
         {
             Mem1 : ResizeArray<string * int>
             Mem2 : ResizeArray<string>
@@ -201,9 +201,9 @@ namespace SomeNamespace.CapturingMock
 open System
 
 [<RequireQualifiedAccess>]
-module internal PrivateTypeInternalFalseNoAttrMockCalls =
+module private PrivateTypeInternalFalseNoAttrMockCalls =
     /// All the calls made to a PrivateTypeInternalFalseNoAttrMock mock
-    type internal Calls =
+    type Calls =
         {
             Mem1 : ResizeArray<string * int>
             Mem2 : ResizeArray<string>
