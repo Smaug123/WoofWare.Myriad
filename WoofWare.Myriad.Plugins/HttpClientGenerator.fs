@@ -209,22 +209,38 @@ module internal HttpClientGenerator =
             | _ -> None
         )
 
-    let shouldAllowAnyStatusCode (attrs : SynAttribute list) : bool =
+    let private (|ParenthesisedBool|_|) (expr : SynExpr) : bool option =
+        match SynExpr.stripOptionalParen expr with
+        | SynExpr.Const (SynConst.Bool value, _) -> Some value
+        | _ -> None
+
+    /// What the AllowAnyStatusCode attribute says, if it's in the list.
+    let allowsAnyStatusCode (attrs : SynAttribute list) : bool option =
         attrs
-        |> List.exists (fun attr ->
+        |> List.tryPick (fun attr ->
             match SynLongIdent.toString attr.TypeName with
             | "AllowAnyStatusCode"
             | "AllowAnyStatusCodeAttribute"
             | "RestEase.AllowAnyStatusCode"
-            | "RestEase.AllowAnyStatusCodeAttribute" -> true
-            | _ -> false
+            | "RestEase.AllowAnyStatusCodeAttribute" ->
+                match SynExpr.stripOptionalParen attr.ArgExpr with
+                | SynExpr.Const (SynConst.Unit, _) -> Some true
+                | ParenthesisedBool value -> Some value
+                // `AllowAnyStatusCode = value` sets the attribute's property, and `allowAnyStatusCode = value` names
+                // the argument of its constructor.
+                | SynExpr.App (_, _, SynExpr.App (_, true, _, SynExpr.Ident property, _), ParenthesisedBool value, _) when
+                    property.idText = "AllowAnyStatusCode" || property.idText = "allowAnyStatusCode"
+                    ->
+                    Some value
+                | arg -> failwith $"unrecognised arg to the AllowAnyStatusCode attribute: %+A{arg}"
+            | _ -> None
         )
 
     /// constantHeaders are a list of (headerName, headerValue)
-    /// variableHeaders are a list of (headerName, selfPropertyToGetValueOf)
+    /// variableHeaders are a list of (headerName, selfPropertyToGetValueOf, typeOfThatProperty)
     let constructMember
         (constantHeaders : (SynExpr * SynExpr) list)
-        (variableHeaders : (SynExpr * Ident) list)
+        (variableHeaders : (SynExpr * Ident * SynType) list)
         (info : MemberInfo)
         : SynMemberDefn
         =
@@ -268,6 +284,12 @@ module internal HttpClientGenerator =
                             match spec with
                             | PathSpec.Verbatim s -> s
                             | PathSpec.MatchArgName -> varName.idText
+
+                        match arg.Type with
+                        | _ when arg.IsOptional ->
+                            failwith $"A [<Path>] parameter can't be optional: %s{varName.idText}"
+                        | OptionType _ -> failwith $"A [<Path>] parameter can't be an option: %s{varName.idText}"
+                        | _ -> ()
 
                         template
                         |> SynExpr.callMethodArg
@@ -407,7 +429,14 @@ module internal HttpClientGenerator =
 
                             SynExpr.applyFunction (SynExpr.createLongIdent fn) (SynExpr.createLambda "queryParam" body)
 
-                        expand paramValue.Type (SynExpr.createIdent' paramValueId)
+                        // `?x : int` is an `int option` in here.
+                        let paramType =
+                            if paramValue.IsOptional then
+                                SynType.appPostfix "option" paramValue.Type
+                            else
+                                paramValue.Type
+
+                        expand paramType (SynExpr.createIdent' paramValueId)
                     )
 
                 let queryString =
@@ -789,16 +818,29 @@ module internal HttpClientGenerator =
 
             let setVariableHeaders =
                 variableHeaders
-                |> List.map (fun (headerName, callToGetValue) ->
-                    [
-                        headerName
-                        SynExpr.applyFunction
-                            (SynExpr.createLongIdent'
-                                [ Ident.create "this" ; callToGetValue ; Ident.create "ToString" ])
-                            (SynExpr.CreateConst ())
-                    ]
-                    |> SynExpr.tuple
-                    |> SynExpr.applyFunction (SynExpr.createLongIdent [ "httpMessage" ; "Headers" ; "Add" ])
+                |> List.map (fun (headerName, callToGetValue, ty) ->
+                    let addHeader (value : Ident list) : SynExpr =
+                        [
+                            headerName
+                            SynExpr.applyFunction
+                                (SynExpr.createLongIdent' (value @ [ Ident.create "ToString" ]))
+                                (SynExpr.CreateConst ())
+                        ]
+                        |> SynExpr.tuple
+                        |> SynExpr.applyFunction (SynExpr.createLongIdent [ "httpMessage" ; "Headers" ; "Add" ])
+
+                    let property = [ Ident.create "this" ; callToGetValue ]
+
+                    match ty with
+                    | OptionType _ ->
+                        // Leave the header out if it has no value.
+                        SynExpr.createLongIdent' property
+                        |> SynExpr.pipeThroughFunction (
+                            SynExpr.applyFunction
+                                (SynExpr.createLongIdent [ "Option" ; "iter" ])
+                                (SynExpr.createLambda "headerValue" (addHeader [ Ident.create "headerValue" ]))
+                        )
+                    | _ -> addHeader property
                     |> Do
                 )
 
@@ -1044,6 +1086,9 @@ module internal HttpClientGenerator =
             // not meant to be an endpoint itself.
             |> Option.map insertTrailingSlash
 
+        let interfaceAllowsAnyStatusCode =
+            allowsAnyStatusCode interfaceType.Attributes |> Option.defaultValue false
+
         let properties =
             interfaceType.Properties
             |> List.map (fun pi ->
@@ -1064,7 +1109,8 @@ module internal HttpClientGenerator =
             )
 
         let nonPropertyMembers =
-            let properties = properties |> List.map (fun (header, pi) -> header, pi.Identifier)
+            let properties =
+                properties |> List.map (fun (header, pi) -> header, pi.Identifier, pi.Type)
 
             interfaceType.Members
             |> List.map (fun mem ->
@@ -1080,7 +1126,11 @@ module internal HttpClientGenerator =
                                 $"Expected Header attribute on member %s{mem.Identifier.idText} to have exactly two arguments."
                     )
 
-                let shouldEnsureSuccess = not (shouldAllowAnyStatusCode mem.Attributes)
+                // As in RestEase, what the method says overrides what the interface says.
+                let shouldEnsureSuccess =
+                    allowsAnyStatusCode mem.Attributes
+                    |> Option.defaultValue interfaceAllowsAnyStatusCode
+                    |> not
 
                 let returnType =
                     match mem.ReturnType with
