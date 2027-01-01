@@ -779,3 +779,73 @@ type internal TypeWithUnnamedTupledArgsMock =
         member this.Mem3 (arg_0_0, arg_0_1) =
             lock this.Calls.Mem3 (fun _ -> this.Calls.Mem3.Add (arg_0_0, arg_0_1))
             this.Mem3 (arg_0_0, arg_0_1)
+namespace SomeNamespace.CapturingMock
+
+open System
+open WoofWare.Myriad.Plugins
+
+[<RequireQualifiedAccess>]
+module internal TypeWithBacktickedMembersMockCalls =
+    /// A single call to the curried member method
+    type internal ``curried memberCall`` =
+        {
+            ``an arg`` : int
+            Arg1 : string
+        }
+
+    /// All the calls made to a TypeWithBacktickedMembersMock mock
+    type internal Calls =
+        {
+            ``a property`` : ResizeArray<unit>
+            ``curried member`` : ResizeArray<``curried memberCall``>
+            ``type`` : ResizeArray<string>
+        }
+
+        /// A fresh calls object which has not yet had any calls made.
+        static member Empty () : Calls =
+            {
+                ``a property`` = ResizeArray ()
+                ``curried member`` = ResizeArray ()
+                ``type`` = ResizeArray ()
+            }
+
+/// Mock record type for an interface
+type internal TypeWithBacktickedMembersMock =
+    {
+        Calls : TypeWithBacktickedMembersMockCalls.Calls
+        ``a property`` : unit -> int
+        ``curried member`` : int -> string -> string
+        ``type`` : string -> int
+    }
+
+    /// An implementation where every non-disposal method throws.
+    static member Empty () : TypeWithBacktickedMembersMock =
+        {
+            Calls = TypeWithBacktickedMembersMockCalls.Calls.Empty ()
+            ``a property`` = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: a property"))
+            ``curried member`` =
+                (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: curried member"))
+            ``type`` = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: type"))
+        }
+
+    interface TypeWithBacktickedMembers with
+        member this.``type`` arg_0_0 =
+            lock this.Calls.``type`` (fun _ -> this.Calls.``type``.Add (arg_0_0))
+            this.``type`` (arg_0_0)
+
+        member this.``curried member`` arg_0_0 arg_1_0 =
+            lock
+                this.Calls.``curried member``
+                (fun _ ->
+                    this.Calls.``curried member``.Add
+                        {
+                            ``an arg`` = arg_0_0
+                            Arg1 = arg_1_0
+                        }
+                )
+
+            this.``curried member`` (arg_0_0) (arg_1_0)
+
+        member this.``a property`` =
+            lock this.Calls.``a property`` (fun _ -> this.Calls.``a property``.Add ())
+            this.``a property`` ()
