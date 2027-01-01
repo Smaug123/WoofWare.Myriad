@@ -44,3 +44,29 @@ and internal HiddenTreeBranch =
         Left : HiddenTree
         Right : HiddenTree
     }
+
+[<Measure>]
+type side
+
+/// The fields here have types which don't mention the union, and which aren't just names.
+[<CreateCatamorphism "OtherFieldsCata">]
+type OtherFields<'a> =
+    | Leaf of int option * string[] * Map<string, 'a>
+    | Function of (int -> string)
+    | Tuple of (int * string) * name : string
+    | Beside of Const<'a> * OtherFields<'a> * int option list
+    | InRecord of OtherFieldsRecord<'a>
+    | Anonymous of
+        {|
+            Value : int
+        |} *
+        area : float<side^2> *
+        density : float<1 / side> *
+        keys : System.Collections.Generic.Dictionary<string, int>.KeyCollection
+
+and OtherFieldsRecord<'a> =
+    {
+        Rename : string -> string
+        Pair : int * 'a
+        Child : OtherFields<'a>
+    }
