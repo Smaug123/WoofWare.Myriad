@@ -16,6 +16,7 @@
     -->
 
     <ItemGroup>
+        <Compile Include="TestHttpClientPathParameters.fs" />
         <Compile Include="TestArgParserRejection.fs" />
         <Compile Include="TestJsonGeneration.fs" />
         <Compile Include="TestHttpClientRejection.fs" />

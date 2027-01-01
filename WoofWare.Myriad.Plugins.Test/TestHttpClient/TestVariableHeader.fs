@@ -135,6 +135,28 @@ module TestVariableHeader =
         someHeaderCount.Value |> shouldEqual 12
         someOtherHeaderCount.Value |> shouldEqual -98
 
+    [<TestCase true>]
+    [<TestCase false>]
+    let ``An optional header is only sent if it has a value`` (hasValue : bool) : unit =
+        let proc (message : HttpRequestMessage) : HttpResponseMessage Async =
+            async {
+                let headers =
+                    [
+                        for h in message.Headers do
+                            yield $"%s{h.Key}: %s{Seq.exactlyOne h.Value}"
+                    ]
+
+                let resp = new HttpResponseMessage (HttpStatusCode.OK)
+                resp.Content <- new StringContent (String.concat "\n" headers)
+                return resp
+            }
+
+        use client = HttpClientMock.make (Uri "https://example.com") proc
+        let value = if hasValue then Some "value" else None
+        let api = ApiWithOptionalHeader.make (fun () -> value) client
+
+        api.Get().Result |> shouldEqual (if hasValue then "X-Foo: value" else "")
+
     let pureGymMember =
         {
             Id = 3

@@ -218,10 +218,10 @@ module internal HttpClientGenerator =
         )
 
     /// constantHeaders are a list of (headerName, headerValue)
-    /// variableHeaders are a list of (headerName, selfPropertyToGetValueOf)
+    /// variableHeaders are a list of (headerName, selfPropertyToGetValueOf, typeOfThatProperty)
     let constructMember
         (constantHeaders : (SynExpr * SynExpr) list)
-        (variableHeaders : (SynExpr * Ident) list)
+        (variableHeaders : (SynExpr * Ident * SynType) list)
         (info : MemberInfo)
         : SynMemberDefn
         =
@@ -265,6 +265,12 @@ module internal HttpClientGenerator =
                             match spec with
                             | PathSpec.Verbatim s -> s
                             | PathSpec.MatchArgName -> varName.idText
+
+                        match arg.Type with
+                        | _ when arg.IsOptional ->
+                            failwith $"A [<Path>] parameter can't be optional: %s{varName.idText}"
+                        | OptionType _ -> failwith $"A [<Path>] parameter can't be an option: %s{varName.idText}"
+                        | _ -> ()
 
                         template
                         |> SynExpr.callMethodArg
@@ -404,7 +410,14 @@ module internal HttpClientGenerator =
 
                             SynExpr.applyFunction (SynExpr.createLongIdent fn) (SynExpr.createLambda "queryParam" body)
 
-                        expand paramValue.Type (SynExpr.createIdent' paramValueId)
+                        // `?x : int` is an `int option` in here.
+                        let paramType =
+                            if paramValue.IsOptional then
+                                SynType.appPostfix "option" paramValue.Type
+                            else
+                                paramValue.Type
+
+                        expand paramType (SynExpr.createIdent' paramValueId)
                     )
 
                 let queryString =
@@ -786,16 +799,29 @@ module internal HttpClientGenerator =
 
             let setVariableHeaders =
                 variableHeaders
-                |> List.map (fun (headerName, callToGetValue) ->
-                    [
-                        headerName
-                        SynExpr.applyFunction
-                            (SynExpr.createLongIdent'
-                                [ Ident.create "this" ; callToGetValue ; Ident.create "ToString" ])
-                            (SynExpr.CreateConst ())
-                    ]
-                    |> SynExpr.tuple
-                    |> SynExpr.applyFunction (SynExpr.createLongIdent [ "httpMessage" ; "Headers" ; "Add" ])
+                |> List.map (fun (headerName, callToGetValue, ty) ->
+                    let addHeader (value : Ident list) : SynExpr =
+                        [
+                            headerName
+                            SynExpr.applyFunction
+                                (SynExpr.createLongIdent' (value @ [ Ident.create "ToString" ]))
+                                (SynExpr.CreateConst ())
+                        ]
+                        |> SynExpr.tuple
+                        |> SynExpr.applyFunction (SynExpr.createLongIdent [ "httpMessage" ; "Headers" ; "Add" ])
+
+                    let property = [ Ident.create "this" ; callToGetValue ]
+
+                    match ty with
+                    | OptionType _ ->
+                        // Leave the header out if it has no value.
+                        SynExpr.createLongIdent' property
+                        |> SynExpr.pipeThroughFunction (
+                            SynExpr.applyFunction
+                                (SynExpr.createLongIdent [ "Option" ; "iter" ])
+                                (SynExpr.createLambda "headerValue" (addHeader [ Ident.create "headerValue" ]))
+                        )
+                    | _ -> addHeader property
                     |> Do
                 )
 
@@ -1045,7 +1071,8 @@ module internal HttpClientGenerator =
             )
 
         let nonPropertyMembers =
-            let properties = properties |> List.map (fun (header, pi) -> header, pi.Identifier)
+            let properties =
+                properties |> List.map (fun (header, pi) -> header, pi.Identifier, pi.Type)
 
             interfaceType.Members
             |> List.map (fun mem ->

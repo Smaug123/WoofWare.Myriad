@@ -102,3 +102,15 @@ module TestOptionalQueryParam =
         let api = ApiWithOptionalQuery.make client
 
         api.GetWithOptionalArrayQuery(None, 10).Result |> shouldEqual "response"
+
+    [<Test>]
+    let ``Optional arguments are like options`` () =
+        do
+            use client = makeClient "https://example.com/endpoint?page=3&search=hello"
+            let api = ApiWithOptionalQuery.make client
+
+            api.GetWithOptionalArguments(3, "hello").Result |> shouldEqual "response"
+
+        use client = makeClient "https://example.com/endpoint"
+        let api = ApiWithOptionalQuery.make client
+        api.GetWithOptionalArguments().Result |> shouldEqual "response"
