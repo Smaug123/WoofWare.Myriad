@@ -237,7 +237,7 @@ jobs:
           NUPKG_PATH: ${{ steps.compute-path.outputs.output }}
         run: echo "output=$(basename "$NUPKG_PATH" .nupkg)" >> $GITHUB_OUTPUT
       - name: Tag and release
-        uses: G-Research/common-actions/github-release@19d7281a0f9f83e13c78f99a610dbc80fc59ba3b
+        uses: G-Research/common-actions/github-release@bd3dc5fc335b24aba2adb45f4224764eab2c307a
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           target-commitish: ${{ github.sha }}
@@ -396,7 +396,7 @@ jobs:
           NUPKG_PATH: ${{ steps.compute-path.outputs.output }}
         run: echo "output=$(basename "$NUPKG_PATH" .nupkg)" >> $GITHUB_OUTPUT
       - name: Tag and release
-        uses: G-Research/common-actions/github-release@19d7281a0f9f83e13c78f99a610dbc80fc59ba3b
+        uses: G-Research/common-actions/github-release@bd3dc5fc335b24aba2adb45f4224764eab2c307a
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           target-commitish: ${{ github.sha }}
