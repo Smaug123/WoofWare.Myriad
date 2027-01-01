@@ -197,8 +197,11 @@ module internal HttpClientGenerator =
         |> List.choose (fun attr ->
             match SynLongIdent.toString attr.TypeName with
             | "Header"
+            | "HeaderAttribute"
             | "RestEase.Header"
-            | "WoofWare.Myriad.Plugins.RestEase.Header" ->
+            | "RestEase.HeaderAttribute"
+            | "WoofWare.Myriad.Plugins.RestEase.Header"
+            | "WoofWare.Myriad.Plugins.RestEase.HeaderAttribute" ->
                 match attr.ArgExpr with
                 | SynExpr.Paren (SynExpr.Tuple (_, [ v1 ; v2 ], _, _), _, _, _) ->
                     Some [ SynExpr.stripOptionalParen v1 ; SynExpr.stripOptionalParen v2 ]
@@ -946,6 +949,22 @@ module internal HttpClientGenerator =
                 | SynExpr.Const (SynConst.Unit, _) -> Some HttpAttribute.Body
                 | SynExpr.Const (a, _) -> failwith $"unrecognised constant arg to the Body attribute: %+A{a}"
                 | arg -> failwith $"unrecognised arg to the Body attribute: %+A{arg}"
+            // RestEase has these too. Without this, we would leave the argument out of the request.
+            | "RestEase.Header"
+            | "RestEase.HeaderAttribute"
+            | "WoofWare.Myriad.Plugins.RestEase.Header"
+            | "WoofWare.Myriad.Plugins.RestEase.HeaderAttribute"
+            | "Header"
+            | "HeaderAttribute"
+            | "RestEase.QueryMap"
+            | "RestEase.QueryMapAttribute"
+            | "QueryMap"
+            | "QueryMapAttribute"
+            | "RestEase.RawQueryString"
+            | "RestEase.RawQueryStringAttribute"
+            | "RawQueryString"
+            | "RawQueryStringAttribute" as attr ->
+                failwith $"The attribute [<%s{attr}>] is not supported on a parameter of a method."
             | _ -> None
         )
 

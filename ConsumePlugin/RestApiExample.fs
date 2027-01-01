@@ -199,9 +199,9 @@ type IApiWithHeaders =
     abstract GetPathParam : [<Path "param">] parameter : string * ?ct : CancellationToken -> Task<string>
 
 [<WoofWare.Myriad.Plugins.HttpClient>]
-[<WoofWare.Myriad.Plugins.RestEase.Header("Header-Name", "Header-Value")>]
+[<WoofWare.Myriad.Plugins.RestEase.HeaderAttribute("Header-Name", "Header-Value")>]
 type IApiWithHeaders2 =
-    [<WoofWare.Myriad.Plugins.RestEase.Header "X-Foo">]
+    [<WoofWare.Myriad.Plugins.RestEase.HeaderAttribute "X-Foo">]
     abstract SomeHeader : string
 
     [<WoofWare.Myriad.Plugins.RestEase.Header "Authorization">]
