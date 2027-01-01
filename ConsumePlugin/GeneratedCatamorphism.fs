@@ -255,3 +255,89 @@ module HiddenTreeCata =
         instructions.Add (Instruction.Process__HiddenTree x)
         let hiddenTreeRetStack = loop cata instructions
         Seq.exactlyOne hiddenTreeRetStack
+namespace ConsumePlugin
+
+open WoofWare.Myriad.Plugins
+
+/// Description of how to combine cases during a fold
+type OtherFieldsCataCase<'a, 'OtherFields> =
+    /// How to operate on the Leaf case
+    abstract Leaf : int option -> string[] -> Map<string, 'a> -> 'OtherFields
+    /// How to operate on the Function case
+    abstract Function : (int -> string) -> 'OtherFields
+    /// How to operate on the Tuple case
+    abstract Tuple : (int * string) -> name : string -> 'OtherFields
+    /// How to operate on the Beside case
+    abstract Beside : Const<'a> -> 'OtherFields -> int option list -> 'OtherFields
+    /// How to operate on the InRecord case
+    abstract InRecord : rename : (string -> string) -> pair : (int * 'a) -> child : 'OtherFields -> 'OtherFields
+
+    /// How to operate on the Anonymous case
+    abstract Anonymous :
+        {|
+            Value : int
+        |} ->
+        area : float<side^2> ->
+        density : float<1 / side> ->
+        keys : System.Collections.Generic.Dictionary<string, int>.KeyCollection ->
+            'OtherFields
+
+/// Specifies how to perform a fold (catamorphism) over the type OtherFields and its friends.
+type OtherFieldsCata<'a, 'OtherFields> =
+    {
+        /// How to perform a fold (catamorphism) over the type OtherFields
+        OtherFields : OtherFieldsCataCase<'a, 'OtherFields>
+    }
+
+/// Methods to perform a catamorphism over the type OtherFields
+[<RequireQualifiedAccess>]
+module OtherFieldsCata =
+    [<RequireQualifiedAccess>]
+    type private Instruction<'a> =
+        | Process__OtherFields of OtherFields<'a>
+        | OtherFields_Beside of Const<'a> * int option list
+        | OtherFields_InRecord of rename : (string -> string) * pair : (int * 'a)
+
+    let private loop (cata : OtherFieldsCata<'a, 'OtherFields>) (instructions : ResizeArray<Instruction<'a>>) =
+        let otherFieldsStack = ResizeArray<'OtherFields> ()
+
+        while instructions.Count > 0 do
+            let currentInstruction = instructions.[instructions.Count - 1]
+            instructions.RemoveAt (instructions.Count - 1)
+
+            match currentInstruction with
+            | Instruction.Process__OtherFields x ->
+                match x with
+                | OtherFields.Leaf (arg0_0, arg1_0, arg2_0) ->
+                    cata.OtherFields.Leaf arg0_0 arg1_0 arg2_0 |> otherFieldsStack.Add
+                | OtherFields.Function (arg0_0) -> cata.OtherFields.Function arg0_0 |> otherFieldsStack.Add
+                | OtherFields.Tuple (arg0_0, name) -> cata.OtherFields.Tuple arg0_0 name |> otherFieldsStack.Add
+                | OtherFields.Beside (arg0_0, arg1_0, arg2_0) ->
+                    instructions.Add (Instruction.OtherFields_Beside (arg0_0, arg2_0))
+                    instructions.Add (Instruction.Process__OtherFields arg1_0)
+                | OtherFields.InRecord ({
+                                            Rename = rename
+                                            Pair = pair
+                                            Child = child
+                                        }) ->
+                    instructions.Add (Instruction.OtherFields_InRecord (rename, pair))
+                    instructions.Add (Instruction.Process__OtherFields child)
+                | OtherFields.Anonymous (arg0_0, area, density, keys) ->
+                    cata.OtherFields.Anonymous arg0_0 area density keys |> otherFieldsStack.Add
+            | Instruction.OtherFields_Beside (arg0_0, arg2_0) ->
+                let arg1_0 = otherFieldsStack.[otherFieldsStack.Count - 1]
+                otherFieldsStack.RemoveAt (otherFieldsStack.Count - 1)
+                cata.OtherFields.Beside arg0_0 arg1_0 arg2_0 |> otherFieldsStack.Add
+            | Instruction.OtherFields_InRecord (rename, pair) ->
+                let child = otherFieldsStack.[otherFieldsStack.Count - 1]
+                otherFieldsStack.RemoveAt (otherFieldsStack.Count - 1)
+                cata.OtherFields.InRecord rename pair child |> otherFieldsStack.Add
+
+        otherFieldsStack
+
+    /// Execute the catamorphism.
+    let runOtherFields (cata : OtherFieldsCata<'a, 'OtherFieldsRet>) (x : OtherFields<'a>) : 'OtherFieldsRet =
+        let instructions = ResizeArray ()
+        instructions.Add (Instruction.Process__OtherFields x)
+        let otherFieldsRetStack = loop cata instructions
+        Seq.exactlyOne otherFieldsRetStack

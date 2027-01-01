@@ -229,6 +229,42 @@ module internal CataGenerator =
             availableGenerics
             |> List.map (fun (SynTyparDecl.SynTyparDecl (_, SynTypar.SynTypar (ident, _, _))) -> ident)
 
+        /// Whether this type mentions any of the types in the recursive knot.
+        /// (If we don't recognise the syntax, we assume that it does. We also assume so if it has a qualified name
+        /// such as `Other.Tree` which ends with the name of one of them, because we can't tell what that refers to.)
+        let rec mentionsKnot (ty : SynType) : bool =
+            match ty with
+            | SynType.LongIdent (SynLongIdent.SynLongIdent (name, _, _)) ->
+                let name = (List.last name).idText
+
+                allRecordTypes @ allUnionTypes
+                |> List.exists (fun knotTy -> (List.last (getName knotTy)).idText = name)
+            | SynType.App (ty, _, args, _, _, _, _)
+            | SynType.LongIdentApp (ty, _, _, args, _, _, _) -> mentionsKnot ty || List.exists mentionsKnot args
+            | SynType.Paren (ty, _)
+            | SynType.MeasurePower (ty, _, _)
+            | SynType.Array (_, ty, _) -> mentionsKnot ty
+            | SynType.AnonRecd (_, fields, _) -> fields |> List.exists (fun (_, ty) -> mentionsKnot ty)
+            | SynType.Fun (arg, ret, _, _) -> mentionsKnot arg || mentionsKnot ret
+            | SynType.Tuple (_, segments, _) ->
+                segments
+                |> List.exists (fun segment ->
+                    match segment with
+                    | SynTupleTypeSegment.Type ty -> mentionsKnot ty
+                    | SynTupleTypeSegment.Star _
+                    | SynTupleTypeSegment.Slash _ -> false
+                )
+            | SynType.StaticConstant (SynConst.Int32 _, _)
+            | SynType.Var _ -> false
+            | _ -> true
+
+        /// A function or a tuple needs parentheses to be a single argument. The field of a record has none.
+        let parenthesise (ty : SynType) : SynType =
+            match ty with
+            | SynType.Fun _
+            | SynType.Tuple _ -> SynType.Paren (ty, range0)
+            | ty -> ty
+
         let rec go (prefix : string) (name : Ident option) (ty : SynType) : CataUnionBasicField =
             let dealWithPrimitive (typeArgs : int list option) (ty : SynType) (typeName : LongIdent) =
                 let key = typeName |> List.map _.idText |> String.concat "/"
@@ -330,8 +366,19 @@ module internal CataGenerator =
 
                 | _ -> failwithf "Unrecognised type: %+A" stripped
 
-            let stripped = SynType.stripOptionalParen ty
-            dealWithType None stripped
+            if mentionsKnot ty then
+                dealWithType None (SynType.stripOptionalParen ty)
+            else
+                // There's nothing here to recurse into, so it doesn't matter what it is.
+                {
+                    FieldName = name
+                    ArgName =
+                        match name with
+                        | Some n -> Ident.lowerFirstLetter n
+                        | None -> Ident.create $"arg%s{prefix}"
+                    Description = FieldDescription.NonRecursive (parenthesise ty)
+                    RequiredGenerics = None
+                }
 
         fields |> List.mapi (fun i x -> go $"%i{argIndex}_%i{i}" x.Name x.Type)
 
