@@ -31,7 +31,7 @@ module internal CapturingInterfaceMockGenerator =
         (args : TupledArg list)
         : Ident * SynTypeDefn
         =
-        let name = memberName.idText + "Call" |> Ident.create
+        let name = memberName.idText + "Call" |> BacktickIdent.escape |> Ident.create
 
         let access =
             if spec.IsInternal then
@@ -278,7 +278,9 @@ module internal CapturingInterfaceMockGenerator =
             let originalMembers =
                 fields
                 |> Map.toList
-                |> List.map (fun (fieldName, _) -> SynLongIdent.createS fieldName, failwithNotImplemented fieldName)
+                |> List.map (fun (fieldName, _) ->
+                    SynLongIdent.createS (BacktickIdent.escape fieldName), failwithNotImplemented fieldName
+                )
 
             let callsObject =
                 SynLongIdent.createS "Calls",
@@ -374,14 +376,14 @@ module internal CapturingInterfaceMockGenerator =
                     | CallField.Original ty ->
                         {
                             Attrs = []
-                            Ident = Some (fieldName |> Ident.create)
+                            Ident = Some (fieldName |> BacktickIdent.escape |> Ident.create)
                             Type = SynType.app "ResizeArray" [ ty ]
                         }
                         |> SynField.make
                     | CallField.ArgsObject (argsObjectName, _, generics) ->
                         {
                             Attrs = []
-                            Ident = Some (fieldName |> Ident.create)
+                            Ident = Some (fieldName |> BacktickIdent.escape |> Ident.create)
                             Type =
                                 match generics with
                                 | None -> SynType.named argsObjectName.idText
@@ -413,7 +415,7 @@ module internal CapturingInterfaceMockGenerator =
                 fields
                 |> Map.toSeq
                 |> Seq.map (fun (name, _) ->
-                    SynLongIdent.createS name,
+                    SynLongIdent.createS (BacktickIdent.escape name),
                     SynExpr.applyFunction (SynExpr.createIdent "ResizeArray") (SynExpr.CreateConst ())
                 )
                 |> Seq.toList
@@ -436,6 +438,10 @@ module internal CapturingInterfaceMockGenerator =
             |> AstHelper.defineRecordType
 
         let interfaceMembers =
+            /// The path of the recorded calls to this member.
+            let callsTo (ident : Ident) : string list =
+                [ "this" ; "Calls" ; BacktickIdent.escape ident.idText ]
+
             let members =
                 interfaceType.Members
                 |> List.map (fun memberInfo ->
@@ -503,14 +509,12 @@ module internal CapturingInterfaceMockGenerator =
                                     )
                                     |> SynExpr.createRecord None
                             |> SynExpr.applyFunction (
-                                SynExpr.createLongIdent [ "this" ; "Calls" ; memberInfo.Identifier.idText ; "Add" ]
+                                SynExpr.createLongIdent (callsTo memberInfo.Identifier @ [ "Add" ])
                             )
                             |> SynExpr.createLambda "_"
                             |> SynExpr.applyFunction (
                                 SynExpr.createIdent "lock"
-                                |> SynExpr.applyTo (
-                                    SynExpr.createLongIdent [ "this" ; "Calls" ; memberInfo.Identifier.idText ]
-                                )
+                                |> SynExpr.applyTo (SynExpr.createLongIdent (callsTo memberInfo.Identifier))
                             )
 
                         body, addToCalls
@@ -526,13 +530,11 @@ module internal CapturingInterfaceMockGenerator =
                 |> List.map (fun pi ->
                     let addToCalls =
                         SynExpr.CreateConst ()
-                        |> SynExpr.applyFunction (
-                            SynExpr.createLongIdent [ "this" ; "Calls" ; pi.Identifier.idText ; "Add" ]
-                        )
+                        |> SynExpr.applyFunction (SynExpr.createLongIdent (callsTo pi.Identifier @ [ "Add" ]))
                         |> SynExpr.createLambda "_"
                         |> SynExpr.applyFunction (
                             SynExpr.createIdent "lock"
-                            |> SynExpr.applyTo (SynExpr.createLongIdent [ "this" ; "Calls" ; pi.Identifier.idText ])
+                            |> SynExpr.applyTo (SynExpr.createLongIdent (callsTo pi.Identifier))
                         )
 
                     let body =

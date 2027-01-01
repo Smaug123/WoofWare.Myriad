@@ -73,3 +73,9 @@ type TypeWithUnnamedTupledArgs =
     abstract Mem1 : int[] * string list -> int
     abstract Mem2 : (int * string) * bool -> string
     abstract Mem3 : (int -> string) * int -> string
+
+[<GenerateCapturingMock>]
+type TypeWithBacktickedMembers =
+    abstract ``type`` : string -> int
+    abstract ``curried member`` : ``an arg`` : int -> string -> string
+    abstract ``a property`` : int
