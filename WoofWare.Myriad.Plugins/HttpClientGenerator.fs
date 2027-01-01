@@ -918,12 +918,12 @@ module internal HttpClientGenerator =
             | "WoofWare.Myriad.Plugins.RestEase.QueryAttribute"
             | "Query"
             | "QueryAttribute" ->
-                match attr.ArgExpr with
+                match attr.ArgExpr |> SynExpr.stripOptionalParen with
                 | SynExpr.Const (SynConst.Unit, _) -> Some (HttpAttribute.Query None)
                 | SynExpr.Const (SynConst.String (s, SynStringKind.Regular, _), _) ->
                     Some (HttpAttribute.Query (Some s))
                 | SynExpr.Const (a, _) -> failwith $"unrecognised constant arg to the Query attribute: %+A{a}"
-                | _ -> None
+                | arg -> failwith $"unrecognised arg to the Query attribute: %+A{arg}"
             | "RestEase.Path"
             | "RestEase.PathAttribute"
             | "WoofWare.Myriad.Plugins.RestEase.Path"
@@ -935,7 +935,7 @@ module internal HttpClientGenerator =
                     Some (HttpAttribute.Path (PathSpec.Verbatim s))
                 | SynExpr.Const (SynConst.Unit, _) -> Some (HttpAttribute.Path PathSpec.MatchArgName)
                 | SynExpr.Const (a, _) -> failwith $"unrecognised constant arg to the Path attribute: %+A{a}"
-                | _ -> None
+                | arg -> failwith $"unrecognised arg to the Path attribute: %+A{arg}"
             | "RestEase.Body"
             | "RestEase.BodyAttribute"
             | "WoofWare.Myriad.Plugins.RestEase.Body"
@@ -945,7 +945,7 @@ module internal HttpClientGenerator =
                 match attr.ArgExpr with
                 | SynExpr.Const (SynConst.Unit, _) -> Some HttpAttribute.Body
                 | SynExpr.Const (a, _) -> failwith $"unrecognised constant arg to the Body attribute: %+A{a}"
-                | _ -> None
+                | arg -> failwith $"unrecognised arg to the Body attribute: %+A{arg}"
             | _ -> None
         )
 

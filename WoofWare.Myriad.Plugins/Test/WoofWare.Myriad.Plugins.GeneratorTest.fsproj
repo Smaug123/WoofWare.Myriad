@@ -18,6 +18,7 @@
     <ItemGroup>
         <Compile Include="TestArgParserRejection.fs" />
         <Compile Include="TestJsonGeneration.fs" />
+        <Compile Include="TestHttpClientRejection.fs" />
     </ItemGroup>
 
     <ItemGroup>

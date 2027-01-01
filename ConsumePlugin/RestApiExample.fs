@@ -247,6 +247,11 @@ type IApiWithListQuery =
     [<Get "endpoint">]
     abstract GetWithArrayQuery : [<Query "id">] ids : int[] * ?ct : CancellationToken -> Task<string>
 
+    // F# allows parentheses round the argument of an attribute.
+    [<Get "endpoint">]
+    abstract GetWithParenthesisedQuery :
+        [<Query("name")>] s : string * [<Query>] limit : int * ?ct : CancellationToken -> Task<string>
+
 [<WoofWare.Myriad.Plugins.HttpClient>]
 [<BaseAddress "https://whatnot.com">]
 type IApiShadowingGeneratedNames =
