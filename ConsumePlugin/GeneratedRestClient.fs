@@ -89,7 +89,15 @@ module PureGymApi =
                              | v -> v),
                             System.Uri (
                                 "v1/gyms/{gym_id}/attendance"
-                                    .Replace ("{gym_id}", gymId.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{gym_id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            gymId
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -135,7 +143,15 @@ module PureGymApi =
                              | v -> v),
                             System.Uri (
                                 "v1/gyms/{gym_id}/attendance"
-                                    .Replace ("{gym_id}", gymId.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{gym_id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            gymId
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -222,7 +238,16 @@ module PureGymApi =
                              | null -> System.Uri "https://whatnot.com/"
                              | v -> v),
                             System.Uri (
-                                "v1/gyms/{gym}".Replace ("{gym}", gym.ToString () |> System.Uri.EscapeDataString),
+                                "v1/gyms/{gym}"
+                                    .Replace (
+                                        "{gym}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            gym
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -452,9 +477,23 @@ module PureGymApi =
                     let queryString =
                         [
                             [
-                                "fromDate=" + ((fromDate.ToString "yyyy-MM-dd") |> System.Uri.EscapeDataString)
+                                "fromDate="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0:yyyy-MM-dd}",
+                                    fromDate
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             ]
-                            [ "toDate=" + ((toDate.ToString "yyyy-MM-dd") |> System.Uri.EscapeDataString) ]
+                            [
+                                "toDate="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0:yyyy-MM-dd}",
+                                    toDate
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -515,9 +554,23 @@ module PureGymApi =
                     let queryString =
                         [
                             [
-                                "fromDate=" + ((fromDate.ToString "yyyy-MM-dd") |> System.Uri.EscapeDataString)
+                                "fromDate="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0:yyyy-MM-dd}",
+                                    fromDate
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             ]
-                            [ "toDate=" + ((toDate.ToString "yyyy-MM-dd") |> System.Uri.EscapeDataString) ]
+                            [
+                                "toDate="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0:yyyy-MM-dd}",
+                                    toDate
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -2074,7 +2127,17 @@ module ApiWithHeaders =
                         )
 
                     do httpMessage.Headers.Add ("X-Foo", this.SomeHeader.ToString ())
-                    do httpMessage.Headers.Add ("Authorization", this.SomeOtherHeader.ToString ())
+
+                    do
+                        httpMessage.Headers.Add (
+                            "Authorization",
+                            System.String.Format (
+                                System.Globalization.CultureInfo.InvariantCulture,
+                                "{0}",
+                                this.SomeOtherHeader
+                            )
+                        )
+
                     do httpMessage.Headers.Add ("Header-Name", "Header-Value")
                     do httpMessage.Headers.Add ("Something-Else", "val")
                     let! response = client.SendAsync (httpMessage, ct) |> Async.AwaitTask
@@ -2138,7 +2201,17 @@ module ApiWithHeaders2 =
                         )
 
                     do httpMessage.Headers.Add ("X-Foo", this.SomeHeader.ToString ())
-                    do httpMessage.Headers.Add ("Authorization", this.SomeOtherHeader.ToString ())
+
+                    do
+                        httpMessage.Headers.Add (
+                            "Authorization",
+                            System.String.Format (
+                                System.Globalization.CultureInfo.InvariantCulture,
+                                "{0}",
+                                this.SomeOtherHeader
+                            )
+                        )
+
                     do httpMessage.Headers.Add ("Header-Name", "Header-Value")
                     let! response = client.SendAsync (httpMessage, ct) |> Async.AwaitTask
                     let response = response.EnsureSuccessStatusCode ()
@@ -2193,6 +2266,212 @@ module ApiWithOptionalHeader =
                     do
                         this.SomeHeader
                         |> Option.iter (fun headerValue -> httpMessage.Headers.Add ("X-Foo", headerValue.ToString ()))
+
+                    let! response = client.SendAsync (httpMessage, ct) |> Async.AwaitTask
+                    let response = response.EnsureSuccessStatusCode ()
+                    use response = response
+                    let! responseString = response.Content.ReadAsStringAsync ct |> Async.AwaitTask
+                    return responseString
+                }
+                |> (fun a -> Async.StartAsTask (a, ?cancellationToken = ct))
+        }
+namespace PureGym
+
+open System
+open System.Threading
+open System.Threading.Tasks
+open System.IO
+open System.Net
+open System.Net.Http
+open RestEase
+
+/// Module for constructing a REST client.
+[<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix) ; RequireQualifiedAccess>]
+module ApiWithCultureSensitiveTypes =
+    /// Create a REST client. The input functions will be re-evaluated on every HTTP request to obtain the required values for the corresponding header properties.
+    let make
+        (version : unit -> float)
+        (limit : unit -> int option)
+        (client : System.Net.Http.HttpClient)
+        : IApiWithCultureSensitiveTypes
+        =
+        { new IApiWithCultureSensitiveTypes with
+            member _.Version : float = version ()
+            member _.Limit : int option = limit ()
+
+            member this.Get
+                (
+                    date : (DateOnly),
+                    time : DateTime,
+                    count : bigint,
+                    offset : DateTimeOffset,
+                    ratio : float,
+                    prices : decimal list,
+                    mass : float<measure>,
+                    speed : float<measure / measure^2>,
+                    double : System.Double,
+                    native : nativeint,
+                    ct : CancellationToken option
+                )
+                =
+                async {
+                    let! ct = Async.CancellationToken
+
+                    let queryString =
+                        [
+                            [
+                                "offset="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0:yyyy-MM-ddTHH:mm:sszzz}",
+                                    offset
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "ratio="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    ratio
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            prices
+                            |> List.map (fun queryParam ->
+                                "price="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    queryParam
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            )
+
+                            [
+                                "mass="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    mass
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "speed="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    speed
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "double="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    double
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "native="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    native
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                        ]
+                        |> List.concat
+                        |> String.concat "&"
+
+                    let uri =
+                        System.Uri (
+                            (match client.BaseAddress with
+                             | null ->
+                                 raise (
+                                     System.ArgumentNullException (
+                                         nameof (client.BaseAddress),
+                                         "No base address was supplied on the type, and no BaseAddress was on the HttpClient."
+                                     )
+                                 )
+                             | v -> v),
+                            System.Uri (
+                                ("endpoint/{date}/{time}/{count}"
+                                    .Replace(
+                                        "{date}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0:yyyy-MM-dd}",
+                                            date
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace(
+                                        "{time}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0:yyyy-MM-ddTHH:mm:ss}",
+                                            time
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{count}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            count
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                 + (if queryString = "" then
+                                        ""
+                                    else
+                                        ((if "endpoint/{date}/{time}/{count}".IndexOf (char 63) >= 0 then
+                                              "&"
+                                          else
+                                              "?")
+                                         + queryString))),
+                                System.UriKind.Relative
+                            )
+                        )
+
+                    use httpMessage =
+                        new System.Net.Http.HttpRequestMessage (
+                            Method = System.Net.Http.HttpMethod.Get,
+                            RequestUri = uri
+                        )
+
+                    do
+                        httpMessage.Headers.Add (
+                            "X-Version",
+                            System.String.Format (
+                                System.Globalization.CultureInfo.InvariantCulture,
+                                "{0}",
+                                this.Version
+                            )
+                        )
+
+                    do
+                        this.Limit
+                        |> Option.iter (fun headerValue ->
+                            httpMessage.Headers.Add (
+                                "X-Limit",
+                                System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    headerValue
+                                )
+                            )
+                        )
 
                     let! response = client.SendAsync (httpMessage, ct) |> Async.AwaitTask
                     let response = response.EnsureSuccessStatusCode ()
@@ -2352,7 +2631,15 @@ module ApiWithListQuery =
                             |> List.map (fun queryParam ->
                                 "tag=" + ((queryParam.ToString ()) |> System.Uri.EscapeDataString)
                             )
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -2437,7 +2724,13 @@ module ApiWithListQuery =
                         [
                             ids
                             |> Seq.map (fun queryParam ->
-                                "id=" + ((queryParam.ToString ()) |> System.Uri.EscapeDataString)
+                                "id="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    queryParam
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             )
                             |> List.ofSeq
                         ]
@@ -2480,7 +2773,15 @@ module ApiWithListQuery =
                     let queryString =
                         [
                             [ "name=" + ((s.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -2535,7 +2836,17 @@ module ApiShadowingGeneratedNames =
                     let! ct = Async.CancellationToken
 
                     let queryString1 =
-                        [ [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ] ]
+                        [
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                        ]
                         |> List.concat
                         |> String.concat "&"
 
@@ -2580,7 +2891,15 @@ module ApiShadowingGeneratedNames =
                     let queryString1 =
                         [
                             [ "queryString=" + ((queryString.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -2640,11 +2959,25 @@ module ApiWithOptionalQuery =
                         [
                             page
                             |> Option.map (fun queryParam ->
-                                "page=" + ((queryParam.ToString ()) |> System.Uri.EscapeDataString)
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    queryParam
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             )
                             |> Option.toList
 
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                             search
                             |> Option.map (fun queryParam ->
                                 "search=" + ((queryParam.ToString ()) |> System.Uri.EscapeDataString)
@@ -2691,7 +3024,13 @@ module ApiWithOptionalQuery =
                         [
                             since
                             |> Option.map (fun queryParam ->
-                                "since=" + ((queryParam.ToString "yyyy-MM-dd") |> System.Uri.EscapeDataString)
+                                "since="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0:yyyy-MM-dd}",
+                                    queryParam
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             )
                             |> Option.toList
                         ]
@@ -2737,7 +3076,13 @@ module ApiWithOptionalQuery =
                         [
                             page
                             |> Option.map (fun queryParam ->
-                                "page=" + ((queryParam.ToString ()) |> System.Uri.EscapeDataString)
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    queryParam
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             )
                             |> Option.toList
                             search
@@ -2793,7 +3138,15 @@ module ApiWithOptionalQuery =
                             )
                             |> Option.toList
                             |> List.concat
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -2837,13 +3190,27 @@ module ApiWithOptionalQuery =
                             |> Option.map (fun queryParam ->
                                 queryParam
                                 |> Seq.map (fun queryParam ->
-                                    "id=" + ((queryParam.ToString ()) |> System.Uri.EscapeDataString)
+                                    "id="
+                                    + ((System.String.Format (
+                                        System.Globalization.CultureInfo.InvariantCulture,
+                                        "{0}",
+                                        queryParam
+                                       ))
+                                       |> System.Uri.EscapeDataString)
                                 )
                                 |> List.ofSeq
                             )
                             |> Option.toList
                             |> List.concat
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
