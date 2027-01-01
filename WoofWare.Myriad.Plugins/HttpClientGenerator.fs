@@ -206,15 +206,31 @@ module internal HttpClientGenerator =
             | _ -> None
         )
 
-    let shouldAllowAnyStatusCode (attrs : SynAttribute list) : bool =
+    let private (|ParenthesisedBool|_|) (expr : SynExpr) : bool option =
+        match SynExpr.stripOptionalParen expr with
+        | SynExpr.Const (SynConst.Bool value, _) -> Some value
+        | _ -> None
+
+    /// What the AllowAnyStatusCode attribute says, if it's in the list.
+    let allowsAnyStatusCode (attrs : SynAttribute list) : bool option =
         attrs
-        |> List.exists (fun attr ->
+        |> List.tryPick (fun attr ->
             match SynLongIdent.toString attr.TypeName with
             | "AllowAnyStatusCode"
             | "AllowAnyStatusCodeAttribute"
             | "RestEase.AllowAnyStatusCode"
-            | "RestEase.AllowAnyStatusCodeAttribute" -> true
-            | _ -> false
+            | "RestEase.AllowAnyStatusCodeAttribute" ->
+                match SynExpr.stripOptionalParen attr.ArgExpr with
+                | SynExpr.Const (SynConst.Unit, _) -> Some true
+                | ParenthesisedBool value -> Some value
+                // `AllowAnyStatusCode = value` sets the attribute's property, and `allowAnyStatusCode = value` names
+                // the argument of its constructor.
+                | SynExpr.App (_, _, SynExpr.App (_, true, _, SynExpr.Ident property, _), ParenthesisedBool value, _) when
+                    property.idText = "AllowAnyStatusCode" || property.idText = "allowAnyStatusCode"
+                    ->
+                    Some value
+                | arg -> failwith $"unrecognised arg to the AllowAnyStatusCode attribute: %+A{arg}"
+            | _ -> None
         )
 
     /// constantHeaders are a list of (headerName, headerValue)
@@ -1051,6 +1067,9 @@ module internal HttpClientGenerator =
             // not meant to be an endpoint itself.
             |> Option.map insertTrailingSlash
 
+        let interfaceAllowsAnyStatusCode =
+            allowsAnyStatusCode interfaceType.Attributes |> Option.defaultValue false
+
         let properties =
             interfaceType.Properties
             |> List.map (fun pi ->
@@ -1088,7 +1107,11 @@ module internal HttpClientGenerator =
                                 $"Expected Header attribute on member %s{mem.Identifier.idText} to have exactly two arguments."
                     )
 
-                let shouldEnsureSuccess = not (shouldAllowAnyStatusCode mem.Attributes)
+                // As in RestEase, what the method says overrides what the interface says.
+                let shouldEnsureSuccess =
+                    allowsAnyStatusCode mem.Attributes
+                    |> Option.defaultValue interfaceAllowsAnyStatusCode
+                    |> not
 
                 let returnType =
                     match mem.ReturnType with

@@ -124,6 +124,28 @@ type IPureGymApi =
     [<Get "endpoint">]
     abstract GetWithoutAnyReturnCode : ?ct : CancellationToken -> Task<HttpResponseMessage>
 
+    [<Get "endpoint">]
+    [<AllowAnyStatusCode false>]
+    abstract GetDisallowingAnyReturnCode : ?ct : CancellationToken -> Task<string>
+
+[<WoofWare.Myriad.Plugins.HttpClient>]
+[<AllowAnyStatusCode>]
+type IApiAllowingAnyStatusCode =
+    [<Get "endpoint">]
+    abstract Inherits : ?ct : CancellationToken -> Task<string>
+
+    [<Get "endpoint">]
+    [<AllowAnyStatusCode false>]
+    abstract Overrides : ?ct : CancellationToken -> Task<string>
+
+    [<Get "endpoint">]
+    [<AllowAnyStatusCode(AllowAnyStatusCode = false)>]
+    abstract OverridesByProperty : ?ct : CancellationToken -> Task<string>
+
+    [<Get "endpoint">]
+    [<AllowAnyStatusCode(allowAnyStatusCode = (false))>]
+    abstract OverridesByName : ?ct : CancellationToken -> Task<string>
+
 [<WoofWare.Myriad.Plugins.HttpClient>]
 type internal IApiWithoutBaseAddress =
     [<Get "endpoint/{param}">]
