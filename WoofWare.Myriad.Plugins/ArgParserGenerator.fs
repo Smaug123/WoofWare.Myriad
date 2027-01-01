@@ -1579,6 +1579,15 @@ module internal ArgParserGenerator =
                             else
                                 None
                     )
+                    |> List.map (fun form ->
+                        match SynExpr.stripOptionalParen form with
+                        | SynExpr.Const (SynConst.String (s, _, _), _) when
+                            s.StartsWith ("-", StringComparison.Ordinal)
+                            ->
+                            failwith
+                                $"Invalid argument name '%s{s}' for field '%s{ident.idText}': the parser adds '--' to the start of the name, so the user would have to type '--%s{prefix}%s{s}'. Leave out the dashes at the start."
+                        | _ -> form
+                    )
                     |> function
                         | [] -> List.singleton (SynExpr.CreateConst (argify ident))
                         | l -> List.ofSeq l
@@ -3261,8 +3270,13 @@ module internal ArgParserGenerator =
             else
                 [ SynAttribute.requireQualifiedAccess ; SynAttribute.compilationRepresentation ], taggedTypeName
 
+        // The parser returns the type, so it can't be more accessible than the type.
+        let (SynTypeDefn.SynTypeDefn (typeInfo = SynComponentInfo.SynComponentInfo (accessibility = accessibility))) =
+            taggedType
+
         let modInfo =
             SynComponentInfo.create modName
+            |> SynComponentInfo.setAccessibility accessibility
             |> SynComponentInfo.withDocString (
                 PreXmlDoc.create $"Methods to parse arguments for the type %s{taggedTypeName.idText}"
             )

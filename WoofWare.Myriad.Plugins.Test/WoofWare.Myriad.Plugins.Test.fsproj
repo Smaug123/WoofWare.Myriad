@@ -26,6 +26,7 @@
     <Compile Include="TestHttpClient\TestBodyParam.fs" />
     <Compile Include="TestHttpClient\TestVaultClient.fs" />
     <Compile Include="TestHttpClient\TestVariableHeader.fs" />
+    <Compile Include="TestHttpClient\TestInvariantCulture.fs" />
     <Compile Include="TestHttpClient\TestListQueryParam.fs" />
     <Compile Include="TestHttpClient\TestOptionalQueryParam.fs" />
     <Compile Include="TestHttpClient\TestGeneratedNameCollision.fs" />
@@ -46,6 +47,7 @@
     <Compile Include="TestCataGenerator\TestMyList2.fs" />
     <Compile Include="TestArgParser\TestArgParser.fs" />
     <Compile Include="TestArgParser\TestArgParserNegation.fs" />
+    <Compile Include="TestArgParser\TestArgParserAccessibility.fs" />
     <Compile Include="TestArgParser\TestArgParserEdgeCases.fs" />
     <Compile Include="TestArgParser\TestArgParserDu.fs" />
     <Compile Include="TestArgParser\TestArgParserDuPositional.fs" />

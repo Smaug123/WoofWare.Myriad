@@ -250,6 +250,50 @@ type Args =
         |> shouldRejectWith
             "Invalid argument name 'foo=bar' for field 'A': a --key=value token splits at its first '=', so this argument could never be addressed."
 
+    [<TestCase("--foo", "----foo")>]
+    [<TestCase("-f", "---f")>]
+    [<TestCase("--", "----")>]
+    let ``A long form which starts with a dash is rejected`` (form : string, spelling : string) =
+        let message =
+            $"Invalid argument name '%s{form}' for field 'A': the parser adds '--' to the start of the name, so the user would have to type '%s{spelling}'. Leave out the dashes at the start."
+
+        for attribute in [ "" ; "[<PositionalArgs>]" ] do
+            $"""namespace TestMe
+
+open WoofWare.Myriad.Plugins
+
+[<ArgParser>]
+type Args =
+    {{
+        [<ArgumentLongForm "%s{form}">]
+        %s{attribute}
+        A : int list
+    }}
+"""
+            |> shouldRejectWith message
+
+    [<Test>]
+    let ``A long form which starts with a dash is rejected under a prefix`` () =
+        """namespace TestMe
+
+open WoofWare.Myriad.Plugins
+
+type Child =
+    {
+        [<ArgumentLongForm "--foo">]
+        A : int
+    }
+
+[<ArgParser>]
+type Args =
+    {
+        [<ArgumentPrefix "child">]
+        Child : Child
+    }
+"""
+        |> shouldRejectWith
+            "Invalid argument name '--foo' for field 'A': the parser adds '--' to the start of the name, so the user would have to type '--child---foo'. Leave out the dashes at the start."
+
     [<Test>]
     let ``Tagged type names may not claim the reserved runtime-module prefix`` () =
         // The generator emits one runtime module per namespace, named
