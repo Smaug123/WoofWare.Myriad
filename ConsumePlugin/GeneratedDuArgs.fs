@@ -1840,7 +1840,10 @@ module DuWithDefaultArgs =
                     "  %s  %s%s%s"
                     (sprintf "--%s" "retries")
                     "int32"
-                    (DefaultedArgs.DefaultRetries().ToString () |> sprintf " (default value: %s)")
+                    (try
+                        DefaultedArgs.DefaultRetries().ToString () |> sprintf " (default value: %s)"
+                     with _ as exc ->
+                         " (has a default value)")
                     "")
 
                 (sprintf "%s:" "Plain")
@@ -3480,11 +3483,14 @@ module EnumArgs =
                     "%s  %s%s%s"
                     (sprintf "--%s" "fallback")
                     "Verbosity [one of: Quiet|Normal|ExtremelyLoud]"
-                    (match EnumArgs.DefaultFallback () with
-                     | Verbosity.Quiet -> "Quiet"
-                     | Verbosity.Normal -> "Normal"
-                     | Verbosity.ExtremelyLoud -> "ExtremelyLoud"
-                     |> sprintf " (default value: %s)")
+                    (try
+                        match EnumArgs.DefaultFallback () with
+                        | Verbosity.Quiet -> "Quiet"
+                        | Verbosity.Normal -> "Normal"
+                        | Verbosity.ExtremelyLoud -> "ExtremelyLoud"
+                        |> sprintf " (default value: %s)"
+                     with _ as exc ->
+                         " (has a default value)")
                     "")
 
                 (sprintf
