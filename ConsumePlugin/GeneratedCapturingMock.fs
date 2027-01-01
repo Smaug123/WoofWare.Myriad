@@ -665,3 +665,56 @@ type internal TypeWithBothDisposablesMock =
 
     interface System.IAsyncDisposable with
         member this.DisposeAsync () : System.Threading.Tasks.ValueTask = this.DisposeAsync ()
+namespace SomeNamespace.CapturingMock
+
+open System
+open WoofWare.Myriad.Plugins
+
+[<RequireQualifiedAccess>]
+module internal TypeWithUnnamedTupledArgsMockCalls =
+    /// All the calls made to a TypeWithUnnamedTupledArgsMock mock
+    type internal Calls =
+        {
+            Mem1 : ResizeArray<int[] * string list>
+            Mem2 : ResizeArray<(int * string) * bool>
+            Mem3 : ResizeArray<(int -> string) * int>
+        }
+
+        /// A fresh calls object which has not yet had any calls made.
+        static member Empty () : Calls =
+            {
+                Mem1 = ResizeArray ()
+                Mem2 = ResizeArray ()
+                Mem3 = ResizeArray ()
+            }
+
+/// Mock record type for an interface
+type internal TypeWithUnnamedTupledArgsMock =
+    {
+        Calls : TypeWithUnnamedTupledArgsMockCalls.Calls
+        Mem1 : int[] * string list -> int
+        Mem2 : (int * string) * bool -> string
+        Mem3 : (int -> string) * int -> string
+    }
+
+    /// An implementation where every non-disposal method throws.
+    static member Empty () : TypeWithUnnamedTupledArgsMock =
+        {
+            Calls = TypeWithUnnamedTupledArgsMockCalls.Calls.Empty ()
+            Mem1 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem1"))
+            Mem2 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem2"))
+            Mem3 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem3"))
+        }
+
+    interface TypeWithUnnamedTupledArgs with
+        member this.Mem1 (arg_0_0, arg_0_1) =
+            lock this.Calls.Mem1 (fun _ -> this.Calls.Mem1.Add (arg_0_0, arg_0_1))
+            this.Mem1 (arg_0_0, arg_0_1)
+
+        member this.Mem2 (arg_0_0, arg_0_1) =
+            lock this.Calls.Mem2 (fun _ -> this.Calls.Mem2.Add (arg_0_0, arg_0_1))
+            this.Mem2 (arg_0_0, arg_0_1)
+
+        member this.Mem3 (arg_0_0, arg_0_1) =
+            lock this.Calls.Mem3 (fun _ -> this.Calls.Mem3.Add (arg_0_0, arg_0_1))
+            this.Mem3 (arg_0_0, arg_0_1)
