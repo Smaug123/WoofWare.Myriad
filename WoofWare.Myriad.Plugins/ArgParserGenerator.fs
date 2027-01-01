@@ -1579,6 +1579,15 @@ module internal ArgParserGenerator =
                             else
                                 None
                     )
+                    |> List.map (fun form ->
+                        match SynExpr.stripOptionalParen form with
+                        | SynExpr.Const (SynConst.String (s, _, _), _) when
+                            s.StartsWith ("-", StringComparison.Ordinal)
+                            ->
+                            failwith
+                                $"Invalid argument name '%s{s}' for field '%s{ident.idText}': the parser adds '--' to the start of the name, so the user would have to type '--%s{prefix}%s{s}'. Leave out the dashes at the start."
+                        | _ -> form
+                    )
                     |> function
                         | [] -> List.singleton (SynExpr.CreateConst (argify ident))
                         | l -> List.ofSeq l
