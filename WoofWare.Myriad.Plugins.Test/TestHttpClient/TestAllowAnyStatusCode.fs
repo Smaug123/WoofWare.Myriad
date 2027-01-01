@@ -60,3 +60,36 @@ module TestAllowAnyStatusCode =
         let message = api.GetWithAnyReturnCode().Result
         message.StatusCode |> shouldEqual HttpStatusCode.NotFound
         message.Content.ReadAsStringAsync().Result |> shouldEqual "nothing was here :("
+
+    let private notFound (_ : HttpRequestMessage) : HttpResponseMessage Async =
+        async {
+            let resp = new HttpResponseMessage (HttpStatusCode.NotFound)
+            resp.Content <- new StringContent ("nothing was here :(")
+            return resp
+        }
+
+    [<Test>]
+    let ``AllowAnyStatusCode on the interface applies to its methods`` () =
+        use client = HttpClientMock.make (Uri "https://example.com") notFound
+        let api = ApiAllowingAnyStatusCode.make client
+
+        api.Inherits().Result |> shouldEqual "nothing was here :("
+
+    [<TestCase "method">]
+    [<TestCase "interface">]
+    [<TestCase "interface, by property">]
+    [<TestCase "interface, by name">]
+    let ``AllowAnyStatusCode false on a method means that we throw`` (case : string) =
+        use client = HttpClientMock.make (Uri "https://example.com") notFound
+
+        let result =
+            match case with
+            | "method" -> (PureGymApi.make client).GetDisallowingAnyReturnCode ()
+            | "interface" -> (ApiAllowingAnyStatusCode.make client).Overrides ()
+            | "interface, by property" -> (ApiAllowingAnyStatusCode.make client).OverridesByProperty ()
+            | _ -> (ApiAllowingAnyStatusCode.make client).OverridesByName ()
+
+        let exc =
+            Assert.Throws<AggregateException> (fun () -> result.Result |> ignore<string>)
+
+        exc.InnerException.Message.Contains "404 (Not Found)" |> shouldEqual true
