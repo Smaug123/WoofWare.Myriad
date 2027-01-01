@@ -161,9 +161,9 @@ open System
 open WoofWare.Myriad.Plugins
 
 [<RequireQualifiedAccess>]
-module internal PrivateTypeMockCalls =
+module private PrivateTypeMockCalls =
     /// All the calls made to a PrivateTypeMock mock
-    type internal Calls =
+    type Calls =
         {
             Mem1 : ResizeArray<string * int>
             Mem2 : ResizeArray<string>
@@ -206,9 +206,9 @@ open System
 open WoofWare.Myriad.Plugins
 
 [<RequireQualifiedAccess>]
-module internal PrivateTypeInternalFalseMockCalls =
+module private PrivateTypeInternalFalseMockCalls =
     /// All the calls made to a PrivateTypeInternalFalseMock mock
-    type internal Calls =
+    type Calls =
         {
             Mem1 : ResizeArray<string * int>
             Mem2 : ResizeArray<string>
@@ -245,6 +245,67 @@ type private PrivateTypeInternalFalseMock =
         member this.Mem2 arg_0_0 =
             lock this.Calls.Mem2 (fun _ -> this.Calls.Mem2.Add (arg_0_0))
             this.Mem2 (arg_0_0)
+namespace SomeNamespace.CapturingMock
+
+open System
+open WoofWare.Myriad.Plugins
+
+[<RequireQualifiedAccess>]
+module private PrivateTypeWithPrivateArgumentMockCalls =
+    /// A single call to the Mem2 method
+    type Mem2Call =
+        {
+            Arg0 : PrivateArgument
+            Arg1 : string
+        }
+
+    /// All the calls made to a PrivateTypeWithPrivateArgumentMock mock
+    type Calls =
+        {
+            Mem1 : ResizeArray<PrivateArgument>
+            Mem2 : ResizeArray<Mem2Call>
+        }
+
+        /// A fresh calls object which has not yet had any calls made.
+        static member Empty () : Calls =
+            {
+                Mem1 = ResizeArray ()
+                Mem2 = ResizeArray ()
+            }
+
+/// Mock record type for an interface
+type private PrivateTypeWithPrivateArgumentMock =
+    {
+        Calls : PrivateTypeWithPrivateArgumentMockCalls.Calls
+        Mem1 : PrivateArgument -> int
+        Mem2 : PrivateArgument -> string -> int
+    }
+
+    /// An implementation where every non-disposal method throws.
+    static member Empty () : PrivateTypeWithPrivateArgumentMock =
+        {
+            Calls = PrivateTypeWithPrivateArgumentMockCalls.Calls.Empty ()
+            Mem1 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem1"))
+            Mem2 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem2"))
+        }
+
+    interface PrivateTypeWithPrivateArgument with
+        member this.Mem1 arg_0_0 =
+            lock this.Calls.Mem1 (fun _ -> this.Calls.Mem1.Add (arg_0_0))
+            this.Mem1 (arg_0_0)
+
+        member this.Mem2 arg_0_0 arg_1_0 =
+            lock
+                this.Calls.Mem2
+                (fun _ ->
+                    this.Calls.Mem2.Add
+                        {
+                            Arg0 = arg_0_0
+                            Arg1 = arg_1_0
+                        }
+                )
+
+            this.Mem2 (arg_0_0) (arg_1_0)
 namespace SomeNamespace.CapturingMock
 
 open System
@@ -665,3 +726,126 @@ type internal TypeWithBothDisposablesMock =
 
     interface System.IAsyncDisposable with
         member this.DisposeAsync () : System.Threading.Tasks.ValueTask = this.DisposeAsync ()
+namespace SomeNamespace.CapturingMock
+
+open System
+open WoofWare.Myriad.Plugins
+
+[<RequireQualifiedAccess>]
+module internal TypeWithUnnamedTupledArgsMockCalls =
+    /// All the calls made to a TypeWithUnnamedTupledArgsMock mock
+    type internal Calls =
+        {
+            Mem1 : ResizeArray<int[] * string list>
+            Mem2 : ResizeArray<(int * string) * bool>
+            Mem3 : ResizeArray<(int -> string) * int>
+        }
+
+        /// A fresh calls object which has not yet had any calls made.
+        static member Empty () : Calls =
+            {
+                Mem1 = ResizeArray ()
+                Mem2 = ResizeArray ()
+                Mem3 = ResizeArray ()
+            }
+
+/// Mock record type for an interface
+type internal TypeWithUnnamedTupledArgsMock =
+    {
+        Calls : TypeWithUnnamedTupledArgsMockCalls.Calls
+        Mem1 : int[] * string list -> int
+        Mem2 : (int * string) * bool -> string
+        Mem3 : (int -> string) * int -> string
+    }
+
+    /// An implementation where every non-disposal method throws.
+    static member Empty () : TypeWithUnnamedTupledArgsMock =
+        {
+            Calls = TypeWithUnnamedTupledArgsMockCalls.Calls.Empty ()
+            Mem1 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem1"))
+            Mem2 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem2"))
+            Mem3 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem3"))
+        }
+
+    interface TypeWithUnnamedTupledArgs with
+        member this.Mem1 (arg_0_0, arg_0_1) =
+            lock this.Calls.Mem1 (fun _ -> this.Calls.Mem1.Add (arg_0_0, arg_0_1))
+            this.Mem1 (arg_0_0, arg_0_1)
+
+        member this.Mem2 (arg_0_0, arg_0_1) =
+            lock this.Calls.Mem2 (fun _ -> this.Calls.Mem2.Add (arg_0_0, arg_0_1))
+            this.Mem2 (arg_0_0, arg_0_1)
+
+        member this.Mem3 (arg_0_0, arg_0_1) =
+            lock this.Calls.Mem3 (fun _ -> this.Calls.Mem3.Add (arg_0_0, arg_0_1))
+            this.Mem3 (arg_0_0, arg_0_1)
+namespace SomeNamespace.CapturingMock
+
+open System
+open WoofWare.Myriad.Plugins
+
+[<RequireQualifiedAccess>]
+module internal TypeWithBacktickedMembersMockCalls =
+    /// A single call to the curried member method
+    type internal ``curried memberCall`` =
+        {
+            ``an arg`` : int
+            Arg1 : string
+        }
+
+    /// All the calls made to a TypeWithBacktickedMembersMock mock
+    type internal Calls =
+        {
+            ``a property`` : ResizeArray<unit>
+            ``curried member`` : ResizeArray<``curried memberCall``>
+            ``type`` : ResizeArray<string>
+        }
+
+        /// A fresh calls object which has not yet had any calls made.
+        static member Empty () : Calls =
+            {
+                ``a property`` = ResizeArray ()
+                ``curried member`` = ResizeArray ()
+                ``type`` = ResizeArray ()
+            }
+
+/// Mock record type for an interface
+type internal TypeWithBacktickedMembersMock =
+    {
+        Calls : TypeWithBacktickedMembersMockCalls.Calls
+        ``a property`` : unit -> int
+        ``curried member`` : int -> string -> string
+        ``type`` : string -> int
+    }
+
+    /// An implementation where every non-disposal method throws.
+    static member Empty () : TypeWithBacktickedMembersMock =
+        {
+            Calls = TypeWithBacktickedMembersMockCalls.Calls.Empty ()
+            ``a property`` = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: a property"))
+            ``curried member`` =
+                (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: curried member"))
+            ``type`` = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: type"))
+        }
+
+    interface TypeWithBacktickedMembers with
+        member this.``type`` arg_0_0 =
+            lock this.Calls.``type`` (fun _ -> this.Calls.``type``.Add (arg_0_0))
+            this.``type`` (arg_0_0)
+
+        member this.``curried member`` arg_0_0 arg_1_0 =
+            lock
+                this.Calls.``curried member``
+                (fun _ ->
+                    this.Calls.``curried member``.Add
+                        {
+                            ``an arg`` = arg_0_0
+                            Arg1 = arg_1_0
+                        }
+                )
+
+            this.``curried member`` (arg_0_0) (arg_1_0)
+
+        member this.``a property`` =
+            lock this.Calls.``a property`` (fun _ -> this.Calls.``a property``.Add ())
+            this.``a property`` ()

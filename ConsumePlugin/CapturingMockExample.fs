@@ -30,6 +30,16 @@ type private PrivateTypeInternalFalse =
     abstract Mem1 : string * int -> unit
     abstract Mem2 : string -> int
 
+type private PrivateArgument =
+    {
+        Value : int
+    }
+
+[<GenerateCapturingMock>]
+type private PrivateTypeWithPrivateArgument =
+    abstract Mem1 : PrivateArgument -> int
+    abstract Mem2 : PrivateArgument -> string -> int
+
 [<GenerateCapturingMock>]
 type VeryPublicType<'a, 'b> =
     abstract Mem1 : 'a -> 'b
@@ -67,3 +77,15 @@ type TypeWithBothDisposables =
     inherit IDisposable
     inherit IAsyncDisposable
     abstract Mem1 : string -> int
+
+[<GenerateCapturingMock>]
+type TypeWithUnnamedTupledArgs =
+    abstract Mem1 : int[] * string list -> int
+    abstract Mem2 : (int * string) * bool -> string
+    abstract Mem3 : (int -> string) * int -> string
+
+[<GenerateCapturingMock>]
+type TypeWithBacktickedMembers =
+    abstract ``type`` : string -> int
+    abstract ``curried member`` : ``an arg`` : int -> string -> string
+    abstract ``a property`` : int

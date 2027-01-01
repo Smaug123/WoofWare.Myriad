@@ -38,6 +38,8 @@
     <Compile Include="TestJsonSerialize\TestJsonSerde.fs" />
     <Compile Include="TestCataGenerator\TestCataGenerator.fs" />
     <Compile Include="TestCataGenerator\TestCataGeneratorNoAttr.fs" />
+    <Compile Include="TestCataGenerator\TestCataAccessibility.fs" />
+    <Compile Include="TestCataGenerator\TestOtherFields.fs" />
     <Compile Include="TestCataGenerator\TestDirectory.fs" />
     <Compile Include="TestCataGenerator\TestGift.fs" />
     <Compile Include="TestCataGenerator\TestMyList.fs" />

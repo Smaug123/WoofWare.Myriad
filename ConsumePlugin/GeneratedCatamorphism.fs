@@ -137,3 +137,207 @@ module TreeCata =
         instructions.Add (Instruction.Process__Tree x)
         let treeBuilderRetStack, treeRetStack = loop cata instructions
         Seq.exactlyOne treeRetStack
+namespace ConsumePlugin
+
+open WoofWare.Myriad.Plugins
+
+/// Description of how to combine cases during a fold
+type internal InternalTreeCataCase<'InternalTree> =
+    /// How to operate on the Leaf case
+    abstract Leaf : int -> 'InternalTree
+    /// How to operate on the Branch case
+    abstract Branch : left : 'InternalTree -> right : 'InternalTree -> 'InternalTree
+
+/// Specifies how to perform a fold (catamorphism) over the type InternalTree and its friends.
+type internal InternalTreeCata<'InternalTree> =
+    {
+        /// How to perform a fold (catamorphism) over the type InternalTree
+        InternalTree : InternalTreeCataCase<'InternalTree>
+    }
+
+/// Methods to perform a catamorphism over the type InternalTree
+[<RequireQualifiedAccess>]
+module internal InternalTreeCata =
+    [<RequireQualifiedAccess>]
+    type private Instruction =
+        | Process__InternalTree of InternalTree
+        | InternalTree_Branch
+
+    let private loop (cata : InternalTreeCata<'InternalTree>) (instructions : ResizeArray<Instruction>) =
+        let internalTreeStack = ResizeArray<'InternalTree> ()
+
+        while instructions.Count > 0 do
+            let currentInstruction = instructions.[instructions.Count - 1]
+            instructions.RemoveAt (instructions.Count - 1)
+
+            match currentInstruction with
+            | Instruction.Process__InternalTree x ->
+                match x with
+                | InternalTree.Leaf (arg0_0) -> cata.InternalTree.Leaf arg0_0 |> internalTreeStack.Add
+                | InternalTree.Branch ({
+                                           Left = left
+                                           Right = right
+                                       }) ->
+                    instructions.Add Instruction.InternalTree_Branch
+                    instructions.Add (Instruction.Process__InternalTree left)
+                    instructions.Add (Instruction.Process__InternalTree right)
+            | Instruction.InternalTree_Branch ->
+                let left = internalTreeStack.[internalTreeStack.Count - 1]
+                internalTreeStack.RemoveAt (internalTreeStack.Count - 1)
+                let right = internalTreeStack.[internalTreeStack.Count - 1]
+                internalTreeStack.RemoveAt (internalTreeStack.Count - 1)
+                cata.InternalTree.Branch left right |> internalTreeStack.Add
+
+        internalTreeStack
+
+    /// Execute the catamorphism.
+    let runInternalTree (cata : InternalTreeCata<'InternalTreeRet>) (x : InternalTree) : 'InternalTreeRet =
+        let instructions = ResizeArray ()
+        instructions.Add (Instruction.Process__InternalTree x)
+        let internalTreeRetStack = loop cata instructions
+        Seq.exactlyOne internalTreeRetStack
+namespace ConsumePlugin
+
+open WoofWare.Myriad.Plugins
+
+/// Description of how to combine cases during a fold
+type HiddenTreeCataCase<'HiddenTree> =
+    /// How to operate on the Leaf case
+    abstract Leaf : int -> 'HiddenTree
+    /// How to operate on the Branch case
+    abstract Branch : left : 'HiddenTree -> right : 'HiddenTree -> 'HiddenTree
+
+/// Specifies how to perform a fold (catamorphism) over the type HiddenTree and its friends.
+type HiddenTreeCata<'HiddenTree> =
+    {
+        /// How to perform a fold (catamorphism) over the type HiddenTree
+        HiddenTree : HiddenTreeCataCase<'HiddenTree>
+    }
+
+/// Methods to perform a catamorphism over the type HiddenTree
+[<RequireQualifiedAccess>]
+module HiddenTreeCata =
+    [<RequireQualifiedAccess>]
+    type private Instruction =
+        | Process__HiddenTree of HiddenTree
+        | HiddenTree_Branch
+
+    let private loop (cata : HiddenTreeCata<'HiddenTree>) (instructions : ResizeArray<Instruction>) =
+        let hiddenTreeStack = ResizeArray<'HiddenTree> ()
+
+        while instructions.Count > 0 do
+            let currentInstruction = instructions.[instructions.Count - 1]
+            instructions.RemoveAt (instructions.Count - 1)
+
+            match currentInstruction with
+            | Instruction.Process__HiddenTree x ->
+                match x with
+                | HiddenTree.Leaf (arg0_0) -> cata.HiddenTree.Leaf arg0_0 |> hiddenTreeStack.Add
+                | HiddenTree.Branch ({
+                                         Left = left
+                                         Right = right
+                                     }) ->
+                    instructions.Add Instruction.HiddenTree_Branch
+                    instructions.Add (Instruction.Process__HiddenTree left)
+                    instructions.Add (Instruction.Process__HiddenTree right)
+            | Instruction.HiddenTree_Branch ->
+                let left = hiddenTreeStack.[hiddenTreeStack.Count - 1]
+                hiddenTreeStack.RemoveAt (hiddenTreeStack.Count - 1)
+                let right = hiddenTreeStack.[hiddenTreeStack.Count - 1]
+                hiddenTreeStack.RemoveAt (hiddenTreeStack.Count - 1)
+                cata.HiddenTree.Branch left right |> hiddenTreeStack.Add
+
+        hiddenTreeStack
+
+    /// Execute the catamorphism.
+    let runHiddenTree (cata : HiddenTreeCata<'HiddenTreeRet>) (x : HiddenTree) : 'HiddenTreeRet =
+        let instructions = ResizeArray ()
+        instructions.Add (Instruction.Process__HiddenTree x)
+        let hiddenTreeRetStack = loop cata instructions
+        Seq.exactlyOne hiddenTreeRetStack
+namespace ConsumePlugin
+
+open WoofWare.Myriad.Plugins
+
+/// Description of how to combine cases during a fold
+type OtherFieldsCataCase<'a, 'OtherFields> =
+    /// How to operate on the Leaf case
+    abstract Leaf : int option -> string[] -> Map<string, 'a> -> 'OtherFields
+    /// How to operate on the Function case
+    abstract Function : (int -> string) -> 'OtherFields
+    /// How to operate on the Tuple case
+    abstract Tuple : (int * string) -> name : string -> 'OtherFields
+    /// How to operate on the Beside case
+    abstract Beside : Const<'a> -> 'OtherFields -> int option list -> 'OtherFields
+    /// How to operate on the InRecord case
+    abstract InRecord : rename : (string -> string) -> pair : (int * 'a) -> child : 'OtherFields -> 'OtherFields
+
+    /// How to operate on the Anonymous case
+    abstract Anonymous :
+        {|
+            Value : int
+        |} ->
+        area : float<side^2> ->
+        density : float<1 / side> ->
+        keys : System.Collections.Generic.Dictionary<string, int>.KeyCollection ->
+            'OtherFields
+
+/// Specifies how to perform a fold (catamorphism) over the type OtherFields and its friends.
+type OtherFieldsCata<'a, 'OtherFields> =
+    {
+        /// How to perform a fold (catamorphism) over the type OtherFields
+        OtherFields : OtherFieldsCataCase<'a, 'OtherFields>
+    }
+
+/// Methods to perform a catamorphism over the type OtherFields
+[<RequireQualifiedAccess>]
+module OtherFieldsCata =
+    [<RequireQualifiedAccess>]
+    type private Instruction<'a> =
+        | Process__OtherFields of OtherFields<'a>
+        | OtherFields_Beside of Const<'a> * int option list
+        | OtherFields_InRecord of rename : (string -> string) * pair : (int * 'a)
+
+    let private loop (cata : OtherFieldsCata<'a, 'OtherFields>) (instructions : ResizeArray<Instruction<'a>>) =
+        let otherFieldsStack = ResizeArray<'OtherFields> ()
+
+        while instructions.Count > 0 do
+            let currentInstruction = instructions.[instructions.Count - 1]
+            instructions.RemoveAt (instructions.Count - 1)
+
+            match currentInstruction with
+            | Instruction.Process__OtherFields x ->
+                match x with
+                | OtherFields.Leaf (arg0_0, arg1_0, arg2_0) ->
+                    cata.OtherFields.Leaf arg0_0 arg1_0 arg2_0 |> otherFieldsStack.Add
+                | OtherFields.Function (arg0_0) -> cata.OtherFields.Function arg0_0 |> otherFieldsStack.Add
+                | OtherFields.Tuple (arg0_0, name) -> cata.OtherFields.Tuple arg0_0 name |> otherFieldsStack.Add
+                | OtherFields.Beside (arg0_0, arg1_0, arg2_0) ->
+                    instructions.Add (Instruction.OtherFields_Beside (arg0_0, arg2_0))
+                    instructions.Add (Instruction.Process__OtherFields arg1_0)
+                | OtherFields.InRecord ({
+                                            Rename = rename
+                                            Pair = pair
+                                            Child = child
+                                        }) ->
+                    instructions.Add (Instruction.OtherFields_InRecord (rename, pair))
+                    instructions.Add (Instruction.Process__OtherFields child)
+                | OtherFields.Anonymous (arg0_0, area, density, keys) ->
+                    cata.OtherFields.Anonymous arg0_0 area density keys |> otherFieldsStack.Add
+            | Instruction.OtherFields_Beside (arg0_0, arg2_0) ->
+                let arg1_0 = otherFieldsStack.[otherFieldsStack.Count - 1]
+                otherFieldsStack.RemoveAt (otherFieldsStack.Count - 1)
+                cata.OtherFields.Beside arg0_0 arg1_0 arg2_0 |> otherFieldsStack.Add
+            | Instruction.OtherFields_InRecord (rename, pair) ->
+                let child = otherFieldsStack.[otherFieldsStack.Count - 1]
+                otherFieldsStack.RemoveAt (otherFieldsStack.Count - 1)
+                cata.OtherFields.InRecord rename pair child |> otherFieldsStack.Add
+
+        otherFieldsStack
+
+    /// Execute the catamorphism.
+    let runOtherFields (cata : OtherFieldsCata<'a, 'OtherFieldsRet>) (x : OtherFields<'a>) : 'OtherFieldsRet =
+        let instructions = ResizeArray ()
+        instructions.Add (Instruction.Process__OtherFields x)
+        let otherFieldsRetStack = loop cata instructions
+        Seq.exactlyOne otherFieldsRetStack

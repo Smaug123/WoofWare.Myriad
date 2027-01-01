@@ -229,6 +229,42 @@ module internal CataGenerator =
             availableGenerics
             |> List.map (fun (SynTyparDecl.SynTyparDecl (_, SynTypar.SynTypar (ident, _, _))) -> ident)
 
+        /// Whether this type mentions any of the types in the recursive knot.
+        /// (If we don't recognise the syntax, we assume that it does. We also assume so if it has a qualified name
+        /// such as `Other.Tree` which ends with the name of one of them, because we can't tell what that refers to.)
+        let rec mentionsKnot (ty : SynType) : bool =
+            match ty with
+            | SynType.LongIdent (SynLongIdent.SynLongIdent (name, _, _)) ->
+                let name = (List.last name).idText
+
+                allRecordTypes @ allUnionTypes
+                |> List.exists (fun knotTy -> (List.last (getName knotTy)).idText = name)
+            | SynType.App (ty, _, args, _, _, _, _)
+            | SynType.LongIdentApp (ty, _, _, args, _, _, _) -> mentionsKnot ty || List.exists mentionsKnot args
+            | SynType.Paren (ty, _)
+            | SynType.MeasurePower (ty, _, _)
+            | SynType.Array (_, ty, _) -> mentionsKnot ty
+            | SynType.AnonRecd (_, fields, _) -> fields |> List.exists (fun (_, ty) -> mentionsKnot ty)
+            | SynType.Fun (arg, ret, _, _) -> mentionsKnot arg || mentionsKnot ret
+            | SynType.Tuple (_, segments, _) ->
+                segments
+                |> List.exists (fun segment ->
+                    match segment with
+                    | SynTupleTypeSegment.Type ty -> mentionsKnot ty
+                    | SynTupleTypeSegment.Star _
+                    | SynTupleTypeSegment.Slash _ -> false
+                )
+            | SynType.StaticConstant (SynConst.Int32 _, _)
+            | SynType.Var _ -> false
+            | _ -> true
+
+        /// A function or a tuple needs parentheses to be a single argument. The field of a record has none.
+        let parenthesise (ty : SynType) : SynType =
+            match ty with
+            | SynType.Fun _
+            | SynType.Tuple _ -> SynType.Paren (ty, range0)
+            | ty -> ty
+
         let rec go (prefix : string) (name : Ident option) (ty : SynType) : CataUnionBasicField =
             let dealWithPrimitive (typeArgs : int list option) (ty : SynType) (typeName : LongIdent) =
                 let key = typeName |> List.map _.idText |> String.concat "/"
@@ -330,8 +366,19 @@ module internal CataGenerator =
 
                 | _ -> failwithf "Unrecognised type: %+A" stripped
 
-            let stripped = SynType.stripOptionalParen ty
-            dealWithType None stripped
+            if mentionsKnot ty then
+                dealWithType None (SynType.stripOptionalParen ty)
+            else
+                // There's nothing here to recurse into, so it doesn't matter what it is.
+                {
+                    FieldName = name
+                    ArgName =
+                        match name with
+                        | Some n -> Ident.lowerFirstLetter n
+                        | None -> Ident.create $"arg%s{prefix}"
+                    Description = FieldDescription.NonRecursive (parenthesise ty)
+                    RequiredGenerics = None
+                }
 
         fields |> List.mapi (fun i x -> go $"%i{argIndex}_%i{i}" x.Name x.Type)
 
@@ -524,7 +571,7 @@ module internal CataGenerator =
     ///   * For each DU case C in type U:
     ///     * create a method in [U]Cata, whose return value is 'ret<U> and whose args are the fields of the case C
     ///     * any occurrence in a field of an input value of type equal to any element of T (say type V) is replaced by 'ret<V>
-    let createCataStructure (analyses : UnionAnalysis list) : SynTypeDefn list =
+    let createCataStructure (accessibility : SynAccess option) (analyses : UnionAnalysis list) : SynTypeDefn list =
         // Obtain the generic parameter for a UnionAnalysis by dotting into this
         // with `case.GenericName.idText`.
         // Remember that this is essentially unordered!
@@ -548,6 +595,7 @@ module internal CataGenerator =
                     PreXmlDoc.create "Description of how to combine cases during a fold"
                 )
                 |> SynComponentInfo.withGenerics (analysis.Typars @ orderedGenerics)
+                |> SynComponentInfo.setAccessibility accessibility
 
             analysis.UnionCases
             |> List.map (fun case ->
@@ -596,7 +644,13 @@ module internal CataGenerator =
     /// Build a record which contains one of every cata type.
     /// That is, define a type Cata<{'ret<U> for U in T}>
     /// with one member for each U, namely of type [U]Cata<{'ret<U> for U in T}>.
-    let createCataRecord (cataName : Ident) (doc : PreXmlDoc) (analysis : UnionAnalysis list) : SynTypeDefn =
+    let createCataRecord
+        (accessibility : SynAccess option)
+        (cataName : Ident)
+        (doc : PreXmlDoc)
+        (analysis : UnionAnalysis list)
+        : SynTypeDefn
+        =
         // An artificial generic for each union type
         let generics =
             analysis
@@ -655,6 +709,7 @@ module internal CataGenerator =
         let componentInfo =
             SynComponentInfo.create cataName
             |> SynComponentInfo.withGenerics (genericsFromUserInput @ genericsFromCata)
+            |> SynComponentInfo.setAccessibility accessibility
             |> SynComponentInfo.withDocString doc
 
         SynTypeDefnRepr.record fields |> SynTypeDefn.create componentInfo
@@ -1109,6 +1164,26 @@ module internal CataGenerator =
             | SynExpr.Const (SynConst.String (name, _, _), _) -> Ident.create name
             | _ -> failwith "Cata name in attribute must be literally a string, sorry"
 
+        // What we generate mentions all the unions in the knot, so it can't be more accessible than any of them.
+        // It mentions only the fields of a record, and not the record itself.
+        let accessibility =
+            allUnionTypes
+            |> List.choose (fun
+                                (SynTypeDefn.SynTypeDefn (SynComponentInfo.SynComponentInfo (accessibility = access),
+                                                          _,
+                                                          _,
+                                                          _,
+                                                          _,
+                                                          _)) -> access
+            )
+            |> List.sortBy (fun access ->
+                match access with
+                | SynAccess.Private _ -> 0
+                | SynAccess.Internal _ -> 1
+                | SynAccess.Public _ -> 2
+            )
+            |> List.tryHead
+
         let parentName = List.last (getName taggedType) |> _.idText
         let moduleName = parentName + "Cata" |> Ident.create
 
@@ -1118,6 +1193,7 @@ module internal CataGenerator =
                 PreXmlDoc.create $"Methods to perform a catamorphism over the type %s{parentName}"
             )
             |> SynComponentInfo.addAttributes [ SynAttribute.requireQualifiedAccess ]
+            |> SynComponentInfo.setAccessibility accessibility
 
         let cataVarName = Ident.create "cata"
         let analysis = makeUnionAnalyses cataVarName allRecordTypes allUnionTypes
@@ -1148,7 +1224,7 @@ module internal CataGenerator =
             )
 
         let cataStructures =
-            createCataStructure analysis
+            createCataStructure accessibility analysis
             |> List.map (fun repr -> SynModuleDecl.Types ([ repr ], range0))
 
         let loopFunction = createLoopFunction cataName cataVarName analysis
@@ -1158,7 +1234,7 @@ module internal CataGenerator =
                 $"Specifies how to perform a fold (catamorphism) over the type %s{parentName} and its friends."
 
         let cataRecord =
-            SynModuleDecl.Types ([ createCataRecord cataName recordDoc analysis ], range0)
+            SynModuleDecl.Types ([ createCataRecord accessibility cataName recordDoc analysis ], range0)
 
         [
             for openStatement in opens do
