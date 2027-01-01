@@ -3261,8 +3261,13 @@ module internal ArgParserGenerator =
             else
                 [ SynAttribute.requireQualifiedAccess ; SynAttribute.compilationRepresentation ], taggedTypeName
 
+        // The parser returns the type, so it can't be more accessible than the type.
+        let (SynTypeDefn.SynTypeDefn (typeInfo = SynComponentInfo.SynComponentInfo (accessibility = accessibility))) =
+            taggedType
+
         let modInfo =
             SynComponentInfo.create modName
+            |> SynComponentInfo.setAccessibility accessibility
             |> SynComponentInfo.withDocString (
                 PreXmlDoc.create $"Methods to parse arguments for the type %s{taggedTypeName.idText}"
             )
