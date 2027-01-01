@@ -243,6 +243,30 @@ type IApiWithOptionalHeader =
     abstract Get : ?ct : CancellationToken -> Task<string>
 
 [<WoofWare.Myriad.Plugins.HttpClient>]
+type IApiWithCultureSensitiveTypes =
+    // .NET writes all of these differently in different cultures, unless we tell it not to.
+    [<Header "X-Version">]
+    abstract Version : float
+
+    [<Header "X-Limit">]
+    abstract Limit : int option
+
+    [<Get "endpoint/{date}/{time}/{count}">]
+    abstract Get :
+        [<Path "date">] date : (DateOnly) *
+        [<Path "time">] time : DateTime *
+        [<Path "count">] count : bigint *
+        [<Query "offset">] offset : DateTimeOffset *
+        [<Query "ratio">] ratio : float *
+        [<Query "price">] prices : decimal list *
+        [<Query "mass">] mass : float<measure> *
+        [<Query "speed">] speed : float<measure / measure^2> *
+        [<Query "double">] double : System.Double *
+        [<Query "native">] native : nativeint *
+        ?ct : CancellationToken ->
+            Task<string>
+
+[<WoofWare.Myriad.Plugins.HttpClient>]
 type IClientWithJsonBody =
     // As a POST request of a JSON-serialised body, we automatically set Content-Type: application/json.
     [<Post "endpoint/{param}">]
