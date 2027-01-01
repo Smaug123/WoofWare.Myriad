@@ -234,6 +234,15 @@ type IApiWithHeaders2 =
         [<WoofWare.Myriad.Plugins.RestEase.Path "param">] parameter : string * ?ct : CancellationToken -> Task<string>
 
 [<WoofWare.Myriad.Plugins.HttpClient>]
+type IApiWithOptionalHeader =
+    // The header is omitted when this is None.
+    [<Header "X-Foo">]
+    abstract SomeHeader : string option
+
+    [<Get "endpoint">]
+    abstract Get : ?ct : CancellationToken -> Task<string>
+
+[<WoofWare.Myriad.Plugins.HttpClient>]
 type IClientWithJsonBody =
     // As a POST request of a JSON-serialised body, we automatically set Content-Type: application/json.
     [<Post "endpoint/{param}">]
@@ -305,6 +314,10 @@ type IApiWithOptionalQuery =
     [<Get "endpoint">]
     abstract GetWithAllOptionalQuery :
         [<Query "since">] since : DateOnly option * ?ct : CancellationToken -> Task<string>
+
+    [<Get "endpoint">]
+    abstract GetWithOptionalArguments :
+        [<Query "page">] ?page : int * [<Query "search">] ?search : string * ?ct : CancellationToken -> Task<string>
 
     // An optional collection-typed query parameter contributes one key=value pair per element
     // when Some, and none at all when None.
