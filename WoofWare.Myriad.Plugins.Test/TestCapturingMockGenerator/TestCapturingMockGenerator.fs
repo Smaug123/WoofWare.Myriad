@@ -168,3 +168,39 @@ module TestCapturingMockGenerator =
         mock.Mem1 ([| 1 ; 2 |], [ "hi" ]) |> shouldEqual 3
         mock.Mem2 ((3, "hi"), true) |> shouldEqual "3 hi true"
         mock.Mem3 (string<int>, 4) |> shouldEqual "4"
+
+    [<Test>]
+    let ``Example of use: members whose names need backticks`` () =
+        let mock' =
+            { TypeWithBacktickedMembersMock.Empty () with
+                ``type`` = fun s -> s.Length
+                ``curried member`` = fun i s -> String.replicate i s
+                ``a property`` = fun () -> 44
+            }
+
+        let mock = mock' :> TypeWithBacktickedMembers
+
+        mock.``type`` "hello" |> shouldEqual 5
+        mock.``curried member`` 2 "hi" |> shouldEqual "hihi"
+        mock.``a property`` |> shouldEqual 44
+
+        mock'.Calls.``type`` |> Seq.toList |> shouldEqual [ "hello" ]
+        mock'.Calls.``a property``.Count |> shouldEqual 1
+
+        mock'.Calls.``curried member``
+        |> Seq.toList
+        |> shouldEqual
+            [
+                {
+                    ``an arg`` = 2
+                    Arg1 = "hi"
+                }
+            ]
+
+        let exc =
+            Assert.Throws<NotImplementedException> (fun () ->
+                (TypeWithBacktickedMembersMock.Empty () :> TypeWithBacktickedMembers).``type`` ""
+                |> ignore<int>
+            )
+
+        exc.Message |> shouldEqual "Unimplemented mock function: type"
