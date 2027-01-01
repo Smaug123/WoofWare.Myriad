@@ -524,7 +524,7 @@ module internal CataGenerator =
     ///   * For each DU case C in type U:
     ///     * create a method in [U]Cata, whose return value is 'ret<U> and whose args are the fields of the case C
     ///     * any occurrence in a field of an input value of type equal to any element of T (say type V) is replaced by 'ret<V>
-    let createCataStructure (analyses : UnionAnalysis list) : SynTypeDefn list =
+    let createCataStructure (accessibility : SynAccess option) (analyses : UnionAnalysis list) : SynTypeDefn list =
         // Obtain the generic parameter for a UnionAnalysis by dotting into this
         // with `case.GenericName.idText`.
         // Remember that this is essentially unordered!
@@ -548,6 +548,7 @@ module internal CataGenerator =
                     PreXmlDoc.create "Description of how to combine cases during a fold"
                 )
                 |> SynComponentInfo.withGenerics (analysis.Typars @ orderedGenerics)
+                |> SynComponentInfo.setAccessibility accessibility
 
             analysis.UnionCases
             |> List.map (fun case ->
@@ -596,7 +597,13 @@ module internal CataGenerator =
     /// Build a record which contains one of every cata type.
     /// That is, define a type Cata<{'ret<U> for U in T}>
     /// with one member for each U, namely of type [U]Cata<{'ret<U> for U in T}>.
-    let createCataRecord (cataName : Ident) (doc : PreXmlDoc) (analysis : UnionAnalysis list) : SynTypeDefn =
+    let createCataRecord
+        (accessibility : SynAccess option)
+        (cataName : Ident)
+        (doc : PreXmlDoc)
+        (analysis : UnionAnalysis list)
+        : SynTypeDefn
+        =
         // An artificial generic for each union type
         let generics =
             analysis
@@ -655,6 +662,7 @@ module internal CataGenerator =
         let componentInfo =
             SynComponentInfo.create cataName
             |> SynComponentInfo.withGenerics (genericsFromUserInput @ genericsFromCata)
+            |> SynComponentInfo.setAccessibility accessibility
             |> SynComponentInfo.withDocString doc
 
         SynTypeDefnRepr.record fields |> SynTypeDefn.create componentInfo
@@ -1109,6 +1117,26 @@ module internal CataGenerator =
             | SynExpr.Const (SynConst.String (name, _, _), _) -> Ident.create name
             | _ -> failwith "Cata name in attribute must be literally a string, sorry"
 
+        // What we generate mentions all the unions in the knot, so it can't be more accessible than any of them.
+        // It mentions only the fields of a record, and not the record itself.
+        let accessibility =
+            allUnionTypes
+            |> List.choose (fun
+                                (SynTypeDefn.SynTypeDefn (SynComponentInfo.SynComponentInfo (accessibility = access),
+                                                          _,
+                                                          _,
+                                                          _,
+                                                          _,
+                                                          _)) -> access
+            )
+            |> List.sortBy (fun access ->
+                match access with
+                | SynAccess.Private _ -> 0
+                | SynAccess.Internal _ -> 1
+                | SynAccess.Public _ -> 2
+            )
+            |> List.tryHead
+
         let parentName = List.last (getName taggedType) |> _.idText
         let moduleName = parentName + "Cata" |> Ident.create
 
@@ -1118,6 +1146,7 @@ module internal CataGenerator =
                 PreXmlDoc.create $"Methods to perform a catamorphism over the type %s{parentName}"
             )
             |> SynComponentInfo.addAttributes [ SynAttribute.requireQualifiedAccess ]
+            |> SynComponentInfo.setAccessibility accessibility
 
         let cataVarName = Ident.create "cata"
         let analysis = makeUnionAnalyses cataVarName allRecordTypes allUnionTypes
@@ -1148,7 +1177,7 @@ module internal CataGenerator =
             )
 
         let cataStructures =
-            createCataStructure analysis
+            createCataStructure accessibility analysis
             |> List.map (fun repr -> SynModuleDecl.Types ([ repr ], range0))
 
         let loopFunction = createLoopFunction cataName cataVarName analysis
@@ -1158,7 +1187,7 @@ module internal CataGenerator =
                 $"Specifies how to perform a fold (catamorphism) over the type %s{parentName} and its friends."
 
         let cataRecord =
-            SynModuleDecl.Types ([ createCataRecord cataName recordDoc analysis ], range0)
+            SynModuleDecl.Types ([ createCataRecord accessibility cataName recordDoc analysis ], range0)
 
         [
             for openStatement in opens do
