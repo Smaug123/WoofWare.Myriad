@@ -1579,6 +1579,15 @@ module internal ArgParserGenerator =
                             else
                                 None
                     )
+                    |> List.map (fun form ->
+                        match SynExpr.stripOptionalParen form with
+                        | SynExpr.Const (SynConst.String (s, _, _), _) when
+                            s.StartsWith ("-", StringComparison.Ordinal)
+                            ->
+                            failwith
+                                $"Invalid argument name '%s{s}' for field '%s{ident.idText}': the parser adds '--' to the start of the name, so the user would have to type '--%s{prefix}%s{s}'. Leave out the dashes at the start."
+                        | _ -> form
+                    )
                     |> function
                         | [] -> List.singleton (SynExpr.CreateConst (argify ident))
                         | l -> List.ofSeq l
@@ -3263,8 +3272,13 @@ module internal ArgParserGenerator =
             else
                 [ SynAttribute.requireQualifiedAccess ; SynAttribute.compilationRepresentation ], taggedTypeName
 
+        // The parser returns the type, so it can't be more accessible than the type.
+        let (SynTypeDefn.SynTypeDefn (typeInfo = SynComponentInfo.SynComponentInfo (accessibility = accessibility))) =
+            taggedType
+
         let modInfo =
             SynComponentInfo.create modName
+            |> SynComponentInfo.setAccessibility accessibility
             |> SynComponentInfo.withDocString (
                 PreXmlDoc.create $"Methods to parse arguments for the type %s{taggedTypeName.idText}"
             )
@@ -3336,11 +3350,35 @@ module internal ArgParserGenerator =
         ]
         |> SynModuleOrNamespace.createNamespace ns
 
+    /// `Ast.getTypes` doesn't look inside nested modules, so without this we would ignore the attribute there.
+    /// We can't support it: F# doesn't let another file add to a module, or have a namespace with the module's name.
+    let private rejectNestedModules (ast : ParsedInput) : unit =
+        let rec check (isNested : bool) (decls : SynModuleDecl list) : unit =
+            for decl in decls do
+                match decl with
+                | SynModuleDecl.NestedModule (decls = decls) -> check true decls
+                | SynModuleDecl.Types (types, _) when isNested ->
+                    for ty in types do
+                        if (SynTypeDefn.getAttribute typeof<ArgParserAttribute>.Name ty).IsSome then
+                            let name = SynTypeDefn.getName ty |> List.last
+
+                            failwith
+                                $"[<ArgParser>] is on the type '%s{name.idText}', which is in a nested module. It only works on a type which is directly in a namespace. Move the type out of the module."
+                | _ -> ()
+
+        match ast with
+        | ParsedInput.ImplFile (ParsedImplFileInput (contents = contents)) ->
+            for SynModuleOrNamespace (decls = decls) in contents do
+                check false decls
+        | ParsedInput.SigFile _ -> ()
+
     /// Everything the generator does after parsing: locate the [<ArgParser>] types and build the
     /// generated namespaces (one embedded-runtime module per namespace containing a tagged type,
     /// then one module per tagged type). Split out from IMyriadGenerator.Generate so that tests
     /// can drive the generator over in-memory source.
     let generate (ast : ParsedInput) : SynModuleOrNamespace list =
+        rejectNestedModules ast
+
         let types = Ast.getTypes ast
 
         let namespaceAndTypes =

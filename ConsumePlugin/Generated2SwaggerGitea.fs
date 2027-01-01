@@ -45124,8 +45124,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -45241,8 +45257,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -45396,7 +45428,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "admin/hooks/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "admin/hooks/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -45451,7 +45492,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "admin/hooks/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "admin/hooks/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -45503,8 +45553,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -45585,8 +45651,25 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                             [ "pattern=" + ((pattern.ToString ()) |> System.Uri.EscapeDataString) ]
                         ]
                         |> List.concat
@@ -45752,8 +45835,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -45893,7 +45992,17 @@ module Gitea =
                     let! ct = Async.CancellationToken
 
                     let queryString =
-                        [ [ "purge=" + ((purge.ToString ()) |> System.Uri.EscapeDataString) ] ]
+                        [
+                            [
+                                "purge="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    purge
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                        ]
                         |> List.concat
                         |> String.concat "&"
 
@@ -46098,7 +46207,15 @@ module Gitea =
                             System.Uri (
                                 "admin/users/{username}/keys/{id}"
                                     .Replace("{username}", username.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -46271,7 +46388,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "amdin/hooks/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "amdin/hooks/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -46447,7 +46573,11 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "all=" + ((all.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "all="
+                                + ((System.String.Format (System.Globalization.CultureInfo.InvariantCulture, "{0}", all))
+                                   |> System.Uri.EscapeDataString)
+                            ]
 
                             status_types
                             |> List.map (fun queryParam ->
@@ -46461,8 +46591,25 @@ module Gitea =
 
                             [ "since=" + ((since.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "before=" + ((before.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -46883,8 +47030,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -47184,8 +47347,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -47350,7 +47529,15 @@ module Gitea =
                             System.Uri (
                                 "orgs/{org}/hooks/{id}"
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -47407,7 +47594,15 @@ module Gitea =
                             System.Uri (
                                 "orgs/{org}/hooks/{id}"
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -47448,7 +47643,15 @@ module Gitea =
                             System.Uri (
                                 "orgs/{org}/hooks/{id}"
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -47502,8 +47705,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -47668,7 +47887,15 @@ module Gitea =
                             System.Uri (
                                 "orgs/{org}/labels/{id}"
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -47725,7 +47952,15 @@ module Gitea =
                             System.Uri (
                                 "orgs/{org}/labels/{id}"
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -47766,7 +48001,15 @@ module Gitea =
                             System.Uri (
                                 "orgs/{org}/labels/{id}"
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -47820,8 +48063,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -47984,8 +48243,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -48194,8 +48469,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -48347,8 +48638,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -48508,11 +48815,35 @@ module Gitea =
                     let queryString =
                         [
                             [ "q=" + ((q.ToString ()) |> System.Uri.EscapeDataString) ]
+
                             [
-                                "include_desc=" + ((include_desc.ToString ()) |> System.Uri.EscapeDataString)
+                                "include_desc="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    include_desc
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -48592,8 +48923,26 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
                             [ "type=" + ((type'.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "q=" + ((q.ToString ()) |> System.Uri.EscapeDataString) ]
                         ]
@@ -48902,25 +49251,79 @@ module Gitea =
 
                             [
                                 "priority_repo_id="
-                                + ((priority_repo_id.ToString ()) |> System.Uri.EscapeDataString)
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    priority_repo_id
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             ]
 
                             [ "type=" + ((type'.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "since=" + ((since.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "before=" + ((before.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "assigned=" + ((assigned.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "created=" + ((created.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "mentioned=" + ((mentioned.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "assigned="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    assigned
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "created="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    created
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "mentioned="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    mentioned
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
 
                             [
                                 "review_requested="
-                                + ((review_requested.ToString ()) |> System.Uri.EscapeDataString)
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    review_requested
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             ]
 
                             [ "owner=" + ((owner.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "team=" + ((team.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -49087,27 +49490,136 @@ module Gitea =
                     let queryString =
                         [
                             [ "q=" + ((q.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "topic=" + ((topic.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "includeDesc=" + ((includeDesc.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "uid=" + ((uid.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "topic="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    topic
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "includeDesc="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    includeDesc
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "uid="
+                                + ((System.String.Format (System.Globalization.CultureInfo.InvariantCulture, "{0}", uid))
+                                   |> System.Uri.EscapeDataString)
+                            ]
 
                             [
                                 "priority_owner_id="
-                                + ((priority_owner_id.ToString ()) |> System.Uri.EscapeDataString)
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    priority_owner_id
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             ]
 
-                            [ "team_id=" + ((team_id.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "starredBy=" + ((starredBy.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "private=" + ((private'.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "is_private=" + ((is_private.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "template=" + ((template.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "archived=" + ((archived.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "team_id="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    team_id
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "starredBy="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    starredBy
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "private="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    private'
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "is_private="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    is_private
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "template="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    template
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "archived="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    archived
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
                             [ "mode=" + ((mode.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "exclusive=" + ((exclusive.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "exclusive="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    exclusive
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
                             [ "sort=" + ((sort.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "order=" + ((order.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -49780,8 +50292,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -50044,8 +50572,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -50345,9 +50889,35 @@ module Gitea =
                         [
                             [ "sha=" + ((sha.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "path=" + ((path.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "stat=" + ((stat.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "stat="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    stat
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -50441,8 +51011,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -50528,8 +51114,25 @@ module Gitea =
                         [
                             [ "sort=" + ((sort.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "state=" + ((state.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -51139,8 +51742,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -51740,9 +52359,34 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "recursive=" + ((recursive.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "per_page=" + ((per_page.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "recursive="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    recursive
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "per_page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    per_page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -51817,8 +52461,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -52238,7 +52898,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/hooks/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -52298,7 +52966,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/hooks/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -52346,7 +53022,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/hooks/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -52421,7 +53105,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/hooks/{id}/tests"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -52555,8 +53247,25 @@ module Gitea =
                             [
                                 "mentioned_by=" + ((mentioned_by.ToString ()) |> System.Uri.EscapeDataString)
                             ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -52722,8 +53431,25 @@ module Gitea =
                         [
                             [ "since=" + ((since.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "before=" + ((before.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -52826,7 +53552,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/comments/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -52868,7 +53602,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/comments/{id}/assets"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -52947,10 +53689,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/comments/{id}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -53017,10 +53772,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/comments/{id}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -53070,10 +53838,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/comments/{id}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -53144,7 +53925,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/comments/{id}/reactions"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -53223,7 +54012,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/comments/{id}/reactions"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -53275,7 +54072,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -53335,7 +54140,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -53383,7 +54196,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -53453,7 +54274,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/assets"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -53532,10 +54361,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -53602,10 +54444,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -53655,10 +54510,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -53744,7 +54612,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/issues/{index}/comments"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -53831,7 +54707,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/comments"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -53903,8 +54787,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/comments/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -53952,7 +54852,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/deadline"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54022,7 +54930,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/labels"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54101,7 +55017,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/labels"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54184,7 +55108,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/labels"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54232,7 +55164,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/labels"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54321,8 +55261,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/labels/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54355,8 +55311,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -54379,7 +55351,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/issues/{index}/reactions"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -54466,7 +55446,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/reactions"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54518,7 +55506,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/stopwatch/delete"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54560,7 +55556,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/stopwatch/start"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54602,7 +55606,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/stopwatch/stop"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54635,8 +55647,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -54659,7 +55687,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/issues/{index}/subscriptions"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -54742,7 +55778,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/subscriptions/check"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -54796,8 +55840,26 @@ module Gitea =
                     let queryString =
                         [
                             [ "since=" + ((since.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                             [ "before=" + ((before.ToString ()) |> System.Uri.EscapeDataString) ]
                         ]
                         |> List.concat
@@ -54821,7 +55883,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/issues/{index}/timeline"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -54899,8 +55969,25 @@ module Gitea =
                             [ "user=" + ((user.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "since=" + ((since.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "before=" + ((before.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -54923,7 +56010,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/issues/{index}/times"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -55010,7 +56105,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/times"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -55080,7 +56183,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/times"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -55128,8 +56239,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/issues/{index}/times/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -55163,10 +56290,36 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "key_id=" + ((key_id.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "key_id="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    key_id
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
                             [ "fingerprint=" + ((fingerprint.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -55338,7 +56491,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/keys/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -55398,7 +56559,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/keys/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -55424,8 +56593,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -55597,7 +56782,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/labels/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -55657,7 +56850,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/labels/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -55705,7 +56906,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/labels/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -55887,8 +57096,25 @@ module Gitea =
                         [
                             [ "state=" + ((state.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "name=" + ((name.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -56277,7 +57503,11 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "all=" + ((all.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "all="
+                                + ((System.String.Format (System.Globalization.CultureInfo.InvariantCulture, "{0}", all))
+                                   |> System.Uri.EscapeDataString)
+                            ]
 
                             status_types
                             |> List.map (fun queryParam ->
@@ -56291,8 +57521,25 @@ module Gitea =
 
                             [ "since=" + ((since.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "before=" + ((before.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -56496,15 +57743,46 @@ module Gitea =
                         [
                             [ "state=" + ((state.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "sort=" + ((sort.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "milestone=" + ((milestone.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "milestone="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    milestone
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
 
                             labels
                             |> List.map (fun queryParam ->
-                                "labels=" + ((queryParam.ToString ()) |> System.Uri.EscapeDataString)
+                                "labels="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    queryParam
+                                   ))
+                                   |> System.Uri.EscapeDataString)
                             )
 
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -56681,7 +57959,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -56747,7 +58033,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -56807,7 +58101,17 @@ module Gitea =
                     let! ct = Async.CancellationToken
 
                     let queryString =
-                        [ [ "binary=" + ((binary.ToString ()) |> System.Uri.EscapeDataString) ] ]
+                        [
+                            [
+                                "binary="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    binary
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                        ]
                         |> List.concat
                         |> String.concat "&"
 
@@ -56829,7 +58133,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/pulls/{index}.{diffType}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace ("{diffType}", diffType.ToString () |> System.Uri.EscapeDataString)
                                  + (if queryString = "" then
                                         ""
@@ -56873,8 +58185,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -56897,7 +58225,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/pulls/{index}/commits"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -56973,8 +58309,25 @@ module Gitea =
                         [
                             [ "skip-to=" + ((skip_to.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "whitespace=" + ((whitespace.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -56997,7 +58350,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/pulls/{index}/files"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -57078,7 +58439,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/merge"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57126,7 +58495,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/merge"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57178,7 +58555,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/merge"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57226,7 +58611,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/requested_reviewers"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57317,7 +58710,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/requested_reviewers"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57362,8 +58763,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -57386,7 +58803,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/pulls/{index}/reviews"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -57473,7 +58898,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/reviews"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57549,8 +58982,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/reviews/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57617,8 +59066,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/reviews/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57694,8 +59159,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/reviews/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57743,8 +59224,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/reviews/{id}/comments"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57824,8 +59321,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/reviews/{id}/dismissals"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57903,8 +59416,24 @@ module Gitea =
                                 "repos/{owner}/{repo}/pulls/{index}/reviews/{id}/undismissals"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{index}", index.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace(
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -57975,7 +59504,15 @@ module Gitea =
                                 ("repos/{owner}/{repo}/pulls/{index}/update"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{index}", index.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace (
+                                        "{index}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            index
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -58009,8 +59546,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -58384,11 +59937,54 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "draft=" + ((draft.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "pre-release=" + ((pre_release.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "per_page=" + ((per_page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "draft="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    draft
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "pre-release="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    pre_release
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "per_page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    per_page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -58726,7 +60322,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/releases/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -58786,7 +60390,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/releases/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -58834,7 +60446,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/releases/{id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -58904,7 +60524,15 @@ module Gitea =
                                 "repos/{owner}/{repo}/releases/{id}/assets"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -58983,10 +60611,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/releases/{id}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -59053,10 +60694,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/releases/{id}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -59106,10 +60760,23 @@ module Gitea =
                                 "repos/{owner}/{repo}/releases/{id}/assets/{attachment_id}"
                                     .Replace("{owner}", owner.ToString () |> System.Uri.EscapeDataString)
                                     .Replace("{repo}", repo.ToString () |> System.Uri.EscapeDataString)
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace (
                                         "{attachment_id}",
-                                        attachment_id.ToString () |> System.Uri.EscapeDataString
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            attachment_id
+                                        )
+                                        |> System.Uri.EscapeDataString
                                     ),
                                 System.UriKind.Relative
                             )
@@ -59275,8 +60942,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -59374,8 +61057,25 @@ module Gitea =
                         [
                             [ "sort=" + ((sort.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "state=" + ((state.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -59539,8 +61239,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -59786,8 +61502,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -60271,8 +62003,25 @@ module Gitea =
                             [ "user=" + ((user.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "since=" + ((since.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "before=" + ((before.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -60432,8 +62181,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -61086,8 +62851,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -61179,7 +62960,17 @@ module Gitea =
                     let! ct = Async.CancellationToken
 
                     let queryString =
-                        [ [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ] ]
+                        [
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                        ]
                         |> List.concat
                         |> String.concat "&"
 
@@ -61346,7 +63137,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "repositories/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "repositories/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -61645,7 +63445,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "teams/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "teams/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -61700,7 +63509,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "teams/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "teams/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -61737,7 +63555,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "teams/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "teams/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -61791,8 +63618,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -61812,7 +63655,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                ("teams/{id}/members".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                ("teams/{id}/members"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -61889,7 +63741,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "teams/{id}/members/{username}"
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace ("{username}", username.ToString () |> System.Uri.EscapeDataString),
                                 System.UriKind.Relative
                             )
@@ -61948,7 +63808,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "teams/{id}/members/{username}"
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace ("{username}", username.ToString () |> System.Uri.EscapeDataString),
                                 System.UriKind.Relative
                             )
@@ -61987,7 +63855,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "teams/{id}/members/{username}"
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace ("{username}", username.ToString () |> System.Uri.EscapeDataString),
                                 System.UriKind.Relative
                             )
@@ -62014,8 +63890,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -62035,7 +63927,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                ("teams/{id}/repos".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                ("teams/{id}/repos"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                  + (if queryString = "" then
                                         ""
                                     else
@@ -62114,7 +64015,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "teams/{id}/repos/{org}/{repo}"
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
                                     .Replace ("{repo}", repo.ToString () |> System.Uri.EscapeDataString),
                                 System.UriKind.Relative
@@ -62174,7 +64083,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "teams/{id}/repos/{org}/{repo}"
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
                                     .Replace ("{repo}", repo.ToString () |> System.Uri.EscapeDataString),
                                 System.UriKind.Relative
@@ -62216,7 +64133,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "teams/{id}/repos/{org}/{repo}"
-                                    .Replace("{id}", id.ToString () |> System.Uri.EscapeDataString)
+                                    .Replace(
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    )
                                     .Replace("{org}", org.ToString () |> System.Uri.EscapeDataString)
                                     .Replace ("{repo}", repo.ToString () |> System.Uri.EscapeDataString),
                                 System.UriKind.Relative
@@ -62243,8 +64168,25 @@ module Gitea =
                     let queryString =
                         [
                             [ "q=" + ((q.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -62377,8 +64319,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -62541,7 +64499,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "user/applications/oauth2/{id}"
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -62597,7 +64563,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "user/applications/oauth2/{id}"
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -62637,7 +64611,15 @@ module Gitea =
                             ),
                             System.Uri (
                                 "user/applications/oauth2/{id}"
-                                    .Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -62877,8 +64859,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -62959,8 +64957,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -63202,7 +65216,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "user/gpg_keys/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "user/gpg_keys/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -63229,8 +65252,25 @@ module Gitea =
                     let queryString =
                         [
                             [ "fingerprint=" + ((fingerprint.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -63384,7 +65424,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "user/keys/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "user/keys/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -63439,7 +65488,16 @@ module Gitea =
                                 System.Uri ("/api/v1/", System.UriKind.Relative)
                             ),
                             System.Uri (
-                                "user/keys/{id}".Replace ("{id}", id.ToString () |> System.Uri.EscapeDataString),
+                                "user/keys/{id}"
+                                    .Replace (
+                                        "{id}",
+                                        System.String.Format (
+                                            System.Globalization.CultureInfo.InvariantCulture,
+                                            "{0}",
+                                            id
+                                        )
+                                        |> System.Uri.EscapeDataString
+                                    ),
                                 System.UriKind.Relative
                             )
                         )
@@ -63463,8 +65521,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -63543,8 +65617,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -63825,8 +65915,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -64028,8 +66134,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -64114,8 +66236,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -64198,8 +66336,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -64286,8 +66440,26 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
                             [ "since=" + ((since.ToString ()) |> System.Uri.EscapeDataString) ]
                             [ "before=" + ((before.ToString ()) |> System.Uri.EscapeDataString) ]
                         ]
@@ -64371,9 +66543,31 @@ module Gitea =
                     let queryString =
                         [
                             [ "q=" + ((q.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "uid=" + ((uid.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "uid="
+                                + ((System.String.Format (System.Globalization.CultureInfo.InvariantCulture, "{0}", uid))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -64497,8 +66691,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -64584,8 +66794,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -64788,8 +67014,25 @@ module Gitea =
                     let queryString =
                         [
                             [ "fingerprint=" + ((fingerprint.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -64875,8 +67118,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -65021,8 +67280,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -65108,8 +67383,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -65195,8 +67486,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
@@ -65282,8 +67589,24 @@ module Gitea =
 
                     let queryString =
                         [
-                            [ "page=" + ((page.ToString ()) |> System.Uri.EscapeDataString) ]
-                            [ "limit=" + ((limit.ToString ()) |> System.Uri.EscapeDataString) ]
+                            [
+                                "page="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    page
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
+                            [
+                                "limit="
+                                + ((System.String.Format (
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    "{0}",
+                                    limit
+                                   ))
+                                   |> System.Uri.EscapeDataString)
+                            ]
                         ]
                         |> List.concat
                         |> String.concat "&"
