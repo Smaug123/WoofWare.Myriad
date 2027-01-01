@@ -57,3 +57,10 @@ module TestListQueryParam =
         let api = ApiWithListQuery.make client
 
         api.GetWithArrayQuery([| 1 ; 2 ; 3 |]).Result |> shouldEqual "response"
+
+    [<Test>]
+    let ``Parentheses round the name of a query parameter make no difference`` () =
+        use client = makeClient "https://example.com/endpoint?name=a&limit=10"
+        let api = ApiWithListQuery.make client
+
+        api.GetWithParenthesisedQuery("a", 10).Result |> shouldEqual "response"
