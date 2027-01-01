@@ -236,6 +236,60 @@ module internal HttpClientGenerator =
             | _ -> None
         )
 
+    /// The type is a number with a unit of measure, or is one of these types.
+    let rec private (|CultureSensitive|_|) (ty : SynType) : unit option =
+        match ty with
+        | SynType.App (NumberType _, _, [ _ ], _, _, _, _) -> Some ()
+        | SynType.App (CultureSensitive, _, [ _ ], _, _, _, _) -> Some ()
+        | SynType.LongIdent name ->
+            match List.last(name.LongIdent).idText with
+            | "SByte"
+            | "Byte"
+            | "Int16"
+            | "UInt16"
+            | "Int32"
+            | "UInt32"
+            | "Int64"
+            | "UInt64"
+            | "Int128"
+            | "UInt128"
+            | "nativeint"
+            | "unativeint"
+            | "IntPtr"
+            | "UIntPtr"
+            | "Half"
+            | "Single"
+            | "Double"
+            | "Decimal"
+            | "BigInteger"
+            | "TimeOnly" -> Some ()
+            | _ -> None
+        | _ -> None
+
+    /// Convert this value, which has type `ty`, to the string which we put in the URL or in a header.
+    /// It's the same in every culture.
+    let toInvariantString (ty : SynType) (value : SynExpr) : SynExpr =
+        // {value}.ToString ({format}, {culture}) would be shorter, but Fantomas sometimes breaks that before the dot,
+        // where F# can't parse it.
+        let format (format : string) : SynExpr =
+            [
+                SynExpr.createLongIdent [ "System" ; "Globalization" ; "CultureInfo" ; "InvariantCulture" ]
+                SynExpr.CreateConst format
+                value
+            ]
+            |> SynExpr.tuple
+            |> SynExpr.applyFunction (SynExpr.createLongIdent [ "System" ; "String" ; "Format" ])
+
+        match SynType.stripOptionalParen ty with
+        | DateOnly -> format "{0:yyyy-MM-dd}"
+        | DateTime -> format "{0:yyyy-MM-ddTHH:mm:ss}"
+        | DateTimeOffset -> format "{0:yyyy-MM-ddTHH:mm:sszzz}"
+        | NumberType _
+        | BigInt
+        | CultureSensitive -> format "{0}"
+        // Not `format`, which would send an empty string for a null.
+        | _ -> value |> SynExpr.callMethod "ToString"
+
     /// constantHeaders are a list of (headerName, headerValue)
     /// variableHeaders are a list of (headerName, selfPropertyToGetValueOf, typeOfThatProperty)
     let constructMember
@@ -297,7 +351,7 @@ module internal HttpClientGenerator =
                             (SynExpr.tuple
                                 [
                                     SynExpr.CreateConst ("{" + substituteId + "}")
-                                    SynExpr.callMethod "ToString" (SynExpr.createIdent' varName)
+                                    toInvariantString arg.Type (SynExpr.createIdent' varName)
                                     |> SynExpr.pipeThroughFunction (
                                         SynExpr.createLongIdent [ "System" ; "Uri" ; "EscapeDataString" ]
                                     )
@@ -366,7 +420,7 @@ module internal HttpClientGenerator =
 
                         // "{paramKey}=" + (({value converted to string}) |> System.Uri.EscapeDataString)
                         let keyEqualsValue (ty : SynType) (value : SynExpr) =
-                            SynExpr.toString ty value
+                            toInvariantString ty value
                             |> SynExpr.paren
                             |> SynExpr.pipeThroughFunction (
                                 SynExpr.createLongIdent [ "System" ; "Uri" ; "EscapeDataString" ]
@@ -819,28 +873,23 @@ module internal HttpClientGenerator =
             let setVariableHeaders =
                 variableHeaders
                 |> List.map (fun (headerName, callToGetValue, ty) ->
-                    let addHeader (value : Ident list) : SynExpr =
-                        [
-                            headerName
-                            SynExpr.applyFunction
-                                (SynExpr.createLongIdent' (value @ [ Ident.create "ToString" ]))
-                                (SynExpr.CreateConst ())
-                        ]
+                    let addHeader (ty : SynType) (value : SynExpr) : SynExpr =
+                        [ headerName ; toInvariantString ty value ]
                         |> SynExpr.tuple
                         |> SynExpr.applyFunction (SynExpr.createLongIdent [ "httpMessage" ; "Headers" ; "Add" ])
 
-                    let property = [ Ident.create "this" ; callToGetValue ]
+                    let property = SynExpr.createLongIdent' [ Ident.create "this" ; callToGetValue ]
 
                     match ty with
-                    | OptionType _ ->
+                    | OptionType ty ->
                         // Leave the header out if it has no value.
-                        SynExpr.createLongIdent' property
+                        property
                         |> SynExpr.pipeThroughFunction (
                             SynExpr.applyFunction
                                 (SynExpr.createLongIdent [ "Option" ; "iter" ])
-                                (SynExpr.createLambda "headerValue" (addHeader [ Ident.create "headerValue" ]))
+                                (SynExpr.createLambda "headerValue" (addHeader ty (SynExpr.createIdent "headerValue")))
                         )
-                    | _ -> addHeader property
+                    | ty -> addHeader ty property
                     |> Do
                 )
 
