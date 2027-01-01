@@ -36,6 +36,43 @@ type BasicWithIntPositionals =
     }
 
 [<ArgParser>]
+type internal InternalArgs =
+    {
+        InternalFoo : int
+    }
+
+[<ArgParser true>]
+type internal InternalArgsExtension =
+    {
+        InternalBar : int
+    }
+
+[<ArgParser>]
+type internal InternalUnionArgs =
+    | First of InternalArgs
+    | Second of InternalArgsExtension
+
+[<ArgParser>]
+type private PrivateArgs =
+    {
+        PrivateFoo : int
+    }
+
+[<ArgParser true>]
+type private PrivateArgsExtension =
+    {
+        PrivateBar : int
+    }
+
+/// Only the representation of this type is internal, so its parser can be public.
+[<ArgParser>]
+type HiddenArgs =
+    internal
+        {
+            HiddenFoo : int
+        }
+
+[<ArgParser>]
 type LoadsOfTypes =
     {
         Foo : int
