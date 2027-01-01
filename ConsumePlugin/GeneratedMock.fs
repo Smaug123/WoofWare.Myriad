@@ -296,3 +296,28 @@ type internal TypeWithBothDisposablesMock =
 
     interface System.IAsyncDisposable with
         member this.DisposeAsync () : System.Threading.Tasks.ValueTask = this.DisposeAsync ()
+namespace SomeNamespace
+
+open System
+open WoofWare.Myriad.Plugins
+
+/// Mock record type for an interface
+type internal TypeWithUnnamedTupledArgsMock =
+    {
+        Mem1 : int[] * string list -> int
+        Mem2 : (int * string) * bool -> string
+        Mem3 : (int -> string) * int -> string
+    }
+
+    /// An implementation where every non-disposal method throws.
+    static member Empty : TypeWithUnnamedTupledArgsMock =
+        {
+            Mem1 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem1"))
+            Mem2 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem2"))
+            Mem3 = (fun _ -> raise (System.NotImplementedException "Unimplemented mock function: Mem3"))
+        }
+
+    interface TypeWithUnnamedTupledArgs with
+        member this.Mem1 (arg_0_0, arg_0_1) = this.Mem1 (arg_0_0, arg_0_1)
+        member this.Mem2 (arg_0_0, arg_0_1) = this.Mem2 (arg_0_0, arg_0_1)
+        member this.Mem3 (arg_0_0, arg_0_1) = this.Mem3 (arg_0_0, arg_0_1)

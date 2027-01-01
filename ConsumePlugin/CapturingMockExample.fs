@@ -67,3 +67,9 @@ type TypeWithBothDisposables =
     inherit IDisposable
     inherit IAsyncDisposable
     abstract Mem1 : string -> int
+
+[<GenerateCapturingMock>]
+type TypeWithUnnamedTupledArgs =
+    abstract Mem1 : int[] * string list -> int
+    abstract Mem2 : (int * string) * bool -> string
+    abstract Mem3 : (int -> string) * int -> string

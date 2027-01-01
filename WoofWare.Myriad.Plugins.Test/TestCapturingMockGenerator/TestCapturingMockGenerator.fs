@@ -154,3 +154,17 @@ module TestCapturingMockGenerator =
         // Verify calls were captured
         lock mock'.Calls.Mem1 (fun () -> Seq.toList mock'.Calls.Mem1)
         |> shouldEqual [ "hello" ; "world" ]
+
+    [<Test>]
+    let ``Example of use: arguments with no names`` () =
+        let mock : TypeWithUnnamedTupledArgs =
+            { TypeWithUnnamedTupledArgsMock.Empty () with
+                Mem1 = fun (xs, ys) -> xs.Length + ys.Length
+                Mem2 = fun ((i, s), b) -> $"%i{i} %s{s} %b{b}"
+                Mem3 = fun (f, i) -> f i
+            }
+            :> _
+
+        mock.Mem1 ([| 1 ; 2 |], [ "hi" ]) |> shouldEqual 3
+        mock.Mem2 ((3, "hi"), true) |> shouldEqual "3 hi true"
+        mock.Mem3 (string<int>, 4) |> shouldEqual "4"
