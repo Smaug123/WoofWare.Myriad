@@ -299,6 +299,55 @@ type ArgParserRuntime_Foo =
             "Type names beginning 'ArgParserRuntime_' are reserved: the ArgParser generator emits its runtime module under that prefix alongside the generated parsers. Rename the type 'ArgParserRuntime_Foo'."
 
     [<Test>]
+    let ``A tagged type in a nested module is rejected`` () =
+        // There is also a type which we can generate a parser for. We must still report the other one.
+        """namespace TestMe
+
+open WoofWare.Myriad.Plugins
+
+[<ArgParser>]
+type Foo = { A : int }
+
+module Inner =
+    type Untagged = { B : int }
+
+    [<ArgParser>]
+    type Bar = { C : int }
+"""
+        |> shouldRejectWith
+            "[<ArgParser>] is on the type 'Bar', which is in a nested module. It only works on a type which is directly in a namespace. Move the type out of the module."
+
+    [<Test>]
+    let ``A tagged type in a module inside another module is rejected`` () =
+        """namespace TestMe
+
+open WoofWare.Myriad.Plugins
+
+module Outer =
+    module Inner =
+        [<ArgParser>]
+        type Bar = { C : int }
+"""
+        |> shouldRejectWith
+            "[<ArgParser>] is on the type 'Bar', which is in a nested module. It only works on a type which is directly in a namespace. Move the type out of the module."
+
+    [<Test>]
+    let ``Types without the attribute may be in nested modules`` () =
+        """namespace TestMe
+
+open WoofWare.Myriad.Plugins
+
+module Inner =
+    type Untagged = { B : int }
+
+[<ArgParser>]
+type Foo = { A : int }
+"""
+        |> generateFromSource
+        |> List.length
+        |> shouldEqual 2
+
+    [<Test>]
     let ``The reserved name help cannot be claimed, in any casing`` () =
         """namespace TestMe
 
