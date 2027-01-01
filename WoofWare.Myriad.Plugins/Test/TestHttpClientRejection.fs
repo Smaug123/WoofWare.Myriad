@@ -43,3 +43,12 @@ type IApi =
 
         exc.Message.Contains $"unrecognised arg to the %s{attribute} attribute"
         |> shouldEqual true
+
+    [<TestCase("[<Header \"X-Foo\">] x : string", "Header")>]
+    [<TestCase("[<RestEase.QueryMap>] x : Map<string, string>", "RestEase.QueryMap")>]
+    [<TestCase("[<RawQueryString>] x : string", "RawQueryString")>]
+    let ``Attributes which we don't support on a parameter are refused`` (parameter : string, attribute : string) =
+        let exc = Assert.Throws<Exception> (fun () -> generate parameter)
+
+        exc.Message
+        |> shouldEqual $"The attribute [<%s{attribute}>] is not supported on a parameter of a method."
