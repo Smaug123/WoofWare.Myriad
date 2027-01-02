@@ -730,7 +730,7 @@ module internal JsonParseGenerator =
                 let allowReadingFromString = jsonNumberHandling "AllowReadingFromString"
 
                 let quotedNumbers =
-                    match SynExpr.stripOptionalParen attr.ArgExpr with
+                    match JsonSerializeGenerator.getNumberHandlingArg attr with
                     | SynExpr.LongIdent (_, SynLongIdent (ident, _, _), _, _) when isJsonNumberHandling ident ->
                         match (List.last ident).idText with
                         // This is how we read numbers when there is no attribute.
@@ -1124,8 +1124,10 @@ module internal JsonParseGenerator =
         let (SynTypeDefn (synComponentInfo, synTypeDefnRepr, _members, _implicitCtor, _, _)) =
             typeDefn
 
-        let (SynComponentInfo (_attributes, _typeParams, _constraints, ident, _, _preferPostfix, access, _)) =
+        let (SynComponentInfo (attributes, _typeParams, _constraints, ident, _, _preferPostfix, access, _)) =
             synComponentInfo
+
+        let typeAttributes = attributes |> List.collect _.Attributes
 
         let attributes =
             if spec.ExtensionMethods then
@@ -1170,7 +1172,10 @@ module internal JsonParseGenerator =
         let decl =
             match synTypeDefnRepr with
             | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Record (_accessibility, fields, _range), _) ->
-                fields |> List.map SynField.extractWithIdent |> createRecordMaker spec ident
+                fields
+                |> List.map SynField.extractWithIdent
+                |> JsonSerializeGenerator.inheritNumberHandling typeAttributes
+                |> createRecordMaker spec ident
             | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Union (_accessibility, cases, _range), _) ->
                 let optionGet (i : Ident option) =
                     match i with
