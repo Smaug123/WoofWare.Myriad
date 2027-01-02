@@ -774,6 +774,7 @@ module internal HttpClientGenerator =
                                          JsonSerializeGenerator.serializeNodeNullable
                                      else
                                          JsonSerializeGenerator.serializeNodeNonNullable)
+                                        WriteNumbers.AsNumbers
                                         ty
                                 )
                             )

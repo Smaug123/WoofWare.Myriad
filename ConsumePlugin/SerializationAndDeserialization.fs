@@ -269,6 +269,108 @@ type ContainsADateTime =
 
 [<WoofWare.Myriad.Plugins.JsonSerialize true>]
 [<WoofWare.Myriad.Plugins.JsonParse true>]
+type WrittenAsStrings =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Int8 : int8
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Int16 : int16
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Int32 : int
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Int64 : int64
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        UInt8 : uint8
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        UInt16 : uint16
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        UInt32 : uint
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        UInt64 : uint64
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Float : float
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Float32 : float32
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Decimal : decimal
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Measured : float<measure>
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Nullable : Nullable<int>
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        List : float list
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Array : int array
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Map : Map<string, decimal>
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Dictionary : Dictionary<string, int>
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type OptionsWrittenAsStrings =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Option : int option
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Nested : Map<string, int option list> option
+        // None of these is a number as far as System.Text.Json is concerned, so the attribute does nothing.
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        BigInt : bigint
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Flag : bool
+        [<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]
+        Text : string
+    }
+
+module NumberHandlings =
+    [<Literal>]
+    let Strings =
+        JsonNumberHandling.WriteAsString ||| JsonNumberHandling.AllowReadingFromString
+
+    [<Literal>]
+    let Numbers = JsonNumberHandling.AllowReadingFromString
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type CombinedRoundTrip =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString ||| JsonNumberHandling.WriteAsString)>]
+        A : float
+        [<JsonNumberHandling(NumberHandlings.Strings)>]
+        B : int list
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+type NumberHandlingWhenWriting =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.Strict)>]
+        Strict : int
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Reading : int
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString
+                             ||| JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        ReadingAndNamed : int
+        [<JsonNumberHandling((JsonNumberHandling.AllowReadingFromString ||| JsonNumberHandling.WriteAsString)
+                             ||| JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Combined : int
+        [<JsonNumberHandling(NumberHandlings.Strings)>]
+        ConstantStrings : int
+        [<JsonNumberHandling(NumberHandlings.Numbers)>]
+        ConstantNumbers : int
+        [<JsonNumberHandling(NumberHandlings.Numbers ||| JsonNumberHandling.WriteAsString)>]
+        ConstantAndName : int
+        [<JsonNumberHandling(enum 2)>]
+        Enum : int list
+        [<JsonNumberHandling(handling = JsonNumberHandling.WriteAsString)>]
+        Named : int
+        [<JsonNumberHandling(handling = NumberHandlings.Strings)>]
+        NamedConstant : int
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
 type MapsFromUri =
     {
         Map : Dictionary<Uri, int>

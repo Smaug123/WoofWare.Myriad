@@ -344,6 +344,19 @@ type Foo =
                 (recordWithAttribute attribute "int option")
                 "[<JsonIgnore>] on the field 'Bar' of the type 'Foo' has an argument that we don't understand. We only understand `Condition = JsonIgnoreCondition.Foo`, where `Foo` is the name of a condition."
 
+    [<TestCase("handling = JsonNumberHandling.Strict", false)>]
+    [<TestCase("JsonNumberHandling.Strict", false)>]
+    [<TestCase("JsonNumberHandling.Strict ||| JsonNumberHandling.AllowReadingFromString", false)>]
+    // This one is a constant which has the same name as the attribute's argument.
+    [<TestCase("handling ||| JsonNumberHandling.Strict", true)>]
+    [<TestCase("handling", true)>]
+    let ``The serializer checks for WriteAsString at runtime only if it has to`` (argument : string, checks : bool) =
+        let generated =
+            recordWithAttribute $"JsonNumberHandling(%s{argument})" "int"
+            |> generate (JsonSerializeGenerator ())
+
+        generated.Contains "HasFlag" |> shouldEqual checks
+
     [<TestCase "JsonNumberHandling">]
     [<TestCase "JsonNumberHandlingAttribute">]
     let ``Strict number handling means the same as no attribute`` (attribute : string) =
