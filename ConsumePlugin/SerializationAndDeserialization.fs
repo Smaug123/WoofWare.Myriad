@@ -161,6 +161,76 @@ type CollectRemainingNullable =
     }
 
 [<WoofWare.Myriad.Plugins.JsonSerialize true>]
+type IgnoredWhenWriting =
+    {
+        [<JsonIgnore>]
+        Ignored : string
+        [<System.Text.Json.Serialization.JsonIgnoreAttribute(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.Always)>]
+        Always : int
+        [<JsonIgnore(Condition = JsonIgnoreCondition.Never)>]
+        Never : int option
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)>]
+        Writing : int
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenReading)>]
+        Reading : int
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)>]
+        NullOption : int option
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)>]
+        NullNullable : Nullable<int>
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)>]
+        NullNode : System.Text.Json.Nodes.JsonNode
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)>]
+        NullList : int list
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)>]
+        NullString : string
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)>]
+        DefaultOption : int option
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)>]
+        DefaultNullable : Nullable<int>
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)>]
+        DefaultNode : System.Text.Json.Nodes.JsonNode
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type EverythingIgnored =
+    {
+        [<JsonIgnore>]
+        Secret : string option
+        // We couldn't write this if we had to.
+        [<JsonIgnore>]
+        Callback : (int -> int) option
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type IgnoredWhenReading =
+    {
+        [<JsonIgnore>]
+        Ignored : string option
+        [<JsonIgnore>]
+        IgnoredNullable : Nullable<int>
+        [<JsonIgnore(Condition = JsonIgnoreCondition.Never)>]
+        Never : int
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)>]
+        Writing : int
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)>]
+        Null : int option
+        [<JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)>]
+        Default : int option
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type IgnoredAndExtensionData =
+    {
+        [<JsonIgnore>]
+        Ignored : int option
+        [<JsonExtensionData>]
+        Rest : Dictionary<string, int>
+    }
+
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
 [<WoofWare.Myriad.Plugins.JsonParse true>]
 type ``Type whose name needs backticks`` =
     {

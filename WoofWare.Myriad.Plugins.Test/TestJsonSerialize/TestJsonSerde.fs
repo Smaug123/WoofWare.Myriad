@@ -790,6 +790,112 @@ module TestJsonSerde =
 
         actual |> shouldEqual expected
 
+    let private camelCase =
+        JsonSerializerOptions (PropertyNamingPolicy = JsonNamingPolicy.CamelCase)
+
+    [<Test>]
+    let ``JsonIgnore leaves out the same fields as System.Text.Json does`` ([<Values>] isNull : bool) =
+        let option = if isNull then None else Some 0
+        let nullable = if isNull then Nullable () else Nullable 0
+
+        let node () =
+            if isNull then
+                Unchecked.defaultof<JsonNode>
+            else
+                JsonNode.Parse "0" |> Unchecked.nonNull
+
+        let value : IgnoredWhenWriting =
+            {
+                Ignored = "secret"
+                Always = 1
+                Never = option
+                Writing = 2
+                Reading = 3
+                NullOption = option
+                NullNullable = nullable
+                NullNode = node ()
+                NullList = []
+                NullString = if isNull then Unchecked.defaultof<string> else ""
+                DefaultOption = option
+                DefaultNullable = nullable
+                DefaultNode = node ()
+            }
+
+        let expected = JsonSerializer.Serialize (value, camelCase)
+
+        (IgnoredWhenWriting.toJsonNode value).ToJsonString () |> shouldEqual expected
+
+    [<Test>]
+    let ``Every field of a record can be ignored`` () =
+        ({
+            Secret = Some "secret"
+            Callback = Some id
+         }
+         |> EverythingIgnored.toJsonNode)
+            .ToJsonString ()
+        |> shouldEqual "{}"
+
+        let parsed =
+            JsonNode.Parse """{"secret": "secret"}""" |> EverythingIgnored.jsonParse
+
+        parsed.Secret |> shouldEqual None
+        parsed.Callback.IsNone |> shouldEqual true
+
+        for notAnObject in [ "[]" ; "3" ] do
+            Assert.Throws<InvalidOperationException> (fun () ->
+                JsonNode.Parse notAnObject
+                |> EverythingIgnored.jsonParse
+                |> ignore<EverythingIgnored>
+            )
+            |> ignore<InvalidOperationException>
+
+    [<Test>]
+    let ``JsonIgnore makes the parser ignore the same fields as System.Text.Json does`` ([<Values>] isPresent : bool) =
+        let json =
+            [
+                if isPresent then
+                    "\"ignored\": 3, \"ignoredNullable\": \"wrong type\", \"null\": 4, \"default\": 5"
+
+                "\"never\": 1, \"writing\": 2"
+            ]
+            |> String.concat ", "
+            |> fun fields -> $"{{%s{fields}}}"
+
+        let expected : IgnoredWhenReading =
+            {
+                Ignored = None
+                IgnoredNullable = Nullable ()
+                Never = 1
+                Writing = 2
+                Null = if isPresent then Some 4 else None
+                Default = if isPresent then Some 5 else None
+            }
+
+        JsonSerializer.Deserialize<IgnoredWhenReading> (json, camelCase)
+        |> shouldEqual expected
+
+        JsonNode.Parse json |> IgnoredWhenReading.jsonParse |> shouldEqual expected
+
+    [<Test>]
+    let ``An ignored field is not extension data`` () =
+        let parsed =
+            JsonNode.Parse """{"ignored": 1, "other": 2}"""
+            |> IgnoredAndExtensionData.jsonParse
+
+        parsed.Ignored |> shouldEqual None
+
+        parsed.Rest
+        |> Seq.map (fun (KeyValue (key, value)) -> key, value)
+        |> Seq.toList
+        |> shouldEqual [ "other", 2 ]
+
+        (IgnoredAndExtensionData.toJsonNode
+            { parsed with
+                Ignored = Some 1
+            })
+            .ToJsonString ()
+        |> shouldEqual """{"other":2}"""
+
     [<Test>]
     let ``Extension methods work on a type whose name needs backticks`` () =
         let value =
