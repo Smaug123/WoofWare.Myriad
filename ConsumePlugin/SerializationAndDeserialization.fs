@@ -64,6 +64,22 @@ type AwkwardJsonCase = | [<JsonPropertyName "back\\table">] Case of ``some\name`
 type AwkwardJsonEnum =
     | ``back\table`` = 1
 
+module EnumNames =
+    [<Literal>]
+    let Constant = "a constant"
+
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type RenamedEnum =
+    | [<JsonStringEnumMemberName "first-case">] First = 1
+    | Second = 2
+    | [<System.Text.Json.Serialization.JsonStringEnumMemberNameAttribute("back\\table")>] Third = 3
+    | [<JsonStringEnumMemberName(EnumNames.Constant)>] Fourth = 4
+    // These two differ only in case, and the attribute's name is the one that has to match exactly.
+    | [<JsonStringEnumMemberName "sixth">] Fifth = 5
+    | Sixth = 6
+    // This differs only in capitals from a case which has no attribute.
+    | SECOND = 7
+
 [<Measure>]
 type measure
 

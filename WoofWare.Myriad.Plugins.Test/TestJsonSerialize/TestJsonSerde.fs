@@ -529,6 +529,59 @@ module TestJsonSerde =
         d |> Seq.map (fun (KeyValue (a, b)) -> a, b) |> Seq.toList |> List.sortBy fst
 
     [<Test>]
+    let ``JsonStringEnumMemberName gives the same names to an enum's cases as in System.Text.Json`` () =
+        let options = JsonSerializerOptions ()
+        JsonStringEnumConverter () |> options.Converters.Add
+
+        let tryParse (parse : unit -> RenamedEnum) : RenamedEnum option =
+            try
+                parse () |> Some
+            with _ ->
+                None
+
+        let names =
+            [
+                "first-case"
+                "first"
+                "second"
+                "back\\table"
+                "third"
+                EnumNames.Constant
+                "fourth"
+                "fifth"
+                "sixth"
+                "other"
+            ]
+            |> List.collect (fun name ->
+                [
+                    name
+                    name.ToUpperInvariant ()
+                    $"%c{Char.ToUpperInvariant name.[0]}%s{name.[1..]}"
+                ]
+            )
+
+        let actual =
+            names
+            |> List.choose (fun name ->
+                let node () =
+                    JsonValue.Create<string> name |> Unchecked.nonNull
+
+                let actual = tryParse (fun () -> RenamedEnum.jsonParse (node ()))
+
+                let expected =
+                    tryParse (fun () -> JsonSerializer.Deserialize<RenamedEnum> (node (), options))
+
+                (name, actual) |> shouldEqual (name, expected)
+                actual
+            )
+
+        // Check the test itself: some names mean each case.
+        actual
+        |> List.distinct
+        |> List.sort
+        |> shouldEqual (Enum.GetValues<RenamedEnum> () |> Array.toList)
+
+    [<Test>]
     let ``Can collect extension data`` () =
         let str =
             """{

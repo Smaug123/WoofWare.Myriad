@@ -993,12 +993,44 @@ module internal JsonParseGenerator =
                 |> SynBinding.basic [ Ident.create "ty" ] []
             ]
 
+    /// The name which this enum case has in JSON, if `[<JsonStringEnumMemberName>]` gives it one.
+    let private getEnumMemberName (attrs : SynAttribute list) : SynExpr option =
+        attrs
+        |> List.tryFind (AstHelper.isAttributeNamed "JsonStringEnumMemberName")
+        |> Option.map (fun attr -> StringConstant.escapeWithin attr.ArgExpr |> SynExpr.stripOptionalParen)
+
     let createEnumMaker
         (spec : JsonParseOutputSpec)
         (typeName : LongIdent)
-        (fields : (Ident * SynExpr) list)
+        (fields : (Ident * SynAttribute list) list)
         : SynExpr
         =
+        let fields =
+            fields |> List.map (fun (ident, attrs) -> ident, getEnumMemberName attrs)
+
+        // The cases which `[<JsonStringEnumMemberName>]` renames. We don't know the value of a name which is a constant.
+        let renamed =
+            fields
+            |> List.choose (fun (ident, name) -> name |> Option.map (fun name -> ident, name))
+
+        fields
+        |> List.choose (fun (ident, name) ->
+            match name with
+            | None -> Some (StringConstant.escape ident.idText, ident.idText)
+            | Some (SynExpr.Const (SynConst.String (text = name), _)) -> Some (name, ident.idText)
+            | Some _ -> None
+        )
+        |> List.groupBy fst
+        |> List.iter (fun (name, cases) ->
+            match cases with
+            | (_, first) :: (_, second) :: _ ->
+                let typeName = typeName |> List.map _.idText |> String.concat "."
+
+                failwith
+                    $"The cases '%s{first}' and '%s{second}' of the enum '%s{typeName}' have the same name in JSON, \"%s{name}\". Use [<JsonStringEnumMemberName>] to give them different names."
+            | _ -> ()
+        )
+
         let numberKind =
             [ "System" ; "Text" ; "Json" ; "JsonValueKind" ; "Number" ]
             |> List.map Ident.create
@@ -1022,12 +1054,14 @@ module internal JsonParseGenerator =
         /// The cases whose names differ only in capitals from another case's.
         let ambiguous =
             fields
+            |> List.filter (fun (_, name) -> name.IsNone)
             |> List.map fst
             |> List.groupBy _.idText.ToLowerInvariant()
             |> List.collect (fun (_, cases) -> if cases.Length > 1 then cases else [])
 
         let parseString =
             fields
+            |> List.filter (fun (_, name) -> name.IsNone)
             // If nothing matches exactly, then the first of an ambiguous group wins.
             |> List.distinctBy (fun (ident, _) -> ident.idText.ToLowerInvariant ())
             |> List.map (fun (ident, _) ->
@@ -1043,23 +1077,29 @@ module internal JsonParseGenerator =
             )
             |> fun l -> l @ [ SynMatchClause.create (SynPat.named "v") failString ]
             |> SynExpr.createMatch (
-                match ambiguous with
-                | [] -> asValueGetValue None "string" (SynExpr.createIdent "node")
+                match renamed, ambiguous with
+                | [], [] -> asValueGetValue None "string" (SynExpr.createIdent "node")
                 | _ -> SynExpr.createIdent "v"
                 |> SynExpr.callMethod "ToLowerInvariant"
             )
 
+        // Like System.Text.Json, ignore case in the name of a case, but not in a name from the attribute.
         let parseString =
-            match ambiguous with
-            | [] -> parseString
+            match renamed, ambiguous with
+            | [], [] -> parseString
             | _ ->
-                ambiguous
-                |> List.map (fun ident ->
-                    SynMatchClause.create
-                        (SynPat.createConst (
-                            SynConst.String (StringConstant.escape ident.idText, SynStringKind.Regular, range0)
-                        ))
-                        (SynExpr.createLongIdent' (typeName @ [ ident ]))
+                let ambiguous =
+                    ambiguous |> List.map (fun ident -> ident, StringConstant.create ident.idText)
+
+                renamed @ ambiguous
+                |> List.map (fun (ident, name) ->
+                    let body = SynExpr.createLongIdent' (typeName @ [ ident ])
+
+                    match name with
+                    | SynExpr.Const (name, _) -> SynMatchClause.create (SynPat.createConst name) body
+                    | name ->
+                        SynMatchClause.create (SynPat.named "x") body
+                        |> SynMatchClause.withWhere (SynExpr.equals (SynExpr.createIdent "x") (SynExpr.paren name))
                 )
                 |> fun l -> l @ [ SynMatchClause.create (SynPat.named "v") parseString ]
                 |> SynExpr.createMatch (asValueGetValue None "string" (SynExpr.createIdent "node"))
@@ -1141,7 +1181,8 @@ module internal JsonParseGenerator =
                 cases
                 |> List.map (fun c ->
                     match c with
-                    | SynEnumCase.SynEnumCase (_, SynIdent.SynIdent (ident, _), value, _, _, _) -> ident, value
+                    | SynEnumCase.SynEnumCase (attrs, SynIdent.SynIdent (ident, _), _, _, _, _) ->
+                        ident, attrs |> List.collect _.Attributes
                 )
                 |> createEnumMaker spec ident
             | _ -> failwithf "Not a record or union type"

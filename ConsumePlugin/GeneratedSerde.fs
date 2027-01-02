@@ -2862,6 +2862,32 @@ module AwkwardJsonEnumJsonParseExtension =
             | _ -> failwith ("Unrecognised kind for enum of type: " + "AwkwardJsonEnum")
 namespace ConsumePlugin
 
+/// Module containing JSON parsing extension members for the RenamedEnum type
+[<AutoOpen>]
+module RenamedEnumJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type RenamedEnum with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : RenamedEnum =
+            match node.GetValueKind () with
+            | System.Text.Json.JsonValueKind.Number -> node.AsValue().GetValue<int> () |> enum<RenamedEnum>
+            | System.Text.Json.JsonValueKind.String ->
+                match node.AsValue().GetValue<string> () with
+                | "first-case" -> RenamedEnum.First
+                | "back\\table" -> RenamedEnum.Third
+                | x when x = (EnumNames.Constant) -> RenamedEnum.Fourth
+                | "sixth" -> RenamedEnum.Fifth
+                | "Second" -> RenamedEnum.Second
+                | "SECOND" -> RenamedEnum.SECOND
+                | v ->
+                    match v.ToLowerInvariant () with
+                    | "second" -> RenamedEnum.Second
+                    | "sixth" -> RenamedEnum.Sixth
+                    | v -> failwith ("Unrecognised value for enum: " + v)
+            | _ -> failwith ("Unrecognised kind for enum of type: " + "RenamedEnum")
+namespace ConsumePlugin
+
 /// Module containing JSON parsing extension members for the JsonRecordTypeWithBoth type
 [<AutoOpen>]
 module JsonRecordTypeWithBothJsonParseExtension =
