@@ -73,6 +73,22 @@ type Foo =
 
         readLiteral matched.Groups.[1].Value
 
+    [<TestCase "| [<JsonStringEnumMemberName \"x\">] Bar = 0 | [<JsonStringEnumMemberName(\"x\")>] Baz = 1">]
+    [<TestCase "| [<JsonStringEnumMemberName \"Baz\">] Bar = 0 | Baz = 1">]
+    let ``Two cases of an enum with the same name from JsonStringEnumMemberName are refused`` (cases : string) =
+        let exc =
+            Assert.Throws<Exception> (fun () ->
+                $"namespace TestMe\n\n[<JsonParse>]\ntype Foo = %s{cases}\n"
+                |> generate (JsonParseGenerator ())
+                |> ignore<string>
+            )
+
+        exc.Message.StartsWith (
+            "The cases 'Bar' and 'Baz' of the enum 'Foo' have the same name in JSON, ",
+            StringComparison.Ordinal
+        )
+        |> shouldEqual true
+
     [<Test>]
     let ``A string in JsonPropertyName keeps its value however it is written`` () =
         let awkward =
