@@ -822,6 +822,8 @@ module internal JsonParseGenerator =
                 | None -> Some name
             )
 
+        JsonSerializeGenerator.refuseFieldsWithSameName typeName fields
+
         let isNamedPropertyField =
             match namedPropertyFields with
             | [] -> SynExpr.CreateConst false
@@ -917,6 +919,8 @@ module internal JsonParseGenerator =
         ||> List.fold (fun final assignment -> SynExpr.createLet [ assignment ] final)
 
     let createUnionMaker (spec : JsonParseOutputSpec) (typeName : LongIdent) (fields : UnionCase<Ident> list) =
+        JsonSerializeGenerator.refuseCasesWithSameName typeName fields
+
         fields
         |> List.map (fun case ->
             let propertyName = JsonSerializeGenerator.getPropertyName case.Name case.Attributes

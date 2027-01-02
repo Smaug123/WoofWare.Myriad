@@ -519,6 +519,52 @@ module internal JsonSerializeGenerator =
         else
             write
 
+    /// Fail if two of these have the same JSON name, as System.Text.Json does. `kind` says what they are.
+    ///
+    /// We don't know the value of a constant in `[<JsonPropertyName>]`, so we only notice if two of them use the same
+    /// constant.
+    let private refuseSameName (parent : LongIdent) (kind : string) (things : (Ident * SynAttribute list) list) : unit =
+        things
+        |> List.choose (fun (ident, attrs) ->
+            match getPropertyName ident attrs |> SynExpr.stripOptionalParen with
+            | SynExpr.Const (SynConst.String (text = name), _) -> Some ($"\"%s{name}\"", ident.idText)
+            | SynExpr.Ident name -> Some (name.idText, ident.idText)
+            | SynExpr.LongIdent (longDotId = name) -> Some (SynLongIdent.toString name, ident.idText)
+            | _ -> None
+        )
+        |> List.groupBy fst
+        |> List.iter (fun (name, things) ->
+            match things with
+            | (_, first) :: (_, second) :: _ ->
+                let parent = parent |> List.map _.idText |> String.concat "."
+
+                failwith
+                    $"The %s{kind}s '%s{first}' and '%s{second}' of '%s{parent}' have the same name in JSON: %s{name}. Each one needs its own name, which you can choose with [<JsonPropertyName>]."
+            | _ -> ()
+        )
+
+    let refuseFieldsWithSameName (typeName : LongIdent) (fields : SynFieldData<Ident> list) : unit =
+        fields
+        |> List.filter (fun field ->
+            // System.Text.Json allows two fields to have the same name if it ignores one of them.
+            let isIgnored = getIgnoreCondition typeName field = JsonIgnoreCondition.Always
+
+            // The name of the field which holds the extension data isn't in the JSON.
+            not (isIgnored || getIsJsonExtension field.Attrs)
+        )
+        |> List.map (fun field -> field.Ident, field.Attrs)
+        |> refuseSameName typeName "field"
+
+    let refuseCasesWithSameName (typeName : LongIdent) (cases : UnionCase<Ident> list) : unit =
+        cases
+        |> List.map (fun case -> case.Name, case.Attributes)
+        |> refuseSameName typeName "case"
+
+        for case in cases do
+            case.Fields
+            |> List.map (fun field -> field.Ident, field.Attrs)
+            |> refuseSameName (typeName @ [ case.Name ]) "field"
+
     /// `populateNode` will be inserted before we return the `node` variable.
     ///
     /// That is, we give you access to a `JsonObject` called `node`,
@@ -820,9 +866,17 @@ module internal JsonSerializeGenerator =
         let decls =
             match synTypeDefnRepr with
             | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Record (_accessibility, recordFields, _range), _) ->
+                recordFields
+                |> List.map SynField.extractWithIdent
+                |> refuseFieldsWithSameName ident
+
                 recordModule spec ident recordFields
                 |> scaffolding spec ident (Ident.create "input")
             | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Union (_accessibility, unionFields, _range), _) ->
+                unionFields
+                |> List.map (UnionCase.ofSynUnionCase >> UnionCase.mapIdentFields Option.get)
+                |> refuseCasesWithSameName ident
+
                 unionModule spec ident unionFields
                 |> scaffolding spec ident (Ident.create "input")
             | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Enum (cases, _range), _) ->
