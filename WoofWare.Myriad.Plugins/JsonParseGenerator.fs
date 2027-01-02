@@ -785,12 +785,26 @@ module internal JsonParseGenerator =
                 field
                 "has the condition WhenReading, which the JSON parser doesn't support."
 
+    /// Whether this is `typeof<JsonStringEnumConverter>` or `typeof<JsonStringEnumConverter<MyEnum>>`.
+    let private isJsonStringEnumConverter (arg : SynExpr) : bool =
+        match SynExpr.stripOptionalParen arg with
+        | SynExpr.TypeApp (SynExpr.Ident typeOf, _, [ ty ], _, _, _, _) when typeOf.idText = "typeof" ->
+            match ty with
+            | SynType.LongIdent name
+            | SynType.App (typeName = SynType.LongIdent name) ->
+                (List.last name.LongIdent).idText = "JsonStringEnumConverter"
+            | _ -> false
+        | _ -> false
+
     let createRecordMaker (spec : JsonParseOutputSpec) (typeName : LongIdent) (fields : SynFieldData<Ident> list) =
         JsonSerializeGenerator.refuseTwoExtensionFields typeName fields
 
         let propertyFields =
             fields
             |> List.map (fun fieldData ->
+                // That converter reads the names of an enum's cases, and our parser for an enum always does.
+                JsonSerializeGenerator.refuseJsonConverter isJsonStringEnumConverter typeName fieldData
+
                 let extensionDataAttr =
                     fieldData.Attrs |> List.tryFind (AstHelper.isAttributeNamed "JsonExtensionData")
 
