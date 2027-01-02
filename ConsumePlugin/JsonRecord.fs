@@ -131,6 +131,79 @@ type CombinedNumberHandling =
         OnlyWrites : int
     }
 
+[<Measure>]
+type quoted
+
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type QuotedNumbers =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Int8 : int8
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Int16 : int16
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Int32 : int
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Int64 : int64
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        UInt8 : uint8
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        UInt16 : uint16
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        UInt32 : uint
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        UInt64 : uint64
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Float : float
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Float32 : float32
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Decimal : decimal
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Measured : float<quoted>
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Nullable : System.Nullable<int>
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        List : float list
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Map : Map<string, decimal>
+    }
+
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type QuotedNamedNumbers =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Int8 : int8
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Int16 : int16
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Int32 : int
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Int64 : int64
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        UInt8 : uint8
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        UInt16 : uint16
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        UInt32 : uint
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        UInt64 : uint64
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Float : float
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Float32 : float32
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Decimal : decimal
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Measured : float<quoted>
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Nullable : System.Nullable<int>
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        List : float list
+        [<JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Map : Map<string, decimal>
+    }
+
 [<WoofWare.Myriad.Plugins.JsonParse true>]
 type CultureSensitive =
     {

@@ -391,10 +391,28 @@ module GymLocation =
                         if
                             System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                         then
-                            System.Double.Parse (
-                                node.AsValue().GetValue<string> (),
-                                System.Globalization.CultureInfo.InvariantCulture
-                            )
+                            match node.AsValue().GetValue<string> () with
+                            | "NaN" -> System.Double.NaN
+                            | "Infinity" -> System.Double.PositiveInfinity
+                            | "-Infinity" -> System.Double.NegativeInfinity
+                            | text ->
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                let mutable number = Unchecked.defaultof<System.Double>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                    && not (System.Double.IsNaN (number))
+                                    && not (System.Double.IsInfinity (number))
+                                then
+                                    number
+                                else
+                                    reraise ()
                         else
                             reraise ()
                     else
@@ -417,10 +435,28 @@ module GymLocation =
                         if
                             System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                         then
-                            System.Double.Parse (
-                                node.AsValue().GetValue<string> (),
-                                System.Globalization.CultureInfo.InvariantCulture
-                            )
+                            match node.AsValue().GetValue<string> () with
+                            | "NaN" -> System.Double.NaN
+                            | "Infinity" -> System.Double.PositiveInfinity
+                            | "-Infinity" -> System.Double.NegativeInfinity
+                            | text ->
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                let mutable number = Unchecked.defaultof<System.Double>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                    && not (System.Double.IsNaN (number))
+                                    && not (System.Double.IsInfinity (number))
+                                then
+                                    number
+                                else
+                                    reraise ()
                         else
                             reraise ()
                     else
