@@ -256,6 +256,40 @@ type Foo =
 
             (name, actual) |> shouldEqual (name, expected)
 
+    [<TestCase("{ Bar : int ; bar : string }", "fields 'Bar' and 'bar' of 'Foo'", "\"bar\"")>]
+    [<TestCase("{ Bar : int ; [<JsonPropertyName \"bar\">] Baz : string }", "fields 'Bar' and 'Baz' of 'Foo'", "\"bar\"")>]
+    [<TestCase("{ [<JsonPropertyName(@\"b\\r\")>] Bar : int ; [<JsonPropertyName \"b\\\\r\">] Baz : string }",
+               "fields 'Bar' and 'Baz' of 'Foo'",
+               "\"b\\\\r\"")>]
+    [<TestCase("{ [<JsonPropertyName(Name.X)>] Bar : int ; [<JsonPropertyName(Name.X)>] Baz : string }",
+               "fields 'Bar' and 'Baz' of 'Foo'",
+               "Name.X")>]
+    [<TestCase("| Bar of int : int | [<JsonPropertyName \"bar\">] Baz", "cases 'Bar' and 'Baz' of 'Foo'", "\"bar\"")>]
+    [<TestCase("| Baz | Bar of X : int * y : int * x : int", "fields 'X' and 'x' of 'Foo.Bar'", "\"x\"")>]
+    let ``Two things with the same name in JSON are refused`` (definition : string, things : string, name : string) =
+        for _, generator in generators do
+            let exc =
+                Assert.Throws<Exception> (fun () ->
+                    $"namespace TestMe\n\n[<JsonParse ; JsonSerialize>]\ntype Foo = %s{definition}\n"
+                    |> generate generator
+                    |> ignore<string>
+                )
+
+            exc.Message
+            |> shouldEqual
+                $"The %s{things} have the same name in JSON: %s{name}. Each one needs its own name, which you can choose with [<JsonPropertyName>]."
+
+    [<TestCase "{ Bar : int ; BAR : int }">]
+    [<TestCase "{ [<JsonIgnore>] Bar : int option ; [<JsonPropertyName \"bar\">] Baz : int }">]
+    [<TestCase "{ [<JsonIgnore(Condition = JsonIgnoreCondition.Always)>] Bar : int option ; [<JsonPropertyName \"bar\">] Baz : int }">]
+    [<TestCase "{ Bar : int ; [<JsonPropertyName \"bar\" ; JsonExtensionData>] Rest : Dictionary<string, int> }">]
+    [<TestCase "| Bar of x : int | Baz of x : int">]
+    let ``Names which only look alike, or aren't in the same JSON object, are allowed`` (definition : string) =
+        for _, generator in generators do
+            $"namespace TestMe\n\n[<JsonParse ; JsonSerialize>]\ntype Foo = %s{definition}\n"
+            |> generate generator
+            |> ignore<string>
+
     [<TestCase("JsonPropertyName", " \"baz\"", "int")>]
     [<TestCase("System.Text.Json.Serialization.JsonPropertyName", " \"baz\"", "int")>]
     [<TestCase("JsonExtensionData", "", "System.Collections.Generic.Dictionary<string, int>")>]
