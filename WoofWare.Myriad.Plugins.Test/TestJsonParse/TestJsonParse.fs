@@ -222,3 +222,41 @@ module TestJsonParse =
 
         tryParse (JsonNode.Parse >> ContainsNumberHandling.jsonParse)
         |> shouldEqual expected
+
+    [<TestCase "none">]
+    [<TestCase "short">]
+    [<TestCase "full">]
+    [<TestCase "three">]
+    [<TestCase "constant">]
+    [<TestCase "enum">]
+    [<TestCase "typed">]
+    [<TestCase "onlyWrites">]
+    let ``A combination of JsonNumberHandling flags means the same as in System.Text.Json`` (fieldInQuotes : string) =
+        let json =
+            [ "short" ; "full" ; "three" ; "constant" ; "enum" ; "typed" ; "onlyWrites" ]
+            |> List.mapi (fun i field ->
+                if field = fieldInQuotes then
+                    $"\"%s{field}\": \"%i{i}\""
+                else
+                    $"\"%s{field}\": %i{i}"
+            )
+            |> String.concat ", "
+            |> fun fields -> $"{{%s{fields}}}"
+
+        let tryParse (parse : string -> CombinedNumberHandling) : CombinedNumberHandling option =
+            try
+                parse json |> Some
+            with
+            | :? InvalidOperationException
+            | :? JsonException -> None
+
+        let options =
+            JsonSerializerOptions (PropertyNamingPolicy = JsonNamingPolicy.CamelCase)
+
+        let expected =
+            tryParse (fun s -> JsonSerializer.Deserialize<CombinedNumberHandling> (s, options))
+
+        expected.IsSome |> shouldEqual (fieldInQuotes <> "onlyWrites")
+
+        tryParse (JsonNode.Parse >> CombinedNumberHandling.jsonParse)
+        |> shouldEqual expected

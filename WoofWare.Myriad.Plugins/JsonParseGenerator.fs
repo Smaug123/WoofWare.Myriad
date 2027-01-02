@@ -15,12 +15,14 @@ module internal JsonParseGenerator =
 
     type JsonParseOption =
         {
-            JsonNumberHandlingArg : SynExpr option
+            /// A condition, to be written into the generated code, which says whether to accept a number in quotes.
+            /// None means that we never do.
+            ReadNumberFromStringIf : SynExpr option
         }
 
         static member None =
             {
-                JsonNumberHandlingArg = None
+                ReadNumberFromStringIf = None
             }
 
     /// (match {indexed} with | null -> raise (System.Collections.Generic.KeyNotFoundException ({propertyName} not found)) | v -> v)
@@ -194,9 +196,9 @@ module internal JsonParseGenerator =
         =
         let basic = asValueGetValueIdent propertyName typeName node
 
-        match options.JsonNumberHandlingArg with
+        match options.ReadNumberFromStringIf with
         | None -> basic
-        | Some option ->
+        | Some readFromStringIf ->
             let cond =
                 SynExpr.DotGet (SynExpr.createIdent "exc", range0, SynLongIdent.createS "Message", range0)
                 |> SynExpr.callMethodArg "Contains" (SynExpr.CreateConst "cannot be converted to")
@@ -204,19 +206,7 @@ module internal JsonParseGenerator =
             let handler =
                 asValueGetValue propertyName "string" node
                 |> parseInvariant typeName
-                |> SynExpr.ifThenElse
-                    (SynExpr.equals
-                        option
-                        (SynExpr.createLongIdent
-                            [
-                                "System"
-                                "Text"
-                                "Json"
-                                "Serialization"
-                                "JsonNumberHandling"
-                                "AllowReadingFromString"
-                            ]))
-                    SynExpr.reraise
+                |> SynExpr.ifThenElse readFromStringIf SynExpr.reraise
                 |> SynExpr.ifThenElse cond SynExpr.reraise
 
             basic
@@ -593,11 +583,29 @@ module internal JsonParseGenerator =
             |> SynBinding.withReturnAnnotation returnInfo
             |> SynModuleDecl.createLet
 
+    /// System.Text.Json.Serialization.JsonNumberHandling.{name}
+    let private jsonNumberHandling (name : string) : SynExpr =
+        SynExpr.createLongIdent [ "System" ; "Text" ; "Json" ; "Serialization" ; "JsonNumberHandling" ; name ]
+
+    /// The generated file doesn't have the user's `open`s, so write out in full each name in an expression such as
+    /// `JsonNumberHandling.AllowReadingFromString ||| JsonNumberHandling.WriteAsString`.
+    let rec private qualifyJsonNumberHandling (expr : SynExpr) : SynExpr =
+        match expr with
+        | SynExpr.LongIdent (_, SynLongIdent (ident, _, _), _, _) when isJsonNumberHandling ident ->
+            jsonNumberHandling (List.last ident).idText
+        | SynExpr.Paren (inner, left, right, range) ->
+            SynExpr.Paren (qualifyJsonNumberHandling inner, left, right, range)
+        | SynExpr.App (flag, isInfix, func, arg, range) ->
+            SynExpr.App (flag, isInfix, qualifyJsonNumberHandling func, qualifyJsonNumberHandling arg, range)
+        | expr -> expr
+
     let getParseOptions (fieldAttrs : SynAttribute list) =
         (JsonParseOption.None, fieldAttrs)
         ||> List.fold (fun options attr ->
             if AstHelper.isAttributeNamed "JsonNumberHandling" attr then
-                let qualifiedEnumValue =
+                let allowReadingFromString = jsonNumberHandling "AllowReadingFromString"
+
+                let condition =
                     match SynExpr.stripOptionalParen attr.ArgExpr with
                     | SynExpr.LongIdent (_, SynLongIdent (ident, _, _), _, _) when isJsonNumberHandling ident ->
                         if (List.last ident).idText = "Strict" then
@@ -608,21 +616,22 @@ module internal JsonParseGenerator =
                         // We treat every other name as `AllowReadingFromString`. That is more lenient than
                         // System.Text.Json, which reads no strings for `WriteAsString`, and only "NaN" and the
                         // infinities for `AllowNamedFloatingPointLiterals`.
-                        // Make sure it's fully qualified
-                        SynExpr.createLongIdent
-                            [
-                                "System"
-                                "Text"
-                                "Json"
-                                "Serialization"
-                                "JsonNumberHandling"
-                                "AllowReadingFromString"
-                            ]
+                        SynExpr.equals allowReadingFromString allowReadingFromString |> Some
+                    | arg ->
+                        // This is a combination of flags, or a constant, which might also be one. The annotation is for
+                        // an expression such as `enum 1`, whose type F# wouldn't otherwise know.
+                        qualifyJsonNumberHandling arg
+                        |> SynExpr.paren
+                        |> SynExpr.typeAnnotate (
+                            SynType.createLongIdent'
+                                [ "System" ; "Text" ; "Json" ; "Serialization" ; "JsonNumberHandling" ]
+                        )
+                        |> SynExpr.paren
+                        |> SynExpr.callMethodArg "HasFlag" (SynExpr.paren allowReadingFromString)
                         |> Some
-                    | _ -> Some attr.ArgExpr
 
                 {
-                    JsonNumberHandlingArg = qualifiedEnumValue
+                    ReadNumberFromStringIf = condition
                 }
             else
                 options

@@ -663,6 +663,217 @@ module ContainsNumberHandlingJsonParseExtension =
             }
 namespace ConsumePlugin
 
+/// Module containing JSON parsing extension members for the CombinedNumberHandling type
+[<AutoOpen>]
+module CombinedNumberHandlingJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type CombinedNumberHandling with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : CombinedNumberHandling =
+            let arg_6 =
+                match node.["onlyWrites"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("onlyWrites")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                ((System.Text.Json.Serialization.JsonNumberHandling.Strict
+                                  ||| System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)
+                                : System.Text.Json.Serialization.JsonNumberHandling)
+                                    .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                            then
+                                System.Int32.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_5 =
+                match node.["typed"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("typed")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                ((NumberHandling.Combined : System.Text.Json.Serialization.JsonNumberHandling)
+                                : System.Text.Json.Serialization.JsonNumberHandling)
+                                    .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                            then
+                                System.Int32.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_4 =
+                match node.["enum"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("enum")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                ((enum 1) : System.Text.Json.Serialization.JsonNumberHandling)
+                                    .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                            then
+                                System.Int32.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_3 =
+                match node.["constant"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("constant")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                ((NumberHandling.Combined) : System.Text.Json.Serialization.JsonNumberHandling)
+                                    .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                            then
+                                System.Int32.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_2 =
+                match node.["three"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("three")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                (((System.Text.Json.Serialization.JsonNumberHandling.WriteAsString
+                                   ||| System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                                  ||| System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals)
+                                : System.Text.Json.Serialization.JsonNumberHandling)
+                                    .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                            then
+                                System.Double.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_1 =
+                match node.["full"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("full")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                ((System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                  ||| System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)
+                                : System.Text.Json.Serialization.JsonNumberHandling)
+                                    .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                            then
+                                System.Int32.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_0 =
+                match node.["short"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("short")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                ((System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                  ||| System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)
+                                : System.Text.Json.Serialization.JsonNumberHandling)
+                                    .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                            then
+                                System.Int32.Parse (
+                                    node.AsValue().GetValue<string> (),
+                                    System.Globalization.CultureInfo.InvariantCulture
+                                )
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            {
+                Short = arg_0
+                Full = arg_1
+                Three = arg_2
+                Constant = arg_3
+                Enum = arg_4
+                Typed = arg_5
+                OnlyWrites = arg_6
+            }
+namespace ConsumePlugin
+
 /// Module containing JSON parsing extension members for the CultureSensitive type
 [<AutoOpen>]
 module CultureSensitiveJsonParseExtension =

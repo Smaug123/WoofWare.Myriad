@@ -105,6 +105,32 @@ type ContainsNumberHandling =
         Lenient : int
     }
 
+module NumberHandling =
+    [<Literal>]
+    let Combined =
+        JsonNumberHandling.WriteAsString ||| JsonNumberHandling.AllowReadingFromString
+
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type CombinedNumberHandling =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString ||| JsonNumberHandling.WriteAsString)>]
+        Short : int
+        [<JsonNumberHandling(System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                             ||| System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)>]
+        Full : int
+        [<JsonNumberHandling((JsonNumberHandling.WriteAsString ||| JsonNumberHandling.AllowReadingFromString)
+                             ||| JsonNumberHandling.AllowNamedFloatingPointLiterals)>]
+        Three : float
+        [<JsonNumberHandling(NumberHandling.Combined)>]
+        Constant : int
+        [<JsonNumberHandling(enum 1)>]
+        Enum : int
+        [<JsonNumberHandling(NumberHandling.Combined : System.Text.Json.Serialization.JsonNumberHandling)>]
+        Typed : int
+        [<JsonNumberHandling(JsonNumberHandling.Strict ||| JsonNumberHandling.WriteAsString)>]
+        OnlyWrites : int
+    }
+
 [<WoofWare.Myriad.Plugins.JsonParse true>]
 type CultureSensitive =
     {
