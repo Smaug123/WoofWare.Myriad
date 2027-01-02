@@ -2033,6 +2033,1081 @@ open System
 open System.Collections.Generic
 open System.Text.Json.Serialization
 
+/// Module containing JSON serializing extension members for the WrittenAsStrings type
+[<AutoOpen>]
+module WrittenAsStringsJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type WrittenAsStrings with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : WrittenAsStrings) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "int8",
+                    (input.Int8
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type signed byte to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "int16",
+                    (input.Int16
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int16 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "int32",
+                    (input.Int32
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "int64",
+                    (input.Int64
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int64 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "uInt8",
+                    (input.UInt8
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type byte to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "uInt16",
+                    (input.UInt16
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type uint16 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "uInt32",
+                    (input.UInt32
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type uint32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "uInt64",
+                    (input.UInt64
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type uint64 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "float",
+                    (input.Float
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("R", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type double to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "float32",
+                    (input.Float32
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("R", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type single to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "decimal",
+                    (input.Decimal
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type decimal to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "measured",
+                    (input.Measured
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("R", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type double<measure> to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "nullable",
+                    (input.Nullable
+                     |> (fun field ->
+                         if field.HasValue then
+                             (field.Value
+                              |> (fun field ->
+                                  let field =
+                                      System.Text.Json.Nodes.JsonValue.Create<string> (
+                                          (field :> System.IFormattable)
+                                              .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                      )
+
+                                  (match field with
+                                   | null ->
+                                       raise (
+                                           System.ArgumentNullException (
+                                               "field",
+                                               "Expected type int32 to be non-null, but received a null value when serialising"
+                                           )
+                                       )
+                                   | field -> field)
+                              ))
+                             :> System.Text.Json.Nodes.JsonNode
+                             |> Some
+                         else
+                             None
+                     )
+                     |> Option.toObj)
+                )
+
+                node.Add (
+                    "list",
+                    (input.List
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     let field =
+                                         System.Text.Json.Nodes.JsonValue.Create<string> (
+                                             (field :> System.IFormattable)
+                                                 .ToString ("R", System.Globalization.CultureInfo.InvariantCulture)
+                                         )
+
+                                     (match field with
+                                      | null ->
+                                          raise (
+                                              System.ArgumentNullException (
+                                                  "field",
+                                                  "Expected type double to be non-null, but received a null value when serialising"
+                                              )
+                                          )
+                                      | field -> field)
+                                 )
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "array",
+                    (input.Array
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     let field =
+                                         System.Text.Json.Nodes.JsonValue.Create<string> (
+                                             (field :> System.IFormattable)
+                                                 .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                         )
+
+                                     (match field with
+                                      | null ->
+                                          raise (
+                                              System.ArgumentNullException (
+                                                  "field",
+                                                  "Expected type int32 to be non-null, but received a null value when serialising"
+                                              )
+                                          )
+                                      | field -> field)
+                                 )
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "map",
+                    (input.Map
+                     |> (fun field ->
+                         let ret = System.Text.Json.Nodes.JsonObject ()
+
+                         for (KeyValue (key, value)) in field do
+                             let key = key
+
+                             ret.Add (
+                                 key,
+                                 value
+                                 |> (fun field ->
+                                     let field =
+                                         System.Text.Json.Nodes.JsonValue.Create<string> (
+                                             (field :> System.IFormattable)
+                                                 .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                         )
+
+                                     (match field with
+                                      | null ->
+                                          raise (
+                                              System.ArgumentNullException (
+                                                  "field",
+                                                  "Expected type decimal to be non-null, but received a null value when serialising"
+                                              )
+                                          )
+                                      | field -> field)
+                                 )
+                             )
+
+                         ret
+                     ))
+                )
+
+                node.Add (
+                    "dictionary",
+                    (input.Dictionary
+                     |> (fun field ->
+                         let ret = System.Text.Json.Nodes.JsonObject ()
+
+                         for (KeyValue (key, value)) in field do
+                             let key = key
+
+                             ret.Add (
+                                 key,
+                                 value
+                                 |> (fun field ->
+                                     let field =
+                                         System.Text.Json.Nodes.JsonValue.Create<string> (
+                                             (field :> System.IFormattable)
+                                                 .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                         )
+
+                                     (match field with
+                                      | null ->
+                                          raise (
+                                              System.ArgumentNullException (
+                                                  "field",
+                                                  "Expected type int32 to be non-null, but received a null value when serialising"
+                                              )
+                                          )
+                                      | field -> field)
+                                 )
+                             )
+
+                         ret
+                     ))
+                )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the OptionsWrittenAsStrings type
+[<AutoOpen>]
+module OptionsWrittenAsStringsJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type OptionsWrittenAsStrings with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : OptionsWrittenAsStrings) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "option",
+                    (input.Option
+                     |> (fun field ->
+                         match field with
+                         | None -> None
+                         | Some field ->
+                             (field
+                              |> (fun field ->
+                                  let field =
+                                      System.Text.Json.Nodes.JsonValue.Create<string> (
+                                          (field :> System.IFormattable)
+                                              .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                      )
+
+                                  (match field with
+                                   | null ->
+                                       raise (
+                                           System.ArgumentNullException (
+                                               "field",
+                                               "Expected type int32 to be non-null, but received a null value when serialising"
+                                           )
+                                       )
+                                   | field -> field)
+                              ))
+                             :> System.Text.Json.Nodes.JsonNode
+                             |> Some
+                     )
+                     |> Option.toObj)
+                )
+
+                node.Add (
+                    "nested",
+                    (input.Nested
+                     |> (fun field ->
+                         match field with
+                         | None -> None
+                         | Some field ->
+                             (field
+                              |> (fun field ->
+                                  let ret = System.Text.Json.Nodes.JsonObject ()
+
+                                  for (KeyValue (key, value)) in field do
+                                      let key = key
+
+                                      ret.Add (
+                                          key,
+                                          value
+                                          |> (fun field ->
+                                              let arr = System.Text.Json.Nodes.JsonArray ()
+
+                                              for mem in field do
+                                                  arr.Add (
+                                                      mem
+                                                      |> (fun field ->
+                                                          match field with
+                                                          | None -> None
+                                                          | Some field ->
+                                                              (field
+                                                               |> (fun field ->
+                                                                   let field =
+                                                                       System.Text.Json.Nodes.JsonValue.Create<
+                                                                           string
+                                                                        > (
+                                                                           (field :> System.IFormattable)
+                                                                               .ToString (
+                                                                                   "G",
+                                                                                   System.Globalization.CultureInfo.InvariantCulture
+                                                                               )
+                                                                       )
+
+                                                                   (match field with
+                                                                    | null ->
+                                                                        raise (
+                                                                            System.ArgumentNullException (
+                                                                                "field",
+                                                                                "Expected type int32 to be non-null, but received a null value when serialising"
+                                                                            )
+                                                                        )
+                                                                    | field -> field)
+                                                               ))
+                                                              :> System.Text.Json.Nodes.JsonNode
+                                                              |> Some
+                                                      )
+                                                      |> Option.toObj
+                                                  )
+
+                                              arr
+                                          )
+                                      )
+
+                                  ret
+                              ))
+                             :> System.Text.Json.Nodes.JsonNode
+                             |> Some
+                     )
+                     |> Option.toObj)
+                )
+
+                node.Add (
+                    "bigInt",
+                    (input.BigInt
+                     |> (fun field ->
+                         let value = field : bigint
+
+                         let node =
+                             System.Text.Json.Nodes.JsonNode.Parse (
+                                 value.ToString ("D", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match node with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "node",
+                                      "Invariant BigInteger text unexpectedly parsed as JSON null."
+                                  )
+                              )
+                          | node -> node)
+                     ))
+                )
+
+                node.Add (
+                    "flag",
+                    (input.Flag
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<bool> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type bool to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "text",
+                    (input.Text
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<string> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type string to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the CombinedRoundTrip type
+[<AutoOpen>]
+module CombinedRoundTripJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type CombinedRoundTrip with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : CombinedRoundTrip) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "a",
+                    (input.A
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("R", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type double to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "b",
+                    (input.B
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     if
+                                         ((NumberHandlings.Strings)
+                                         : System.Text.Json.Serialization.JsonNumberHandling)
+                                             .HasFlag (
+                                                 System.Text.Json.Serialization.JsonNumberHandling.WriteAsString
+                                             )
+                                     then
+                                         field
+                                         |> (fun field ->
+                                             let field =
+                                                 System.Text.Json.Nodes.JsonValue.Create<string> (
+                                                     (field :> System.IFormattable)
+                                                         .ToString (
+                                                             "G",
+                                                             System.Globalization.CultureInfo.InvariantCulture
+                                                         )
+                                                 )
+
+                                             (match field with
+                                              | null ->
+                                                  raise (
+                                                      System.ArgumentNullException (
+                                                          "field",
+                                                          "Expected type int32 to be non-null, but received a null value when serialising"
+                                                      )
+                                                  )
+                                              | field -> field)
+                                         )
+                                     else
+                                         field
+                                         |> (fun field ->
+                                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                             (match field with
+                                              | null ->
+                                                  raise (
+                                                      System.ArgumentNullException (
+                                                          "field",
+                                                          "Expected type int32 to be non-null, but received a null value when serialising"
+                                                      )
+                                                  )
+                                              | field -> field)
+                                         )
+                                 )
+                             )
+
+                         arr
+                     ))
+                )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
+/// Module containing JSON serializing extension members for the NumberHandlingWhenWriting type
+[<AutoOpen>]
+module NumberHandlingWhenWritingJsonSerializeExtension =
+    /// Extension methods for JSON parsing
+    type NumberHandlingWhenWriting with
+
+        /// Serialize to a JSON node
+        static member toJsonNode (input : NumberHandlingWhenWriting) : System.Text.Json.Nodes.JsonNode =
+            let node = System.Text.Json.Nodes.JsonObject ()
+
+            do
+                node.Add (
+                    "strict",
+                    (input.Strict
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "reading",
+                    (input.Reading
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "readingAndNamed",
+                    (input.ReadingAndNamed
+                     |> (fun field ->
+                         let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "combined",
+                    (input.Combined
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "constantStrings",
+                    (input.ConstantStrings
+                     |> (fun field ->
+                         if
+                             ((NumberHandlings.Strings) : System.Text.Json.Serialization.JsonNumberHandling)
+                                 .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)
+                         then
+                             field
+                             |> (fun field ->
+                                 let field =
+                                     System.Text.Json.Nodes.JsonValue.Create<string> (
+                                         (field :> System.IFormattable)
+                                             .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                     )
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             )
+                         else
+                             field
+                             |> (fun field ->
+                                 let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             )
+                     ))
+                )
+
+                node.Add (
+                    "constantNumbers",
+                    (input.ConstantNumbers
+                     |> (fun field ->
+                         if
+                             ((NumberHandlings.Numbers) : System.Text.Json.Serialization.JsonNumberHandling)
+                                 .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)
+                         then
+                             field
+                             |> (fun field ->
+                                 let field =
+                                     System.Text.Json.Nodes.JsonValue.Create<string> (
+                                         (field :> System.IFormattable)
+                                             .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                     )
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             )
+                         else
+                             field
+                             |> (fun field ->
+                                 let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             )
+                     ))
+                )
+
+                node.Add (
+                    "constantAndName",
+                    (input.ConstantAndName
+                     |> (fun field ->
+                         if
+                             ((NumberHandlings.Numbers ||| JsonNumberHandling.WriteAsString)
+                             : System.Text.Json.Serialization.JsonNumberHandling)
+                                 .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)
+                         then
+                             field
+                             |> (fun field ->
+                                 let field =
+                                     System.Text.Json.Nodes.JsonValue.Create<string> (
+                                         (field :> System.IFormattable)
+                                             .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                     )
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             )
+                         else
+                             field
+                             |> (fun field ->
+                                 let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             )
+                     ))
+                )
+
+                node.Add (
+                    "enum",
+                    (input.Enum
+                     |> (fun field ->
+                         let arr = System.Text.Json.Nodes.JsonArray ()
+
+                         for mem in field do
+                             arr.Add (
+                                 mem
+                                 |> (fun field ->
+                                     if
+                                         ((enum 2) : System.Text.Json.Serialization.JsonNumberHandling)
+                                             .HasFlag (
+                                                 System.Text.Json.Serialization.JsonNumberHandling.WriteAsString
+                                             )
+                                     then
+                                         field
+                                         |> (fun field ->
+                                             let field =
+                                                 System.Text.Json.Nodes.JsonValue.Create<string> (
+                                                     (field :> System.IFormattable)
+                                                         .ToString (
+                                                             "G",
+                                                             System.Globalization.CultureInfo.InvariantCulture
+                                                         )
+                                                 )
+
+                                             (match field with
+                                              | null ->
+                                                  raise (
+                                                      System.ArgumentNullException (
+                                                          "field",
+                                                          "Expected type int32 to be non-null, but received a null value when serialising"
+                                                      )
+                                                  )
+                                              | field -> field)
+                                         )
+                                     else
+                                         field
+                                         |> (fun field ->
+                                             let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                             (match field with
+                                              | null ->
+                                                  raise (
+                                                      System.ArgumentNullException (
+                                                          "field",
+                                                          "Expected type int32 to be non-null, but received a null value when serialising"
+                                                      )
+                                                  )
+                                              | field -> field)
+                                         )
+                                 )
+                             )
+
+                         arr
+                     ))
+                )
+
+                node.Add (
+                    "named",
+                    (input.Named
+                     |> (fun field ->
+                         let field =
+                             System.Text.Json.Nodes.JsonValue.Create<string> (
+                                 (field :> System.IFormattable)
+                                     .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                             )
+
+                         (match field with
+                          | null ->
+                              raise (
+                                  System.ArgumentNullException (
+                                      "field",
+                                      "Expected type int32 to be non-null, but received a null value when serialising"
+                                  )
+                              )
+                          | field -> field)
+                     ))
+                )
+
+                node.Add (
+                    "namedConstant",
+                    (input.NamedConstant
+                     |> (fun field ->
+                         if
+                             ((NumberHandlings.Strings) : System.Text.Json.Serialization.JsonNumberHandling)
+                                 .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)
+                         then
+                             field
+                             |> (fun field ->
+                                 let field =
+                                     System.Text.Json.Nodes.JsonValue.Create<string> (
+                                         (field :> System.IFormattable)
+                                             .ToString ("G", System.Globalization.CultureInfo.InvariantCulture)
+                                     )
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             )
+                         else
+                             field
+                             |> (fun field ->
+                                 let field = System.Text.Json.Nodes.JsonValue.Create<int> field
+
+                                 (match field with
+                                  | null ->
+                                      raise (
+                                          System.ArgumentNullException (
+                                              "field",
+                                              "Expected type int32 to be non-null, but received a null value when serialising"
+                                          )
+                                      )
+                                  | field -> field)
+                             )
+                     ))
+                )
+
+            node :> _
+namespace ConsumePlugin
+
+open System
+open System.Collections.Generic
+open System.Text.Json.Serialization
+
 /// Module containing JSON serializing extension members for the MapsFromUri type
 [<AutoOpen>]
 module MapsFromUriJsonSerializeExtension =
@@ -3771,6 +4846,1010 @@ module ContainsADateTimeJsonParseExtension =
 
             {
                 Time = arg_0
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the WrittenAsStrings type
+[<AutoOpen>]
+module WrittenAsStringsJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type WrittenAsStrings with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : WrittenAsStrings =
+            let arg_16 =
+                match node.["dictionary"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("dictionary")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key)
+                        let value = kvp.Value
+
+                        key,
+                        (match value with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "value",
+                                     "Expected dictionary value of type int32 to be non-null, but it was null"
+                                 )
+                             )
+                         | value ->
+                             try
+                                 value.AsValue().GetValue<System.Int32> ()
+                             with :? System.InvalidOperationException as exc ->
+                                 if exc.Message.Contains "cannot be converted to" then
+                                     if
+                                         System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                     then
+                                         let bytes =
+                                             System.Text.Encoding.UTF8.GetBytes (value.AsValue().GetValue<string> ())
+
+                                         let mutable number = Unchecked.defaultof<System.Int32>
+                                         let mutable length = 0
+
+                                         if
+                                             System.Buffers.Text.Utf8Parser.TryParse (
+                                                 System.ReadOnlySpan<System.Byte> bytes,
+                                                 &number,
+                                                 &length
+                                             )
+                                             && length = bytes.Length
+                                         then
+                                             number
+                                         else
+                                             reraise ()
+                                     else
+                                         reraise ()
+                                 else
+                                     reraise ())
+                    )
+                    |> Seq.map System.Collections.Generic.KeyValuePair
+                    |> System.Collections.Generic.Dictionary
+
+            let arg_15 =
+                match node.["map"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("map")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key)
+                        let value = kvp.Value
+
+                        key,
+                        (match value with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "value",
+                                     "Expected dictionary value of type decimal to be non-null, but it was null"
+                                 )
+                             )
+                         | value ->
+                             try
+                                 value.AsValue().GetValue<System.Decimal> ()
+                             with :? System.InvalidOperationException as exc ->
+                                 if exc.Message.Contains "cannot be converted to" then
+                                     if
+                                         System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                     then
+                                         let bytes =
+                                             System.Text.Encoding.UTF8.GetBytes (value.AsValue().GetValue<string> ())
+
+                                         let mutable number = Unchecked.defaultof<System.Decimal>
+                                         let mutable length = 0
+
+                                         if
+                                             System.Buffers.Text.Utf8Parser.TryParse (
+                                                 System.ReadOnlySpan<System.Byte> bytes,
+                                                 &number,
+                                                 &length
+                                             )
+                                             && length = bytes.Length
+                                         then
+                                             number
+                                         else
+                                             reraise ()
+                                     else
+                                         reraise ()
+                                 else
+                                     reraise ())
+                    )
+                    |> Map.ofSeq
+
+            let arg_14 =
+                match node.["array"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("array")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type int32) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             try
+                                 elt.AsValue().GetValue<System.Int32> ()
+                             with :? System.InvalidOperationException as exc ->
+                                 if exc.Message.Contains "cannot be converted to" then
+                                     if
+                                         System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                     then
+                                         let bytes =
+                                             System.Text.Encoding.UTF8.GetBytes (elt.AsValue().GetValue<string> ())
+
+                                         let mutable number = Unchecked.defaultof<System.Int32>
+                                         let mutable length = 0
+
+                                         if
+                                             System.Buffers.Text.Utf8Parser.TryParse (
+                                                 System.ReadOnlySpan<System.Byte> bytes,
+                                                 &number,
+                                                 &length
+                                             )
+                                             && length = bytes.Length
+                                         then
+                                             number
+                                         else
+                                             reraise ()
+                                     else
+                                         reraise ()
+                                 else
+                                     reraise ())
+                    )
+                    |> Array.ofSeq
+
+            let arg_13 =
+                match node.["list"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("list")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type double) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             try
+                                 elt.AsValue().GetValue<System.Double> ()
+                             with :? System.InvalidOperationException as exc ->
+                                 if exc.Message.Contains "cannot be converted to" then
+                                     if
+                                         System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                     then
+                                         match elt.AsValue().GetValue<string> () with
+                                         | "NaN" -> System.Double.NaN
+                                         | "Infinity" -> System.Double.PositiveInfinity
+                                         | "-Infinity" -> System.Double.NegativeInfinity
+                                         | text ->
+                                             let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                             let mutable number = Unchecked.defaultof<System.Double>
+                                             let mutable length = 0
+
+                                             if
+                                                 System.Buffers.Text.Utf8Parser.TryParse (
+                                                     System.ReadOnlySpan<System.Byte> bytes,
+                                                     &number,
+                                                     &length
+                                                 )
+                                                 && length = bytes.Length
+                                                 && not (System.Double.IsNaN (number))
+                                                 && not (System.Double.IsInfinity (number))
+                                             then
+                                                 number
+                                             else
+                                                 reraise ()
+                                     else
+                                         reraise ()
+                                 else
+                                     reraise ())
+                    )
+                    |> List.ofSeq
+
+            let arg_12 =
+                match node.["nullable"] |> Option.ofObj with
+                | None -> System.Nullable ()
+                | Some v ->
+                    try
+                        v.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (v.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+                    |> System.Nullable
+
+            let arg_11 =
+                match node.["measured"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("measured")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Double.NaN
+                                | "Infinity" -> System.Double.PositiveInfinity
+                                | "-Infinity" -> System.Double.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Double>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Double.IsNaN (number))
+                                        && not (System.Double.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+                    |> LanguagePrimitives.FloatWithMeasure
+
+            let arg_10 =
+                match node.["decimal"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("decimal")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Decimal> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Decimal>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_9 =
+                match node.["float32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("float32")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Single> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Single.NaN
+                                | "Infinity" -> System.Single.PositiveInfinity
+                                | "-Infinity" -> System.Single.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Single>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Single.IsNaN (number))
+                                        && not (System.Single.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_8 =
+                match node.["float"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("float")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Double.NaN
+                                | "Infinity" -> System.Double.PositiveInfinity
+                                | "-Infinity" -> System.Double.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Double>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Double.IsNaN (number))
+                                        && not (System.Double.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_7 =
+                match node.["uInt64"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt64")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.UInt64> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.UInt64>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_6 =
+                match node.["uInt32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt32")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.UInt32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.UInt32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_5 =
+                match node.["uInt16"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt16")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.UInt16> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.UInt16>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_4 =
+                match node.["uInt8"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt8")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Byte> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Byte>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_3 =
+                match node.["int64"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int64")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int64> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int64>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_2 =
+                match node.["int32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int32")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_1 =
+                match node.["int16"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int16")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int16> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int16>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_0 =
+                match node.["int8"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int8")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.SByte> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.SByte>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            {
+                Int8 = arg_0
+                Int16 = arg_1
+                Int32 = arg_2
+                Int64 = arg_3
+                UInt8 = arg_4
+                UInt16 = arg_5
+                UInt32 = arg_6
+                UInt64 = arg_7
+                Float = arg_8
+                Float32 = arg_9
+                Decimal = arg_10
+                Measured = arg_11
+                Nullable = arg_12
+                List = arg_13
+                Array = arg_14
+                Map = arg_15
+                Dictionary = arg_16
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the OptionsWrittenAsStrings type
+[<AutoOpen>]
+module OptionsWrittenAsStringsJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type OptionsWrittenAsStrings with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : OptionsWrittenAsStrings =
+            let arg_4 =
+                match node.["text"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("text")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.String> ()
+
+            let arg_3 =
+                match node.["flag"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("flag")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Boolean> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                System.Boolean.Parse (node.AsValue().GetValue<string> ())
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_2 =
+                match node.["bigInt"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("bigInt")
+                        )
+                    )
+                | Some node ->
+                    System.Numerics.BigInteger.Parse (
+                        node.ToJsonString (),
+                        System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
+
+            let arg_1 =
+                match node.["nested"] |> Option.ofObj with
+                | None -> None
+                | Some v ->
+                    v.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key)
+                        let value = kvp.Value
+
+                        key,
+                        (match value with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "value",
+                                     "Expected dictionary value of type int32 option list to be non-null, but it was null"
+                                 )
+                             )
+                         | value ->
+                             value.AsArray ()
+                             |> Seq.map (fun elt ->
+                                 match elt |> Option.ofObj with
+                                 | None -> None
+                                 | Some v ->
+                                     try
+                                         v.AsValue().GetValue<System.Int32> ()
+                                     with :? System.InvalidOperationException as exc ->
+                                         if exc.Message.Contains "cannot be converted to" then
+                                             if
+                                                 System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                             then
+                                                 let bytes =
+                                                     System.Text.Encoding.UTF8.GetBytes (
+                                                         v.AsValue().GetValue<string> ()
+                                                     )
+
+                                                 let mutable number = Unchecked.defaultof<System.Int32>
+                                                 let mutable length = 0
+
+                                                 if
+                                                     System.Buffers.Text.Utf8Parser.TryParse (
+                                                         System.ReadOnlySpan<System.Byte> bytes,
+                                                         &number,
+                                                         &length
+                                                     )
+                                                     && length = bytes.Length
+                                                 then
+                                                     number
+                                                 else
+                                                     reraise ()
+                                             else
+                                                 reraise ()
+                                         else
+                                             reraise ()
+                                     |> Some
+                             )
+                             |> List.ofSeq)
+                    )
+                    |> Map.ofSeq
+                    |> Some
+
+            let arg_0 =
+                match node.["option"] |> Option.ofObj with
+                | None -> None
+                | Some v ->
+                    try
+                        v.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (v.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+                    |> Some
+
+            {
+                Option = arg_0
+                Nested = arg_1
+                BigInt = arg_2
+                Flag = arg_3
+                Text = arg_4
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the CombinedRoundTrip type
+[<AutoOpen>]
+module CombinedRoundTripJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type CombinedRoundTrip with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : CombinedRoundTrip =
+            let arg_1 =
+                match node.["b"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("b")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type int32) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             try
+                                 elt.AsValue().GetValue<System.Int32> ()
+                             with :? System.InvalidOperationException as exc ->
+                                 if exc.Message.Contains "cannot be converted to" then
+                                     if
+                                         ((NumberHandlings.Strings) : System.Text.Json.Serialization.JsonNumberHandling)
+                                             .HasFlag (
+                                                 System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                             )
+                                     then
+                                         let bytes =
+                                             System.Text.Encoding.UTF8.GetBytes (elt.AsValue().GetValue<string> ())
+
+                                         let mutable number = Unchecked.defaultof<System.Int32>
+                                         let mutable length = 0
+
+                                         if
+                                             System.Buffers.Text.Utf8Parser.TryParse (
+                                                 System.ReadOnlySpan<System.Byte> bytes,
+                                                 &number,
+                                                 &length
+                                             )
+                                             && length = bytes.Length
+                                         then
+                                             number
+                                         else
+                                             reraise ()
+                                     else
+                                         reraise ()
+                                 else
+                                     reraise ())
+                    )
+                    |> List.ofSeq
+
+            let arg_0 =
+                match node.["a"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("a")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                ((System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                  ||| System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)
+                                : System.Text.Json.Serialization.JsonNumberHandling)
+                                    .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
+                            then
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Double.NaN
+                                | "Infinity" -> System.Double.PositiveInfinity
+                                | "-Infinity" -> System.Double.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Double>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Double.IsNaN (number))
+                                        && not (System.Double.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            {
+                A = arg_0
+                B = arg_1
             }
 namespace ConsumePlugin
 

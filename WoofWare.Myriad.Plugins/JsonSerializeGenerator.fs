@@ -33,6 +33,14 @@ type internal JsonIgnoreCondition =
     | WhenWriting
     | WhenReading
 
+/// How to write a number, or each number in a collection.
+[<RequireQualifiedAccess>]
+type internal WriteNumbers =
+    | AsNumbers
+    | AsStrings
+    /// Write a string if this expression is true when the generated code runs.
+    | AsStringsIf of SynExpr
+
 [<RequireQualifiedAccess>]
 module internal JsonSerializeGenerator =
     open Fantomas.FCS.Text.Range
@@ -77,6 +85,30 @@ module internal JsonSerializeGenerator =
         |> SynExpr.createLambda "field"
         |> fun e -> e, false
 
+    /// `fun field -> {value as a string}`, for a number. This is the same text as System.Text.Json writes.
+    let private createNumberAsString (fieldType : SynType) (numberType : LongIdent) : SynExpr =
+        let format =
+            match List.last(numberType).idText with
+            // .NET Framework loses some digits with any other format.
+            | "Double"
+            | "Single" -> "R"
+            | _ -> "G"
+
+        // F# doesn't let us call this method directly if the number has a unit of measure.
+        SynExpr.createIdent "field"
+        |> SynExpr.upcast' (SynType.createLongIdent' [ "System" ; "IFormattable" ])
+        |> SynExpr.paren
+        |> SynExpr.callMethodArg
+            "ToString"
+            (SynExpr.tuple
+                [
+                    SynExpr.CreateConst format
+                    SynExpr.createLongIdent [ "System" ; "Globalization" ; "CultureInfo" ; "InvariantCulture" ]
+                ])
+        |> SynExpr.paren
+        |> createValue fieldType (SynType.named "string")
+        |> fst
+
     /// Upcast `node` to `JsonNode`, unless it already is one: F# warns of a needless upcast.
     let private asJsonNode (isJsonNode : bool) (node : SynExpr) : SynExpr =
         if isJsonNode then
@@ -86,7 +118,7 @@ module internal JsonSerializeGenerator =
             |> SynExpr.upcast' (SynType.createLongIdent' [ "System" ; "Text" ; "Json" ; "Nodes" ; "JsonNode" ])
 
     /// The output of this will be an *optional* JsonNode.
-    let rec serializeNodeNullable (fieldType : SynType) : SynExpr * bool =
+    let rec serializeNodeNullable (numbers : WriteNumbers) (fieldType : SynType) : SynExpr * bool =
         match fieldType with
         | NullableType ty ->
             // fun field -> if field.HasValue then {serializeNode ty} field.Value else JsonValue.Create null
@@ -96,7 +128,7 @@ module internal JsonSerializeGenerator =
                     $"We don't support nested nullable types, because we can't tell the difference between None and Some None: %s{SynType.toHumanReadableString ty}"
             | JsonNodeWithNullability.CannotBeNull ->
 
-            let inner, innerIsJsonNode = serializeNodeNonNullable ty
+            let inner, innerIsJsonNode = serializeNodeNonNullable numbers ty
 
             SynExpr.createLongIdent [ "field" ; "Value" ]
             |> SynExpr.pipeThroughFunction inner
@@ -116,7 +148,7 @@ module internal JsonSerializeGenerator =
             let noneClause = jsonNull () |> SynMatchClause.create (SynPat.named "None")
 
             let someClause =
-                let inner, innerIsJsonNode = serializeNodeNonNullable ty
+                let inner, innerIsJsonNode = serializeNodeNonNullable numbers ty
 
                 SynExpr.pipeThroughFunction inner (SynExpr.createIdent "field")
                 |> asJsonNode innerIsJsonNode
@@ -131,29 +163,45 @@ module internal JsonSerializeGenerator =
 
     /// Serialise the expression `value`, which has type `fieldType`, to something we can add to a JsonObject or a
     /// JsonArray.
-    and serializeNode (fieldType : SynType) (value : SynExpr) : SynExpr =
+    and serializeNode (numbers : WriteNumbers) (fieldType : SynType) (value : SynExpr) : SynExpr =
         // Pipe the value in, so that F# knows its type before it reaches something like `field.HasValue`. This matters
         // even for a collection which has no such thing itself, as a collection inside it might.
         match JsonNodeWithNullability.Identify fieldType with
-        | CannotBeNull -> SynExpr.pipeThroughFunction (fst (serializeNodeNonNullable fieldType)) value
+        | CannotBeNull -> SynExpr.pipeThroughFunction (fst (serializeNodeNonNullable numbers fieldType)) value
         | Nullable ->
             value
-            |> SynExpr.pipeThroughFunction (fst (serializeNodeNullable fieldType))
+            |> SynExpr.pipeThroughFunction (fst (serializeNodeNullable numbers fieldType))
             |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "Option" ; "toObj" ])
 
     /// Given `input.Ident`, for example, choose how to add it to the ambient `node`.
     /// The result is a line like `(fun ident -> InnerType.toJsonNode ident)` or `(fun ident -> JsonValue.Create ident)`.
     /// Returns also a bool which is true if the resulting SynExpr represents something of type JsonNode.
-    and serializeNodeNonNullable (fieldType : SynType) : SynExpr * bool =
+    and serializeNodeNonNullable (numbers : WriteNumbers) (fieldType : SynType) : SynExpr * bool =
         // TODO: serialization format for DateTime etc
         match fieldType with
         | OptionType _
         | NullableType _ ->
             failwith $"Tried to treat the type %s{SynType.toHumanReadableString fieldType} as non-nullable"
+        | NumberType numberType
+        | Measure (_, numberType) ->
+            let asNumber, _ = SynExpr.createIdent "field" |> createValue fieldType fieldType
+
+            match (List.last numberType).idText, numbers with
+            // System.Text.Json doesn't allow the attribute on a `bool`.
+            | "Boolean", _
+            | _, WriteNumbers.AsNumbers -> asNumber
+            | _, WriteNumbers.AsStrings -> createNumberAsString fieldType numberType
+            | _, WriteNumbers.AsStringsIf condition ->
+                // fun field -> if {condition} then field |> {asString} else field |> {asNumber}
+                let writeWith (write : SynExpr) : SynExpr =
+                    SynExpr.createIdent "field" |> SynExpr.pipeThroughFunction write
+
+                writeWith (createNumberAsString fieldType numberType)
+                |> SynExpr.ifThenElse condition (writeWith asNumber)
+                |> SynExpr.createLambda "field"
+            |> fun e -> e, false
         | DateOnly
         | DateTime
-        | NumberType _
-        | Measure _
         | PrimitiveType _
         | Guid
         | Uri ->
@@ -210,7 +258,7 @@ module internal JsonSerializeGenerator =
                     SynExpr.createIdent "field",
                     SynExpr.applyFunction
                         (SynExpr.createLongIdent [ "arr" ; "Add" ])
-                        (SynExpr.paren (serializeNode ty (SynExpr.createIdent "mem"))),
+                        (SynExpr.paren (serializeNode numbers ty (SynExpr.createIdent "mem"))),
                     range0
                 )
                 SynExpr.createIdent "arr"
@@ -272,7 +320,7 @@ module internal JsonSerializeGenerator =
                                            (SynExpr.CreateConst
                                                "A map key unexpectedly yielded null when we `ToString`'ed it. Map keys must yield non-null strings on `ToString`.")
 
-                                serializeNode valueType (SynExpr.createIdent "value")
+                                serializeNode numbers valueType (SynExpr.createIdent "value")
                             ])
                     |> SynExpr.createLet [ SynBinding.basic [ Ident.create "key" ] [] keyAsString ],
                     range0
@@ -396,7 +444,13 @@ module internal JsonSerializeGenerator =
 
     /// propertyName is probably a string literal, but it could be a [<Literal>] variable
     /// `node.Add ({propertyName}, {toJsonNode})`
-    let createSerializeRhsRecord (propertyName : SynExpr) (fieldId : Ident) (fieldType : SynType) : SynExpr =
+    let createSerializeRhsRecord
+        (numbers : WriteNumbers)
+        (propertyName : SynExpr)
+        (fieldId : Ident)
+        (fieldType : SynType)
+        : SynExpr
+        =
         let isNullableField =
             match JsonNodeWithNullability.Identify fieldType with
             | CannotBeNull -> false
@@ -405,13 +459,13 @@ module internal JsonSerializeGenerator =
         let serialised =
             if isNullableField then
                 let value =
-                    serializeNodeNullable fieldType
+                    serializeNodeNullable numbers fieldType
                     |> fst
                     |> SynExpr.pipeThroughFunction (SynExpr.createLongIdent [ "Option" ; "toObj" ])
 
                 SynExpr.pipeThroughFunction value (SynExpr.createLongIdent' [ Ident.create "input" ; fieldId ])
             else
-                let value = serializeNodeNonNullable fieldType |> fst
+                let value = serializeNodeNonNullable numbers fieldType |> fst
                 SynExpr.pipeThroughFunction value (SynExpr.createLongIdent' [ Ident.create "input" ; fieldId ])
 
         [ propertyName ; SynExpr.paren serialised ]
@@ -432,6 +486,59 @@ module internal JsonSerializeGenerator =
 
             sb.ToString () |> StringConstant.create
         | Some name -> StringConstant.escapeWithin name.ArgExpr
+
+    /// Which flags this expression has, such as `JsonNumberHandling.WriteAsString ||| JsonNumberHandling.Strict`.
+    /// None if we can't tell, because there's a constant in it, for example.
+    let rec private getNumberHandlingFlags (expr : SynExpr) : string list option =
+        match SynExpr.stripOptionalParen expr with
+        | SynExpr.LongIdent (_, SynLongIdent (ident, _, _), _, _) ->
+            match ident |> List.rev |> List.map _.idText with
+            | ("Strict" | "AllowReadingFromString" | "WriteAsString" | "AllowNamedFloatingPointLiterals" as flag) :: "JsonNumberHandling" :: _ ->
+                Some [ flag ]
+            | _ -> None
+        | SynExpr.App (_, _, SynExpr.App (_, true, SynExpr.LongIdent (longDotId = op), left, _), right, _) when
+            SynLongIdent.toString op = "op_BitwiseOr"
+            ->
+            match getNumberHandlingFlags left, getNumberHandlingFlags right with
+            | Some left, Some right -> Some (left @ right)
+            | _ -> None
+        | _ -> None
+
+    /// What the `[<JsonNumberHandling>]` attribute says about writing numbers.
+    let getWriteNumbers (attrs : SynAttribute list) : WriteNumbers =
+        match attrs |> List.tryFind (AstHelper.isAttributeNamed "JsonNumberHandling") with
+        | None -> WriteNumbers.AsNumbers
+        | Some attr ->
+
+        let arg =
+            match SynExpr.stripOptionalParen attr.ArgExpr with
+            // `handling = value` names the argument of the constructor.
+            | SynExpr.App (_,
+                           _,
+                           SynExpr.App (_, true, SynExpr.LongIdent (longDotId = op), SynExpr.Ident name, _),
+                           value,
+                           _) when SynLongIdent.toString op = "op_Equality" && name.idText = "handling" ->
+                SynExpr.stripOptionalParen value
+            | arg -> arg
+
+        match getNumberHandlingFlags arg with
+        | Some flags ->
+            if List.contains "WriteAsString" flags then
+                WriteNumbers.AsStrings
+            else
+                WriteNumbers.AsNumbers
+        | None ->
+            let numberHandling =
+                [ "System" ; "Text" ; "Json" ; "Serialization" ; "JsonNumberHandling" ]
+
+            // (({arg}) : JsonNumberHandling).HasFlag (JsonNumberHandling.WriteAsString)
+            SynExpr.paren arg
+            |> SynExpr.typeAnnotate (SynType.createLongIdent' numberHandling)
+            |> SynExpr.paren
+            |> SynExpr.callMethodArg
+                "HasFlag"
+                (SynExpr.createLongIdent (numberHandling @ [ "WriteAsString" ]) |> SynExpr.paren)
+            |> WriteNumbers.AsStringsIf
 
     let getIsJsonExtension (attrs : SynAttribute list) : bool =
         attrs
@@ -606,6 +713,7 @@ module internal JsonSerializeGenerator =
             refuseJsonConverter (fun _ -> false) typeName fieldData
             let propertyName = getPropertyName fieldData.Ident fieldData.Attrs
             let isJsonExtension = getIsJsonExtension fieldData.Attrs
+            let numbers = getWriteNumbers fieldData.Attrs
 
             if isJsonExtension then
                 let valType =
@@ -613,7 +721,7 @@ module internal JsonSerializeGenerator =
                     | DictionaryType (String, v) -> v
                     | _ -> failwith "Expected JsonExtensionData to be a Dictionary<string, something>"
 
-                let serialised = serializeNode valType (SynExpr.createIdent "value")
+                let serialised = serializeNode numbers valType (SynExpr.createIdent "value")
 
                 SynExpr.createIdent "node"
                 |> SynExpr.callMethodArg "Add" (SynExpr.tuple [ SynExpr.createIdent "key" ; serialised ])
@@ -623,7 +731,7 @@ module internal JsonSerializeGenerator =
                         (SynArgPats.create [ SynPat.named "key" ; SynPat.named "value" ]))
                     (SynExpr.createLongIdent' [ Ident.create "input" ; fieldData.Ident ])
             else
-                createSerializeRhsRecord propertyName fieldData.Ident fieldData.Type
+                createSerializeRhsRecord numbers propertyName fieldData.Ident fieldData.Type
             |> unlessIgnoredNull typeName fieldData condition
             |> Some
         )
@@ -675,7 +783,8 @@ module internal JsonSerializeGenerator =
                 |> List.map (fun (fieldData, caseName) ->
                     let propertyName = getPropertyName (Option.get fieldData.Ident) fieldData.Attrs
 
-                    let node = serializeNode fieldData.Type (SynExpr.createIdent caseName)
+                    let node =
+                        serializeNode WriteNumbers.AsNumbers fieldData.Type (SynExpr.createIdent caseName)
 
                     [ propertyName ; node ]
                     |> SynExpr.tuple

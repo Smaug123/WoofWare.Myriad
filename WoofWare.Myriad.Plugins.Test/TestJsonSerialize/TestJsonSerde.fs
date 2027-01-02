@@ -238,6 +238,164 @@ module TestJsonSerde =
             let read = node.ToJsonString () |> JsonNode.Parse |> MapsFromUri.jsonParse
             read.Map.Keys |> Seq.toList |> shouldEqual [ uri ]
 
+    let private camelCase =
+        JsonSerializerOptions (PropertyNamingPolicy = JsonNamingPolicy.CamelCase)
+
+    /// Check that the two are the same JSON: that they have the same structure and the same strings, and that their
+    /// numbers are spelled in the same way.
+    let private shouldBeSameJson (expected : string) (actual : JsonNode) : unit =
+        // This evens out the ways to escape a character.
+        let normalise (json : string) : string =
+            (JsonNode.Parse json |> Unchecked.nonNull).ToJsonString ()
+
+        actual.ToJsonString () |> normalise |> shouldEqual (normalise expected)
+
+    [<Test>]
+    let ``WriteAsString writes the same strings as System.Text.Json, and we can read them`` () =
+        let gen =
+            gen {
+                let! int8 = ArbMap.generate<int8> ArbMap.defaults
+                let! int16 = ArbMap.generate<int16> ArbMap.defaults
+                let! int32 = Gen.choose (Int32.MinValue, Int32.MaxValue)
+                let! int64 = ArbMap.generate<int64> ArbMap.defaults
+                let! uint8 = ArbMap.generate<uint8> ArbMap.defaults
+                let! uint16 = ArbMap.generate<uint16> ArbMap.defaults
+                let! uint32 = ArbMap.generate<uint32> ArbMap.defaults
+                let! uint64 = ArbMap.generate<uint64> ArbMap.defaults
+                // This includes NaN and the infinities.
+                let! float = ArbMap.generate<float> ArbMap.defaults
+                let! float32 = ArbMap.generate<float32> ArbMap.defaults
+                let! decimal = ArbMap.generate<decimal> ArbMap.defaults
+                let! measured = ArbMap.generate<float> ArbMap.defaults
+                let! nullable = Gen.elements [ Nullable () ; Nullable int32 ]
+                let! list = ArbMap.generate<float list> ArbMap.defaults
+                let! array = ArbMap.generate<int array> ArbMap.defaults
+                let! map = ArbMap.generate<decimal list> ArbMap.defaults
+                let! dictionary = ArbMap.generate<int list> ArbMap.defaults
+
+                let keyed (values : 'a list) : (string * 'a) list =
+                    values |> List.mapi (fun i value -> $"key%i{i}", value)
+
+                return
+                    {
+                        Int8 = int8
+                        Int16 = int16
+                        Int32 = int32
+                        Int64 = int64
+                        UInt8 = uint8
+                        UInt16 = uint16
+                        UInt32 = uint32
+                        UInt64 = uint64
+                        Float = float
+                        Float32 = float32
+                        Decimal = decimal
+                        Measured = measured * 1.0<measure>
+                        Nullable = nullable
+                        List = list
+                        Array = array
+                        Map = keyed map |> Map.ofList
+                        Dictionary = keyed dictionary |> dict |> Dictionary
+                    }
+            }
+
+        let property (value : WrittenAsStrings) : unit =
+            let actual = WrittenAsStrings.toJsonNode value
+            let expected = JsonSerializer.Serialize (value, camelCase)
+            shouldBeSameJson expected actual
+
+            // System.Text.Json refuses to read these strings unless we add another flag, but we do read them. Compare
+            // the results as JSON, because a NaN and a Dictionary have no useful equality.
+            WrittenAsStrings.jsonParse actual
+            |> WrittenAsStrings.toJsonNode
+            |> shouldBeSameJson expected
+
+        Check.One (Config.QuickThrowOnFailure.WithMaxTest 1000, Prop.forAll (Arb.fromGen gen) property)
+
+        // Make sure that we try the extremes.
+        for float in
+            [
+                0.0
+                -0.0
+                Double.MaxValue
+                Double.MinValue
+                Double.Epsilon
+                1e15
+                1e16
+                1e-5
+                nan
+                infinity
+                -infinity
+            ] do
+            Gen.sample 1 gen
+            |> Array.iter (fun value ->
+                { value with
+                    Float = float
+                    Float32 = float32<float> float
+                }
+                |> property
+            )
+
+    [<Test>]
+    let ``WriteAsString reaches inside options, and leaves alone what is not a number`` () =
+        let value =
+            {
+                Option = Some 1
+                Nested = Some (Map.ofList [ "key", [ Some 2 ; None ] ])
+                BigInt = 3I
+                Flag = true
+                Text = "text"
+            }
+
+        let node = OptionsWrittenAsStrings.toJsonNode value
+
+        node
+        |> shouldBeSameJson
+            """{"option": "1", "nested": {"key": ["2", null]}, "bigInt": 3, "flag": true, "text": "text"}"""
+
+        OptionsWrittenAsStrings.jsonParse node |> shouldEqual value
+
+        let empty =
+            { value with
+                Option = None
+                Nested = None
+            }
+
+        OptionsWrittenAsStrings.toJsonNode empty
+        |> OptionsWrittenAsStrings.jsonParse
+        |> shouldEqual empty
+
+    [<Test>]
+    let ``Only WriteAsString makes us write a number as a string`` () =
+        let value : NumberHandlingWhenWriting =
+            {
+                Strict = 1
+                Reading = 2
+                ReadingAndNamed = 3
+                Combined = 4
+                ConstantStrings = 5
+                ConstantNumbers = 6
+                ConstantAndName = 7
+                Enum = [ 8 ]
+                Named = 9
+                NamedConstant = 10
+            }
+
+        NumberHandlingWhenWriting.toJsonNode value
+        |> shouldBeSameJson (JsonSerializer.Serialize (value, camelCase))
+
+    [<Test>]
+    let ``Combined flags roundtrip`` () =
+        for a in [ 1.5 ; 1e300 ; infinity ; -0.0 ] do
+            let value : CombinedRoundTrip =
+                {
+                    A = a
+                    B = [ 1 ; -2 ]
+                }
+
+            let node = CombinedRoundTrip.toJsonNode value
+            node.ToJsonString().Contains "\"b\":[\"1\",\"-2\"]" |> shouldEqual true
+            CombinedRoundTrip.jsonParse node |> shouldEqual value
+
     [<Test>]
     let ``Collections inside collections roundtrip`` () =
         let time = DateTimeOffset (2024, 7, 1, 17, 54, 0, TimeSpan.FromHours 1.0)
@@ -854,9 +1012,6 @@ module TestJsonSerde =
         let actual = OuterCollectRemaining.toJsonNode toWrite |> fun s -> s.ToJsonString ()
 
         actual |> shouldEqual expected
-
-    let private camelCase =
-        JsonSerializerOptions (PropertyNamingPolicy = JsonNamingPolicy.CamelCase)
 
     [<Test>]
     let ``JsonIgnore leaves out the same fields as System.Text.Json does`` ([<Values>] isNull : bool) =
