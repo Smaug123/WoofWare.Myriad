@@ -473,8 +473,19 @@ module internal JsonSerializeGenerator =
             |> SynBinding.withXmlDoc xmlDoc
             |> SynModuleDecl.createLet
 
-    let recordModule (spec : JsonSerializeOutputSpec) (_typeName : LongIdent) (fields : SynField list) =
+    /// Fail if more than one of these fields has `[<JsonExtensionData>]`, as System.Text.Json does.
+    let refuseTwoExtensionFields (typeName : LongIdent) (fields : SynFieldData<Ident> list) : unit =
+        match fields |> List.filter (fun field -> getIsJsonExtension field.Attrs) with
+        | first :: second :: _ ->
+            let typeName = typeName |> List.map _.idText |> String.concat "."
+
+            failwith
+                $"The fields '%s{first.Ident.idText}' and '%s{second.Ident.idText}' of the type '%s{typeName}' both have [<JsonExtensionData>]. Only one field can hold the extension data."
+        | _ -> ()
+
+    let recordModule (spec : JsonSerializeOutputSpec) (typeName : LongIdent) (fields : SynField list) =
         let fields = fields |> List.map SynField.extractWithIdent
+        refuseTwoExtensionFields typeName fields
 
         fields
         |> List.map (fun fieldData ->
