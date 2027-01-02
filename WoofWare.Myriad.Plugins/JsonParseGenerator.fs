@@ -13,16 +13,23 @@ type internal JsonParseOutputSpec =
 module internal JsonParseGenerator =
     open Fantomas.FCS.Text.Range
 
+    /// What to do with a number which is in quotes.
+    [<RequireQualifiedAccess>]
+    type QuotedNumbers =
+        | Refuse
+        /// Accept only "NaN", "Infinity" and "-Infinity".
+        | OnlyNamed
+        /// Accept any number if this expression is true when the generated code runs.
+        | AcceptIf of SynExpr
+
     type JsonParseOption =
         {
-            /// A condition, to be written into the generated code, which says whether to accept a number in quotes.
-            /// None means that we never do.
-            ReadNumberFromStringIf : SynExpr option
+            QuotedNumbers : QuotedNumbers
         }
 
         static member None =
             {
-                ReadNumberFromStringIf = None
+                QuotedNumbers = QuotedNumbers.Refuse
             }
 
     /// (match {indexed} with | null -> raise (System.Collections.Generic.KeyNotFoundException ({propertyName} not found)) | v -> v)
@@ -129,6 +136,106 @@ module internal JsonParseGenerator =
         | "Boolean" -> SynExpr.applyFunction parse (SynExpr.paren text)
         | _ -> SynExpr.tuple [ text ; invariantCulture ] |> SynExpr.applyFunction parse
 
+    /// Read a number from a string as System.Text.Json does, and with the same parser. `Int32.Parse` and so on are more
+    /// lenient: for example, they can allow spaces, and the commas in "1,000". The result is only valid in an exception
+    /// handler, because it calls `reraise` if the string isn't a number.
+    ///
+    /// If `onlyNamed`, then the type must be a floating-point one, and we only accept "NaN", "Infinity" and "-Infinity".
+    let private parseQuotedNumber (onlyNamed : bool) (typeName : LongIdent) (text : SynExpr) : SynExpr =
+        let onType (name : string) : SynExpr =
+            List.append typeName [ Ident.create name ] |> SynExpr.createLongIdent'
+
+        // let bytes = System.Text.Encoding.UTF8.GetBytes ({text})
+        // let mutable number = Unchecked.defaultof<{typeName}>
+        // let mutable length = 0
+        // if Utf8Parser.TryParse (ReadOnlySpan<System.Byte> bytes, &number, &length) && length = bytes.Length && {condition} then
+        //     number
+        // else
+        //     reraise ()
+        let parse (condition : SynExpr option) (text : SynExpr) : SynExpr =
+            let letMutable (name : string) (value : SynExpr) (body : SynExpr) : SynExpr =
+                SynExpr.createLet
+                    [
+                        SynBinding.basic [ Ident.create name ] [] value
+                        |> SynBinding.withMutability true
+                    ]
+                    body
+
+            let addressOf (name : string) : SynExpr =
+                SynExpr.AddressOf (true, SynExpr.createIdent name, range0, range0)
+
+            let isNumber =
+                SynExpr.tuple
+                    [
+                        SynExpr.createIdent "bytes"
+                        |> SynExpr.applyFunction (
+                            SynExpr.createLongIdent [ "System" ; "ReadOnlySpan" ]
+                            |> SynExpr.typeApp [ SynType.createLongIdent' [ "System" ; "Byte" ] ]
+                        )
+                        addressOf "number"
+                        addressOf "length"
+                    ]
+                |> SynExpr.applyFunction (
+                    SynExpr.createLongIdent [ "System" ; "Buffers" ; "Text" ; "Utf8Parser" ; "TryParse" ]
+                )
+
+            let isWholeString =
+                SynExpr.equals (SynExpr.createIdent "length") (SynExpr.createLongIdent [ "bytes" ; "Length" ])
+
+            let conditions =
+                isNumber :: isWholeString :: Option.toList condition
+                |> List.reduce SynExpr.booleanAnd
+
+            SynExpr.createIdent "number"
+            |> SynExpr.ifThenElse conditions SynExpr.reraise
+            |> letMutable "length" (SynExpr.CreateConst 0)
+            |> letMutable
+                "number"
+                (SynExpr.createLongIdent [ "Unchecked" ; "defaultof" ]
+                 |> SynExpr.typeApp [ SynType.createLongIdent typeName ])
+            |> SynExpr.createLet
+                [
+                    SynExpr.paren text
+                    |> SynExpr.applyFunction (
+                        SynExpr.createLongIdent [ "System" ; "Text" ; "Encoding" ; "UTF8" ; "GetBytes" ]
+                    )
+                    |> SynBinding.basic [ Ident.create "bytes" ] []
+                ]
+
+        match List.last(typeName).idText with
+        | "Double"
+        | "Single" ->
+            let named (name : string) (value : string) : SynMatchClause =
+                SynMatchClause.create
+                    (SynPat.createConst (SynConst.String (name, SynStringKind.Regular, range0)))
+                    (onType value)
+
+            // The parser gives infinity if the number is too big.
+            let isFinite =
+                let isNot (test : string) : SynExpr =
+                    SynExpr.createIdent "number"
+                    |> SynExpr.paren
+                    |> SynExpr.applyFunction (onType test)
+                    |> SynExpr.paren
+                    |> SynExpr.applyFunction (SynExpr.createIdent "not")
+
+                SynExpr.booleanAnd (isNot "IsNaN") (isNot "IsInfinity")
+
+            [
+                named "NaN" "NaN"
+                named "Infinity" "PositiveInfinity"
+                named "-Infinity" "NegativeInfinity"
+                if onlyNamed then
+                    SynMatchClause.create (SynPat.named "_") SynExpr.reraise
+                else
+                    parse (Some isFinite) (SynExpr.createIdent "text")
+                    |> SynMatchClause.create (SynPat.named "text")
+            ]
+            |> SynExpr.createMatch text
+        // System.Text.Json doesn't allow the attribute on a `bool`, but we do.
+        | "Boolean" -> parseInvariant typeName text
+        | _ -> parse None text
+
     /// fun kvp -> let key = {key(kvp)} in let value = {value(kvp)} in (key, value))
     /// The inputs will be fed with appropriate SynExprs to apply them to the `kvp.Key` and `kvp.Value` args.
     let dictionaryMapper
@@ -196,18 +303,35 @@ module internal JsonParseGenerator =
         =
         let basic = asValueGetValueIdent propertyName typeName node
 
-        match options.ReadNumberFromStringIf with
+        let isFloatingPoint =
+            match List.last(typeName).idText with
+            | "Double"
+            | "Single" -> true
+            | _ -> false
+
+        let parseQuoted =
+            let text = asValueGetValue propertyName "string" node
+
+            match options.QuotedNumbers with
+            | QuotedNumbers.Refuse -> None
+            | QuotedNumbers.OnlyNamed ->
+                if isFloatingPoint then
+                    parseQuotedNumber true typeName text |> Some
+                else
+                    None
+            | QuotedNumbers.AcceptIf condition ->
+                parseQuotedNumber false typeName text
+                |> SynExpr.ifThenElse condition SynExpr.reraise
+                |> Some
+
+        match parseQuoted with
         | None -> basic
-        | Some readFromStringIf ->
+        | Some parseQuoted ->
             let cond =
                 SynExpr.DotGet (SynExpr.createIdent "exc", range0, SynLongIdent.createS "Message", range0)
                 |> SynExpr.callMethodArg "Contains" (SynExpr.CreateConst "cannot be converted to")
 
-            let handler =
-                asValueGetValue propertyName "string" node
-                |> parseInvariant typeName
-                |> SynExpr.ifThenElse readFromStringIf SynExpr.reraise
-                |> SynExpr.ifThenElse cond SynExpr.reraise
+            let handler = parseQuoted |> SynExpr.ifThenElse cond SynExpr.reraise
 
             basic
             |> SynExpr.pipeThroughTryWith
@@ -605,18 +729,19 @@ module internal JsonParseGenerator =
             if AstHelper.isAttributeNamed "JsonNumberHandling" attr then
                 let allowReadingFromString = jsonNumberHandling "AllowReadingFromString"
 
-                let condition =
+                let quotedNumbers =
                     match SynExpr.stripOptionalParen attr.ArgExpr with
                     | SynExpr.LongIdent (_, SynLongIdent (ident, _, _), _, _) when isJsonNumberHandling ident ->
-                        if (List.last ident).idText = "Strict" then
-                            // This is how we read numbers when there is no attribute.
-                            None
-                        else
+                        match (List.last ident).idText with
+                        // This is how we read numbers when there is no attribute.
+                        | "Strict" -> QuotedNumbers.Refuse
+                        | "AllowNamedFloatingPointLiterals" -> QuotedNumbers.OnlyNamed
+                        | _ ->
 
                         // We treat every other name as `AllowReadingFromString`. That is more lenient than
-                        // System.Text.Json, which reads no strings for `WriteAsString`, and only "NaN" and the
-                        // infinities for `AllowNamedFloatingPointLiterals`.
-                        SynExpr.equals allowReadingFromString allowReadingFromString |> Some
+                        // System.Text.Json, which reads no strings for `WriteAsString`.
+                        SynExpr.equals allowReadingFromString allowReadingFromString
+                        |> QuotedNumbers.AcceptIf
                     | arg ->
                         // This is a combination of flags, or a constant, which might also be one. The annotation is for
                         // an expression such as `enum 1`, whose type F# wouldn't otherwise know.
@@ -628,10 +753,10 @@ module internal JsonParseGenerator =
                         )
                         |> SynExpr.paren
                         |> SynExpr.callMethodArg "HasFlag" (SynExpr.paren allowReadingFromString)
-                        |> Some
+                        |> QuotedNumbers.AcceptIf
 
                 {
-                    ReadNumberFromStringIf = condition
+                    QuotedNumbers = quotedNumbers
                 }
             else
                 options

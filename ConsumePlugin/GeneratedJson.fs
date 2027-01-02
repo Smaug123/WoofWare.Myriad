@@ -638,10 +638,21 @@ module ContainsNumberHandlingJsonParseExtension =
                             if
                                 System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                             then
-                                System.Int32.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -690,10 +701,21 @@ module CombinedNumberHandlingJsonParseExtension =
                                 : System.Text.Json.Serialization.JsonNumberHandling)
                                     .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
                             then
-                                System.Int32.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -717,10 +739,21 @@ module CombinedNumberHandlingJsonParseExtension =
                                 : System.Text.Json.Serialization.JsonNumberHandling)
                                     .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
                             then
-                                System.Int32.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -743,10 +776,21 @@ module CombinedNumberHandlingJsonParseExtension =
                                 ((enum 1) : System.Text.Json.Serialization.JsonNumberHandling)
                                     .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
                             then
-                                System.Int32.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -769,10 +813,21 @@ module CombinedNumberHandlingJsonParseExtension =
                                 ((NumberHandling.Combined) : System.Text.Json.Serialization.JsonNumberHandling)
                                     .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
                             then
-                                System.Int32.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -798,10 +853,28 @@ module CombinedNumberHandlingJsonParseExtension =
                                 : System.Text.Json.Serialization.JsonNumberHandling)
                                     .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
                             then
-                                System.Double.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Double.NaN
+                                | "Infinity" -> System.Double.PositiveInfinity
+                                | "-Infinity" -> System.Double.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Double>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Double.IsNaN (number))
+                                        && not (System.Double.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
                             else
                                 reraise ()
                         else
@@ -826,10 +899,21 @@ module CombinedNumberHandlingJsonParseExtension =
                                 : System.Text.Json.Serialization.JsonNumberHandling)
                                     .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
                             then
-                                System.Int32.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -854,10 +938,21 @@ module CombinedNumberHandlingJsonParseExtension =
                                 : System.Text.Json.Serialization.JsonNumberHandling)
                                     .HasFlag (System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)
                             then
-                                System.Int32.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -871,6 +966,877 @@ module CombinedNumberHandlingJsonParseExtension =
                 Enum = arg_4
                 Typed = arg_5
                 OnlyWrites = arg_6
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the QuotedNumbers type
+[<AutoOpen>]
+module QuotedNumbersJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type QuotedNumbers with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : QuotedNumbers =
+            let arg_14 =
+                match node.["map"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("map")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key)
+                        let value = kvp.Value
+
+                        key,
+                        (match value with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "value",
+                                     "Expected dictionary value of type decimal to be non-null, but it was null"
+                                 )
+                             )
+                         | value ->
+                             try
+                                 value.AsValue().GetValue<System.Decimal> ()
+                             with :? System.InvalidOperationException as exc ->
+                                 if exc.Message.Contains "cannot be converted to" then
+                                     if
+                                         System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                     then
+                                         let bytes =
+                                             System.Text.Encoding.UTF8.GetBytes (value.AsValue().GetValue<string> ())
+
+                                         let mutable number = Unchecked.defaultof<System.Decimal>
+                                         let mutable length = 0
+
+                                         if
+                                             System.Buffers.Text.Utf8Parser.TryParse (
+                                                 System.ReadOnlySpan<System.Byte> bytes,
+                                                 &number,
+                                                 &length
+                                             )
+                                             && length = bytes.Length
+                                         then
+                                             number
+                                         else
+                                             reraise ()
+                                     else
+                                         reraise ()
+                                 else
+                                     reraise ())
+                    )
+                    |> Map.ofSeq
+
+            let arg_13 =
+                match node.["list"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("list")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type double) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             try
+                                 elt.AsValue().GetValue<System.Double> ()
+                             with :? System.InvalidOperationException as exc ->
+                                 if exc.Message.Contains "cannot be converted to" then
+                                     if
+                                         System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                                     then
+                                         match elt.AsValue().GetValue<string> () with
+                                         | "NaN" -> System.Double.NaN
+                                         | "Infinity" -> System.Double.PositiveInfinity
+                                         | "-Infinity" -> System.Double.NegativeInfinity
+                                         | text ->
+                                             let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                             let mutable number = Unchecked.defaultof<System.Double>
+                                             let mutable length = 0
+
+                                             if
+                                                 System.Buffers.Text.Utf8Parser.TryParse (
+                                                     System.ReadOnlySpan<System.Byte> bytes,
+                                                     &number,
+                                                     &length
+                                                 )
+                                                 && length = bytes.Length
+                                                 && not (System.Double.IsNaN (number))
+                                                 && not (System.Double.IsInfinity (number))
+                                             then
+                                                 number
+                                             else
+                                                 reraise ()
+                                     else
+                                         reraise ()
+                                 else
+                                     reraise ())
+                    )
+                    |> List.ofSeq
+
+            let arg_12 =
+                match node.["nullable"] |> Option.ofObj with
+                | None -> System.Nullable ()
+                | Some v ->
+                    try
+                        v.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (v.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+                    |> System.Nullable
+
+            let arg_11 =
+                match node.["measured"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("measured")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Double.NaN
+                                | "Infinity" -> System.Double.PositiveInfinity
+                                | "-Infinity" -> System.Double.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Double>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Double.IsNaN (number))
+                                        && not (System.Double.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+                    |> LanguagePrimitives.FloatWithMeasure
+
+            let arg_10 =
+                match node.["decimal"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("decimal")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Decimal> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Decimal>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_9 =
+                match node.["float32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("float32")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Single> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Single.NaN
+                                | "Infinity" -> System.Single.PositiveInfinity
+                                | "-Infinity" -> System.Single.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Single>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Single.IsNaN (number))
+                                        && not (System.Single.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_8 =
+                match node.["float"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("float")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Double.NaN
+                                | "Infinity" -> System.Double.PositiveInfinity
+                                | "-Infinity" -> System.Double.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Double>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Double.IsNaN (number))
+                                        && not (System.Double.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_7 =
+                match node.["uInt64"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt64")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.UInt64> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.UInt64>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_6 =
+                match node.["uInt32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt32")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.UInt32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.UInt32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_5 =
+                match node.["uInt16"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt16")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.UInt16> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.UInt16>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_4 =
+                match node.["uInt8"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt8")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Byte> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Byte>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_3 =
+                match node.["int64"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int64")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int64> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int64>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_2 =
+                match node.["int32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int32")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int32> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_1 =
+                match node.["int16"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int16")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Int16> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int16>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            let arg_0 =
+                match node.["int8"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int8")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.SByte> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            if
+                                System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
+                            then
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.SByte>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
+                            else
+                                reraise ()
+                        else
+                            reraise ()
+
+            {
+                Int8 = arg_0
+                Int16 = arg_1
+                Int32 = arg_2
+                Int64 = arg_3
+                UInt8 = arg_4
+                UInt16 = arg_5
+                UInt32 = arg_6
+                UInt64 = arg_7
+                Float = arg_8
+                Float32 = arg_9
+                Decimal = arg_10
+                Measured = arg_11
+                Nullable = arg_12
+                List = arg_13
+                Map = arg_14
+            }
+namespace ConsumePlugin
+
+/// Module containing JSON parsing extension members for the QuotedNamedNumbers type
+[<AutoOpen>]
+module QuotedNamedNumbersJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type QuotedNamedNumbers with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : QuotedNamedNumbers =
+            let arg_14 =
+                match node.["map"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("map")
+                        )
+                    )
+                | Some node ->
+                    node.AsObject ()
+                    |> Seq.map (fun kvp ->
+                        let key = (kvp.Key)
+                        let value = kvp.Value
+
+                        key,
+                        (match value with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "value",
+                                     "Expected dictionary value of type decimal to be non-null, but it was null"
+                                 )
+                             )
+                         | value -> value.AsValue().GetValue<System.Decimal> ())
+                    )
+                    |> Map.ofSeq
+
+            let arg_13 =
+                match node.["list"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("list")
+                        )
+                    )
+                | Some node ->
+                    node.AsArray ()
+                    |> Seq.map (fun elt ->
+                        (match elt with
+                         | null ->
+                             raise (
+                                 System.ArgumentNullException (
+                                     "elt",
+                                     "Expected element of array (element type double) to be non-null, but found a null element"
+                                 )
+                             )
+                         | elt ->
+                             try
+                                 elt.AsValue().GetValue<System.Double> ()
+                             with :? System.InvalidOperationException as exc ->
+                                 if exc.Message.Contains "cannot be converted to" then
+                                     match elt.AsValue().GetValue<string> () with
+                                     | "NaN" -> System.Double.NaN
+                                     | "Infinity" -> System.Double.PositiveInfinity
+                                     | "-Infinity" -> System.Double.NegativeInfinity
+                                     | _ -> reraise ()
+                                 else
+                                     reraise ())
+                    )
+                    |> List.ofSeq
+
+            let arg_12 =
+                match node.["nullable"] |> Option.ofObj with
+                | None -> System.Nullable ()
+                | Some v -> v.AsValue().GetValue<System.Int32> () |> System.Nullable
+
+            let arg_11 =
+                match node.["measured"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("measured")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            match node.AsValue().GetValue<string> () with
+                            | "NaN" -> System.Double.NaN
+                            | "Infinity" -> System.Double.PositiveInfinity
+                            | "-Infinity" -> System.Double.NegativeInfinity
+                            | _ -> reraise ()
+                        else
+                            reraise ()
+                    |> LanguagePrimitives.FloatWithMeasure
+
+            let arg_10 =
+                match node.["decimal"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("decimal")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Decimal> ()
+
+            let arg_9 =
+                match node.["float32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("float32")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Single> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            match node.AsValue().GetValue<string> () with
+                            | "NaN" -> System.Single.NaN
+                            | "Infinity" -> System.Single.PositiveInfinity
+                            | "-Infinity" -> System.Single.NegativeInfinity
+                            | _ -> reraise ()
+                        else
+                            reraise ()
+
+            let arg_8 =
+                match node.["float"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("float")
+                        )
+                    )
+                | Some node ->
+                    try
+                        node.AsValue().GetValue<System.Double> ()
+                    with :? System.InvalidOperationException as exc ->
+                        if exc.Message.Contains "cannot be converted to" then
+                            match node.AsValue().GetValue<string> () with
+                            | "NaN" -> System.Double.NaN
+                            | "Infinity" -> System.Double.PositiveInfinity
+                            | "-Infinity" -> System.Double.NegativeInfinity
+                            | _ -> reraise ()
+                        else
+                            reraise ()
+
+            let arg_7 =
+                match node.["uInt64"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt64")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.UInt64> ()
+
+            let arg_6 =
+                match node.["uInt32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt32")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.UInt32> ()
+
+            let arg_5 =
+                match node.["uInt16"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt16")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.UInt16> ()
+
+            let arg_4 =
+                match node.["uInt8"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("uInt8")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Byte> ()
+
+            let arg_3 =
+                match node.["int64"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int64")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int64> ()
+
+            let arg_2 =
+                match node.["int32"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int32")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int32> ()
+
+            let arg_1 =
+                match node.["int16"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int16")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.Int16> ()
+
+            let arg_0 =
+                match node.["int8"] |> Option.ofObj with
+                | None ->
+                    raise (
+                        System.Collections.Generic.KeyNotFoundException (
+                            sprintf "Required key '%s' not found on JSON object" ("int8")
+                        )
+                    )
+                | Some node -> node.AsValue().GetValue<System.SByte> ()
+
+            {
+                Int8 = arg_0
+                Int16 = arg_1
+                Int32 = arg_2
+                Int64 = arg_3
+                UInt8 = arg_4
+                UInt16 = arg_5
+                UInt32 = arg_6
+                UInt64 = arg_7
+                Float = arg_8
+                Float32 = arg_9
+                Decimal = arg_10
+                Measured = arg_11
+                Nullable = arg_12
+                List = arg_13
+                Map = arg_14
             }
 namespace ConsumePlugin
 
@@ -920,10 +1886,21 @@ module CultureSensitiveJsonParseExtension =
                             if
                                 System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                             then
-                                System.Int32.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Int32>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -945,10 +1922,21 @@ module CultureSensitiveJsonParseExtension =
                             if
                                 System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                             then
-                                System.Decimal.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                let bytes = System.Text.Encoding.UTF8.GetBytes (node.AsValue().GetValue<string> ())
+                                let mutable number = Unchecked.defaultof<System.Decimal>
+                                let mutable length = 0
+
+                                if
+                                    System.Buffers.Text.Utf8Parser.TryParse (
+                                        System.ReadOnlySpan<System.Byte> bytes,
+                                        &number,
+                                        &length
+                                    )
+                                    && length = bytes.Length
+                                then
+                                    number
+                                else
+                                    reraise ()
                             else
                                 reraise ()
                         else
@@ -970,10 +1958,28 @@ module CultureSensitiveJsonParseExtension =
                             if
                                 System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString
                             then
-                                System.Double.Parse (
-                                    node.AsValue().GetValue<string> (),
-                                    System.Globalization.CultureInfo.InvariantCulture
-                                )
+                                match node.AsValue().GetValue<string> () with
+                                | "NaN" -> System.Double.NaN
+                                | "Infinity" -> System.Double.PositiveInfinity
+                                | "-Infinity" -> System.Double.NegativeInfinity
+                                | text ->
+                                    let bytes = System.Text.Encoding.UTF8.GetBytes (text)
+                                    let mutable number = Unchecked.defaultof<System.Double>
+                                    let mutable length = 0
+
+                                    if
+                                        System.Buffers.Text.Utf8Parser.TryParse (
+                                            System.ReadOnlySpan<System.Byte> bytes,
+                                            &number,
+                                            &length
+                                        )
+                                        && length = bytes.Length
+                                        && not (System.Double.IsNaN (number))
+                                        && not (System.Double.IsInfinity (number))
+                                    then
+                                        number
+                                    else
+                                        reraise ()
                             else
                                 reraise ()
                         else
