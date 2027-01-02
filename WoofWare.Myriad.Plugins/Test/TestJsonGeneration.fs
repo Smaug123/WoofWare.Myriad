@@ -344,6 +344,46 @@ type Foo =
                 (recordWithAttribute attribute "int option")
                 "[<JsonIgnore>] on the field 'Bar' of the type 'Foo' has an argument that we don't understand. We only understand `Condition = JsonIgnoreCondition.Foo`, where `Foo` is the name of a condition."
 
+    [<TestCase("int", true)>]
+    [<TestCase("float<kg>", true)>]
+    [<TestCase("byte list", true)>]
+    [<TestCase("byte array", false)>]
+    [<TestCase("uint8[]", false)>]
+    [<TestCase("byte<kg>[]", false)>]
+    [<TestCase("bool", false)>]
+    [<TestCase("bool list", false)>]
+    [<TestCase("int option", false)>]
+    let ``JsonNumberHandling on a record is the same as on each number in it`` (fieldType : string, applies : bool) =
+        let attribute = "[<JsonNumberHandling(JsonNumberHandling.WriteAsString)>]"
+
+        let source (onRecord : string) (onField : string) : string =
+            $"""namespace TestMe
+
+[<JsonParse ; JsonSerialize>]
+%s{onRecord}
+type Foo =
+    {{
+        %s{onField}
+        Bar : %s{fieldType}
+    }}
+"""
+
+        for name, generator in generators do
+            let actual = source attribute "" |> generate generator
+            let expected = source "" (if applies then attribute else "") |> generate generator
+            (name, actual) |> shouldEqual (name, expected)
+
+    [<Test>]
+    let ``The argument of JsonNumberHandling can have its name`` () =
+        for name, generator in generators do
+            for argument in [ "JsonNumberHandling.AllowReadingFromString" ; "Constants.handling" ] do
+                let generated (argument : string) : string =
+                    recordWithAttribute $"JsonNumberHandling(%s{argument})" "int"
+                    |> generate generator
+
+                (name, generated $"handling = %s{argument}")
+                |> shouldEqual (name, generated argument)
+
     [<TestCase("handling = JsonNumberHandling.Strict", false)>]
     [<TestCase("JsonNumberHandling.Strict", false)>]
     [<TestCase("JsonNumberHandling.Strict ||| JsonNumberHandling.AllowReadingFromString", false)>]

@@ -364,6 +364,126 @@ module TestJsonSerde =
         |> OptionsWrittenAsStrings.jsonParse
         |> shouldEqual empty
 
+    /// The names of the fields which `parse` can still read when we swap `"1"` and `1` in that field alone.
+    let private fieldsWhichReadEither (node : JsonNode) (parse : JsonNode -> unit) : string list =
+        let original = node.ToJsonString ()
+
+        let rec swap (node : JsonNode | null) : JsonNode | null =
+            match node with
+            | :? JsonArray as array -> JsonArray (array |> Seq.map swap |> Seq.toArray) :> JsonNode
+            | :? JsonObject as object ->
+                let result = JsonObject ()
+
+                for KeyValue (key, value) in object do
+                    result.Add (key, swap value)
+
+                result :> JsonNode
+            | null -> null
+            | value ->
+                match value.GetValueKind () with
+                | JsonValueKind.Number -> JsonValue.Create<string> (value.ToJsonString ()) :> JsonNode | null
+                | JsonValueKind.String ->
+                    match value.GetValue<string> () |> Int32.TryParse with
+                    | true, number -> JsonValue.Create<int> number :> JsonNode | null
+                    | false, _ -> value.DeepClone ()
+                | _ -> value.DeepClone ()
+
+        node.AsObject ()
+        |> Seq.map _.Key
+        |> Seq.toList
+        |> List.filter (fun field ->
+            let node = (JsonNode.Parse original |> Unchecked.nonNull).AsObject ()
+            let swapped = swap node.[field]
+            node.[field] <- swapped
+
+            if node.ToJsonString () = original then
+                false
+            else
+
+            try
+                JsonNode.Parse (node.ToJsonString ()) |> Unchecked.nonNull |> parse
+                true
+            with
+            | :? InvalidOperationException
+            | :? JsonException -> false
+        )
+
+    [<Test>]
+    let ``A record's number handling applies to the same fields as in System.Text.Json`` () =
+        let value : NumberHandlingOfRecord =
+            {
+                Number = 1
+                Float = 2.0
+                Measured = 3.0<measure>
+                Nullable = Nullable 4
+                List = [ 5 ]
+                Array = [| 6.0f |]
+                NullableList = [ Nullable 7L ; Nullable () ]
+                Map = Map.ofList [ "key", 8uy ]
+                Dictionary = Dictionary (dict [ "key", 9 ])
+            }
+
+        let node = NumberHandlingOfRecord.toJsonNode value
+        node |> shouldBeSameJson (JsonSerializer.Serialize (value, camelCase))
+
+        NumberHandlingOfRecord.jsonParse node
+        |> NumberHandlingOfRecord.toJsonNode
+        |> shouldBeSameJson (node.ToJsonString ())
+
+        let reads =
+            fieldsWhichReadEither node (NumberHandlingOfRecord.jsonParse >> ignore<NumberHandlingOfRecord>)
+
+        reads
+        |> shouldEqual (
+            fieldsWhichReadEither
+                node
+                (fun node ->
+                    JsonSerializer.Deserialize<NumberHandlingOfRecord> (node, camelCase)
+                    |> ignore<NumberHandlingOfRecord>
+                )
+        )
+
+        reads |> shouldEqual (node.AsObject () |> Seq.map _.Key |> Seq.toList)
+
+    [<Test>]
+    let ``A record's number handling doesn't apply to some fields, as in System.Text.Json`` () =
+        let value : NumberHandlingOfFields =
+            {
+                Strict = 1
+                Reading = 2
+                Option = Some 3
+                OptionList = [ Some 4 ]
+                ListOption = Some [ 5 ]
+                ListList = [ [ 6 ] ]
+                ListMap = Map.ofList [ "key", [ 7 ] ]
+                Record =
+                    {
+                        Header = "header"
+                        Value = "value"
+                    }
+                Flag = true
+                Text = "text"
+            }
+
+        let node = NumberHandlingOfFields.toJsonNode value
+        node |> shouldBeSameJson (JsonSerializer.Serialize (value, camelCase))
+        NumberHandlingOfFields.jsonParse node |> shouldEqual value
+
+        let reads =
+            fieldsWhichReadEither node (NumberHandlingOfFields.jsonParse >> ignore<NumberHandlingOfFields>)
+
+        reads
+        |> shouldEqual (
+            fieldsWhichReadEither
+                node
+                (fun node ->
+                    JsonSerializer.Deserialize<NumberHandlingOfFields> (node, camelCase)
+                    |> ignore<NumberHandlingOfFields>
+                )
+        )
+
+        reads |> shouldEqual [ "reading" ]
+
     [<Test>]
     let ``Only WriteAsString makes us write a number as a string`` () =
         let value : NumberHandlingWhenWriting =

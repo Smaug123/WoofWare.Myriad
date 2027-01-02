@@ -342,6 +342,43 @@ type CombinedRoundTrip =
         B : int list
     }
 
+/// Each of these fields uses the attribute of the record.
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+[<JsonNumberHandling(JsonNumberHandling.WriteAsString ||| JsonNumberHandling.AllowReadingFromString)>]
+type NumberHandlingOfRecord =
+    {
+        Number : int
+        Float : float
+        Measured : float<measure>
+        Nullable : Nullable<int>
+        List : int list
+        Array : float32 array
+        NullableList : Nullable<int64> list
+        Map : Map<string, uint8>
+        Dictionary : Dictionary<string, int>
+    }
+
+/// None of these fields uses the attribute of the record: they have their own attributes, or the wrong type.
+[<WoofWare.Myriad.Plugins.JsonSerialize true>]
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+[<JsonNumberHandling(NumberHandlings.Strings)>]
+type NumberHandlingOfFields =
+    {
+        [<JsonNumberHandling(JsonNumberHandling.Strict)>]
+        Strict : int
+        [<JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)>]
+        Reading : int
+        Option : int option
+        OptionList : int option list
+        ListOption : int list option
+        ListList : int list list
+        ListMap : Map<string, int list>
+        Record : HeaderAndValue
+        Flag : bool
+        Text : string
+    }
+
 [<WoofWare.Myriad.Plugins.JsonSerialize true>]
 type NumberHandlingWhenWriting =
     {

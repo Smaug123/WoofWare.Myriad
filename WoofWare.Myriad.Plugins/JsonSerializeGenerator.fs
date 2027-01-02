@@ -487,6 +487,55 @@ module internal JsonSerializeGenerator =
             sb.ToString () |> StringConstant.create
         | Some name -> StringConstant.escapeWithin name.ArgExpr
 
+    /// Whether System.Text.Json uses the `[<JsonNumberHandling>]` of a record for a field of this type. The type has to be
+    /// a number, or a collection of them, and each number can be in a Nullable. Anything more deeply nested doesn't count,
+    /// and nor does an option or an array of bytes.
+    let private usesNumberHandlingOfRecord (fieldType : SynType) : bool =
+        let isNumber (ty : SynType) : bool =
+            match ty with
+            | NumberType name
+            | Measure (_, name)
+            | NullableType (NumberType name)
+            | NullableType (Measure (_, name)) -> (List.last name).idText <> "Boolean"
+            | _ -> false
+
+        match fieldType with
+        // System.Text.Json writes this as a string in base 64. We don't, but there's no sense in quoting each byte.
+        | ArrayType (NumberType name)
+        | ArrayType (Measure (_, name)) when (List.last name).idText = "Byte" -> false
+        | ListType element
+        | ArrayType element
+        | IDictionaryType (_, element)
+        | DictionaryType (_, element)
+        | IReadOnlyDictionaryType (_, element)
+        | MapType (_, element) -> isNumber element
+        | ty -> isNumber ty
+
+    /// If a record has a `[<JsonNumberHandling>]` attribute, then give it to each field which that attribute affects and
+    /// which doesn't have its own.
+    let inheritNumberHandling
+        (recordAttrs : SynAttribute list)
+        (fields : SynFieldData<Ident> list)
+        : SynFieldData<Ident> list
+        =
+        let isNumberHandling = AstHelper.isAttributeNamed "JsonNumberHandling"
+
+        match recordAttrs |> List.tryFind isNumberHandling with
+        | None -> fields
+        | Some attr ->
+            fields
+            |> List.map (fun field ->
+                if
+                    List.exists isNumberHandling field.Attrs
+                    || not (usesNumberHandlingOfRecord field.Type)
+                then
+                    field
+                else
+                    { field with
+                        Attrs = attr :: field.Attrs
+                    }
+            )
+
     /// Which flags this expression has, such as `JsonNumberHandling.WriteAsString ||| JsonNumberHandling.Strict`.
     /// None if we can't tell, because there's a constant in it, for example.
     let rec private getNumberHandlingFlags (expr : SynExpr) : string list option =
@@ -504,22 +553,23 @@ module internal JsonSerializeGenerator =
             | _ -> None
         | _ -> None
 
+    /// The argument of a `[<JsonNumberHandling>]` attribute, without any parentheses around it.
+    let getNumberHandlingArg (attr : SynAttribute) : SynExpr =
+        match SynExpr.stripOptionalParen attr.ArgExpr with
+        // `handling = value` names the argument of the constructor.
+        | SynExpr.App (_, _, SynExpr.App (_, true, SynExpr.LongIdent (longDotId = op), SynExpr.Ident name, _), value, _) when
+            SynLongIdent.toString op = "op_Equality" && name.idText = "handling"
+            ->
+            SynExpr.stripOptionalParen value
+        | arg -> arg
+
     /// What the `[<JsonNumberHandling>]` attribute says about writing numbers.
     let getWriteNumbers (attrs : SynAttribute list) : WriteNumbers =
         match attrs |> List.tryFind (AstHelper.isAttributeNamed "JsonNumberHandling") with
         | None -> WriteNumbers.AsNumbers
         | Some attr ->
 
-        let arg =
-            match SynExpr.stripOptionalParen attr.ArgExpr with
-            // `handling = value` names the argument of the constructor.
-            | SynExpr.App (_,
-                           _,
-                           SynExpr.App (_, true, SynExpr.LongIdent (longDotId = op), SynExpr.Ident name, _),
-                           value,
-                           _) when SynLongIdent.toString op = "op_Equality" && name.idText = "handling" ->
-                SynExpr.stripOptionalParen value
-            | arg -> arg
+        let arg = getNumberHandlingArg attr
 
         match getNumberHandlingFlags arg with
         | Some flags ->
@@ -745,8 +795,7 @@ module internal JsonSerializeGenerator =
                 $"The fields '%s{first.Ident.idText}' and '%s{second.Ident.idText}' of the type '%s{typeName}' both have [<JsonExtensionData>]. Only one field can hold the extension data."
         | _ -> ()
 
-    let recordModule (spec : JsonSerializeOutputSpec) (typeName : LongIdent) (fields : SynField list) =
-        let fields = fields |> List.map SynField.extractWithIdent
+    let recordModule (spec : JsonSerializeOutputSpec) (typeName : LongIdent) (fields : SynFieldData<Ident> list) =
         refuseTwoExtensionFields typeName fields
 
         fields
@@ -929,8 +978,10 @@ module internal JsonSerializeGenerator =
         let (SynTypeDefn (synComponentInfo, synTypeDefnRepr, _members, _implicitCtor, _, _)) =
             typeDefn
 
-        let (SynComponentInfo (_attributes, _typeParams, _constraints, ident, _, _preferPostfix, access, _)) =
+        let (SynComponentInfo (attributes, _typeParams, _constraints, ident, _, _preferPostfix, access, _)) =
             synComponentInfo
+
+        let typeAttributes = attributes |> List.collect _.Attributes
 
         let attributes =
             if spec.ExtensionMethods then
@@ -975,9 +1026,12 @@ module internal JsonSerializeGenerator =
         let decls =
             match synTypeDefnRepr with
             | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Record (_accessibility, recordFields, _range), _) ->
-                recordFields
-                |> List.map SynField.extractWithIdent
-                |> refuseFieldsWithSameName ident
+                let recordFields =
+                    recordFields
+                    |> List.map SynField.extractWithIdent
+                    |> inheritNumberHandling typeAttributes
+
+                refuseFieldsWithSameName ident recordFields
 
                 recordModule spec ident recordFields
                 |> scaffolding spec ident (Ident.create "input")
