@@ -376,6 +376,24 @@ module internal JsonSerializeGenerator =
             )
         | _ -> trySerializeNonNullableNodeToJsonString fieldType
 
+    /// Fail if a `[<JsonConverter>]` attribute is on this field, unless `isSupported` holds of that attribute's argument.
+    /// We know nothing about the converter, so we'd write or expect different JSON from the JSON that it does.
+    let refuseJsonConverter
+        (isSupported : SynExpr -> bool)
+        (typeName : LongIdent)
+        (field : SynFieldData<Ident>)
+        : unit
+        =
+        field.Attrs
+        |> List.filter (AstHelper.isAttributeNamed "JsonConverter")
+        |> List.iter (fun attr ->
+            if not (isSupported attr.ArgExpr) then
+                let typeName = typeName |> List.map _.idText |> String.concat "."
+
+                failwith
+                    $"[<JsonConverter>] on the field '%s{field.Ident.idText}' of the type '%s{typeName}' is not supported: the generated code wouldn't use the converter."
+        )
+
     /// propertyName is probably a string literal, but it could be a [<Literal>] variable
     /// `node.Add ({propertyName}, {toJsonNode})`
     let createSerializeRhsRecord (propertyName : SynExpr) (fieldId : Ident) (fieldType : SynType) : SynExpr =
@@ -585,6 +603,7 @@ module internal JsonSerializeGenerator =
             | JsonIgnoreCondition.WhenWriting -> None
             | condition ->
 
+            refuseJsonConverter (fun _ -> false) typeName fieldData
             let propertyName = getPropertyName fieldData.Ident fieldData.Attrs
             let isJsonExtension = getIsJsonExtension fieldData.Attrs
 

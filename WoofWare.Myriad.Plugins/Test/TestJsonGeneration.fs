@@ -195,6 +195,36 @@ type Foo =
                 (name, literal, String.filter (Char.IsWhiteSpace >> not) actual)
                 |> shouldEqual (name, literal, String.filter (Char.IsWhiteSpace >> not) expected)
 
+    [<TestCase "JsonConverter(typeof<MyConverter>)">]
+    [<TestCase "System.Text.Json.Serialization.JsonConverterAttribute(typeof<MyConverter>)">]
+    [<TestCase "JsonConverter(typeof<MyConverter<JsonStringEnumConverter>>)">]
+    let ``A JsonConverter on a field is refused`` (attribute : string) =
+        for _, generator in generators do
+            let exc =
+                Assert.Throws<Exception> (fun () ->
+                    recordWithAttribute attribute "int" |> generate generator |> ignore<string>
+                )
+
+            exc.Message
+            |> shouldEqual
+                "[<JsonConverter>] on the field 'Bar' of the type 'Foo' is not supported: the generated code wouldn't use the converter."
+
+    [<TestCase "JsonConverter(typeof<JsonStringEnumConverter>)">]
+    [<TestCase "JsonConverter(typeof<JsonStringEnumConverter<MyEnum>>)">]
+    [<TestCase "JsonConverter(typeof<System.Text.Json.Serialization.JsonStringEnumConverter>)">]
+    let ``Only the parser accepts a JsonStringEnumConverter on a field`` (attribute : string) =
+        let source = recordWithAttribute attribute "MyEnum"
+
+        // The parser accepts the names of the cases anyway.
+        generate (JsonParseGenerator ()) source
+        |> shouldEqual (
+            recordWithAttribute "SomeOtherAttribute" "MyEnum"
+            |> generate (JsonParseGenerator ())
+        )
+
+        Assert.Throws<Exception> (fun () -> generate (JsonSerializeGenerator ()) source |> ignore<string>)
+        |> ignore<Exception>
+
     [<TestCase("MyJsonPropertyName \"baz\"", "int")>]
     [<TestCase("My.OtherJsonPropertyName \"baz\"", "int")>]
     [<TestCase("MyJsonExtensionData", "System.Collections.Generic.Dictionary<string, int>")>]
