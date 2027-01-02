@@ -148,6 +148,30 @@ type Foo =
 
         property |> Prop.forAll (Arb.fromGen names) |> Check.QuickThrowOnFailure
 
+    [<Test>]
+    let ``Two fields with JsonExtensionData are refused`` () =
+        let source =
+            """namespace TestMe
+
+[<JsonParse ; JsonSerialize>]
+type Foo =
+    {
+        [<JsonExtensionData>]
+        Bar : System.Collections.Generic.Dictionary<string, int>
+        Baz : int
+        [<System.Text.Json.Serialization.JsonExtensionDataAttribute>]
+        Quux : System.Collections.Generic.Dictionary<string, string>
+    }
+"""
+
+        for _, generator in generators do
+            let exc =
+                Assert.Throws<Exception> (fun () -> generate generator source |> ignore<string>)
+
+            exc.Message
+            |> shouldEqual
+                "The fields 'Bar' and 'Quux' of the type 'Foo' both have [<JsonExtensionData>]. Only one field can hold the extension data."
+
     [<TestCase "(LITERAL)">]
     [<TestCase "(LITERAL : string)">]
     [<TestCase "(LITERAL :> string)">]
