@@ -637,7 +637,9 @@ module internal JsonParseGenerator =
                 options
         )
 
-    let createRecordMaker (spec : JsonParseOutputSpec) (fields : SynFieldData<Ident> list) =
+    let createRecordMaker (spec : JsonParseOutputSpec) (typeName : LongIdent) (fields : SynFieldData<Ident> list) =
+        JsonSerializeGenerator.refuseTwoExtensionFields typeName fields
+
         let propertyFields =
             fields
             |> List.map (fun fieldData ->
@@ -912,7 +914,7 @@ module internal JsonParseGenerator =
         let decl =
             match synTypeDefnRepr with
             | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Record (_accessibility, fields, _range), _) ->
-                fields |> List.map SynField.extractWithIdent |> createRecordMaker spec
+                fields |> List.map SynField.extractWithIdent |> createRecordMaker spec ident
             | SynTypeDefnRepr.Simple (SynTypeDefnSimpleRepr.Union (_accessibility, cases, _range), _) ->
                 let optionGet (i : Ident option) =
                     match i with
