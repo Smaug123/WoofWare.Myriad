@@ -2661,6 +2661,29 @@ module SomeEnumJsonParseExtension =
             | _ -> failwith ("Unrecognised kind for enum of type: " + "SomeEnum")
 namespace ConsumePlugin
 
+/// Module containing JSON parsing extension members for the EnumWithCapitals type
+[<AutoOpen>]
+module EnumWithCapitalsJsonParseExtension =
+    /// Extension methods for JSON parsing
+    type EnumWithCapitals with
+
+        /// Parse from a JSON node.
+        static member jsonParse (node : System.Text.Json.Nodes.JsonNode) : EnumWithCapitals =
+            match node.GetValueKind () with
+            | System.Text.Json.JsonValueKind.Number -> node.AsValue().GetValue<int> () |> enum<EnumWithCapitals>
+            | System.Text.Json.JsonValueKind.String ->
+                match node.AsValue().GetValue<string> () with
+                | "Metre" -> EnumWithCapitals.Metre
+                | "metre" -> EnumWithCapitals.metre
+                | "METRE" -> EnumWithCapitals.METRE
+                | v ->
+                    match v.ToLowerInvariant () with
+                    | "metre" -> EnumWithCapitals.Metre
+                    | "second" -> EnumWithCapitals.Second
+                    | v -> failwith ("Unrecognised value for enum: " + v)
+            | _ -> failwith ("Unrecognised kind for enum of type: " + "EnumWithCapitals")
+namespace ConsumePlugin
+
 /// Module containing JSON parsing extension members for the AwkwardJsonNames type
 [<AutoOpen>]
 module AwkwardJsonNamesJsonParseExtension =

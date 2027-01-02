@@ -22,6 +22,13 @@ type SomeEnum =
     | Blah = 1
     | Thing = 0
 
+[<WoofWare.Myriad.Plugins.JsonParse true>]
+type EnumWithCapitals =
+    | Metre = 0
+    | metre = 1
+    | Second = 2
+    | METRE = 3
+
 module AwkwardStrings =
     [<Literal>]
     let Start = "start"

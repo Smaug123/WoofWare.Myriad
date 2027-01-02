@@ -4,6 +4,7 @@ open System
 open System.Collections.Generic
 open System.Text.Json
 open System.Text.Json.Nodes
+open System.Text.Json.Serialization
 open FsCheck.FSharp
 open Microsoft.FSharp.Reflection
 open NUnit.Framework
@@ -487,6 +488,17 @@ module TestJsonSerde =
 
         (AwkwardJsonCase.toJsonNode value).ToJsonString () |> shouldEqual expected
         JsonNode.Parse expected |> AwkwardJsonCase.jsonParse |> shouldEqual value
+
+    [<Test>]
+    let ``Cases of an enum which differ only in capitals are told apart as System.Text.Json does`` () =
+        let options = JsonSerializerOptions ()
+        JsonStringEnumConverter () |> options.Converters.Add
+
+        for name in [ "Metre" ; "metre" ; "METRE" ; "mEtRe" ; "Second" ; "second" ; "SECOND" ] do
+            let node = JsonValue.Create<string> name |> Unchecked.nonNull
+
+            (name, EnumWithCapitals.jsonParse node)
+            |> shouldEqual (name, JsonSerializer.Deserialize<EnumWithCapitals> (node, options))
 
     [<Test>]
     let ``Backslashes in the names of an enum's cases are kept`` () =

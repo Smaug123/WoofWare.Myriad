@@ -880,8 +880,17 @@ module internal JsonParseGenerator =
             |> SynExpr.paren
             |> SynExpr.applyFunction (SynExpr.createIdent "failwith")
 
+        /// The cases whose names differ only in capitals from another case's.
+        let ambiguous =
+            fields
+            |> List.map fst
+            |> List.groupBy _.idText.ToLowerInvariant()
+            |> List.collect (fun (_, cases) -> if cases.Length > 1 then cases else [])
+
         let parseString =
             fields
+            // If nothing matches exactly, then the first of an ambiguous group wins.
+            |> List.distinctBy (fun (ident, _) -> ident.idText.ToLowerInvariant ())
             |> List.map (fun (ident, _) ->
                 SynMatchClause.create
                     (SynPat.createConst (
@@ -895,9 +904,26 @@ module internal JsonParseGenerator =
             )
             |> fun l -> l @ [ SynMatchClause.create (SynPat.named "v") failString ]
             |> SynExpr.createMatch (
-                asValueGetValue None "string" (SynExpr.createIdent "node")
+                match ambiguous with
+                | [] -> asValueGetValue None "string" (SynExpr.createIdent "node")
+                | _ -> SynExpr.createIdent "v"
                 |> SynExpr.callMethod "ToLowerInvariant"
             )
+
+        let parseString =
+            match ambiguous with
+            | [] -> parseString
+            | _ ->
+                ambiguous
+                |> List.map (fun ident ->
+                    SynMatchClause.create
+                        (SynPat.createConst (
+                            SynConst.String (StringConstant.escape ident.idText, SynStringKind.Regular, range0)
+                        ))
+                        (SynExpr.createLongIdent' (typeName @ [ ident ]))
+                )
+                |> fun l -> l @ [ SynMatchClause.create (SynPat.named "v") parseString ]
+                |> SynExpr.createMatch (asValueGetValue None "string" (SynExpr.createIdent "node"))
 
         [
             SynMatchClause.create
