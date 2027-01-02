@@ -199,7 +199,9 @@ type Foo =
     [<TestCase("My.OtherJsonPropertyName \"baz\"", "int")>]
     [<TestCase("MyJsonExtensionData", "System.Collections.Generic.Dictionary<string, int>")>]
     [<TestCase("MyJsonNumberHandling(JsonNumberHandling.AllowReadingFromString)", "int")>]
-    let ``An attribute whose name only ends like one of ours has no effect`` (attribute : string, fieldType : string) =
+    [<TestCase("MyJsonIgnore", "int")>]
+    [<TestCase("field : JsonIgnore", "int option")>]
+    let ``An attribute which only looks like one of ours has no effect`` (attribute : string, fieldType : string) =
         for name, generator in generators do
             let actual = recordWithAttribute attribute fieldType |> generate generator
 
@@ -224,6 +226,43 @@ type Foo =
                 recordWithAttribute $"%s{attribute}%s{args}" fieldType |> generate generator
 
             (name, actual) |> shouldEqual (name, expected)
+
+    let private shouldRefuse (generator : IMyriadGenerator) (source : string) (message : string) : unit =
+        let exc =
+            Assert.Throws<Exception> (fun () -> generate generator source |> ignore<string>)
+
+        exc.Message |> shouldEqual message
+
+    [<TestCase "JsonIgnore">]
+    [<TestCase "System.Text.Json.Serialization.JsonIgnoreAttribute">]
+    [<TestCase "JsonIgnore(Condition = JsonIgnoreCondition.Always)">]
+    let ``The parser refuses to ignore a field which it has no value for`` (attribute : string) =
+        shouldRefuse
+            (JsonParseGenerator ())
+            (recordWithAttribute attribute "string")
+            "[<JsonIgnore>] on the field 'Bar' of the type 'Foo' leaves the JSON parser with no value to give to that field. Make the field an option, and it will be None; or remove the attribute, and the parser will read the field."
+
+    [<Test>]
+    let ``Conditions of JsonIgnore which we don't support are refused`` () =
+        shouldRefuse
+            (JsonParseGenerator ())
+            (recordWithAttribute "JsonIgnore(Condition = JsonIgnoreCondition.WhenReading)" "int option")
+            "[<JsonIgnore>] on the field 'Bar' of the type 'Foo' has the condition WhenReading, which the JSON parser doesn't support."
+
+        shouldRefuse
+            (JsonSerializeGenerator ())
+            (recordWithAttribute "JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)" "int")
+            "[<JsonIgnore>] on the field 'Bar' of the type 'Foo' has the condition WhenWritingDefault, which we only support on an option, a Nullable or a JsonNode."
+
+    [<TestCase "JsonIgnore(Condition = Constants.condition)">]
+    [<TestCase "JsonIgnore(Condition = JsonIgnoreCondition.Unknown)">]
+    [<TestCase "JsonIgnore(Condition = enum 1)">]
+    let ``An argument of JsonIgnore which we don't understand is refused`` (attribute : string) =
+        for _, generator in generators do
+            shouldRefuse
+                generator
+                (recordWithAttribute attribute "int option")
+                "[<JsonIgnore>] on the field 'Bar' of the type 'Foo' has an argument that we don't understand. We only understand `Condition = JsonIgnoreCondition.Foo`, where `Foo` is the name of a condition."
 
     [<TestCase "JsonNumberHandling">]
     [<TestCase "JsonNumberHandlingAttribute">]

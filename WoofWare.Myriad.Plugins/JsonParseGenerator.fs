@@ -637,6 +637,29 @@ module internal JsonParseGenerator =
                 options
         )
 
+    /// The value to give to this field without reading it, if its `[<JsonIgnore>]` attribute says not to read it.
+    let private valueIfIgnored (typeName : LongIdent) (field : SynFieldData<Ident>) : SynExpr option =
+        match JsonSerializeGenerator.getIgnoreCondition typeName field, field.Type with
+        | JsonIgnoreCondition.Never, _
+        | JsonIgnoreCondition.WhenWritingDefault, _
+        | JsonIgnoreCondition.WhenWritingNull, _
+        | JsonIgnoreCondition.WhenWriting, _ -> None
+        | JsonIgnoreCondition.Always, OptionType _ -> SynExpr.createIdent "None" |> Some
+        | JsonIgnoreCondition.Always, NullableType _ ->
+            SynExpr.createLongIdent [ "System" ; "Nullable" ]
+            |> SynExpr.applyTo (SynExpr.CreateConst ())
+            |> Some
+        | JsonIgnoreCondition.Always, _ ->
+            JsonSerializeGenerator.refuseJsonIgnore
+                typeName
+                field
+                "leaves the JSON parser with no value to give to that field. Make the field an option, and it will be None; or remove the attribute, and the parser will read the field."
+        | JsonIgnoreCondition.WhenReading, _ ->
+            JsonSerializeGenerator.refuseJsonIgnore
+                typeName
+                field
+                "has the condition WhenReading, which the JSON parser doesn't support."
+
     let createRecordMaker (spec : JsonParseOutputSpec) (typeName : LongIdent) (fields : SynFieldData<Ident> list) =
         JsonSerializeGenerator.refuseTwoExtensionFields typeName fields
 
@@ -668,9 +691,15 @@ module internal JsonParseGenerator =
                 |> List.map (fun fieldName -> SynExpr.equals (SynExpr.createIdent "key") fieldName)
                 |> List.reduce SynExpr.booleanOr
 
+        let valuesIfIgnored = fields |> List.map (valueIfIgnored typeName)
+
         let assignments =
-            List.zip fields propertyFields
-            |> List.mapi (fun i (fieldData, (propertyName, extensionDataAttr)) ->
+            List.zip3 fields propertyFields valuesIfIgnored
+            |> List.mapi (fun i (fieldData, (propertyName, extensionDataAttr), valueIfIgnored) ->
+                match valueIfIgnored with
+                | Some _ -> None
+                | None ->
+
                 let options = getParseOptions fieldData.Attrs
 
                 let accIdent = Ident.create $"arg_%i{i}"
@@ -716,16 +745,34 @@ module internal JsonParseGenerator =
                                 (SynExpr.createIdent "node" |> SynExpr.callMethod "AsObject")
                         ]
                     |> SynBinding.basic [ accIdent ] []
+                    |> Some
                 | None ->
 
                 createParseRhs options propertyName fieldData.Type
                 |> SynBinding.basic [ accIdent ] []
+                |> Some
             )
+            |> List.choose id
 
         let finalConstruction =
-            fields
-            |> List.mapi (fun i fieldData -> SynLongIdent.createI fieldData.Ident, SynExpr.createIdent $"arg_%i{i}")
+            List.zip fields valuesIfIgnored
+            |> List.mapi (fun i (fieldData, valueIfIgnored) ->
+                SynLongIdent.createI fieldData.Ident,
+                valueIfIgnored |> Option.defaultValue (SynExpr.createIdent $"arg_%i{i}")
+            )
             |> SynExpr.createRecord None
+
+        match assignments with
+        | [] ->
+            // We don't read any field, so check explicitly that this is an object.
+            [
+                SynExpr.createIdent "node"
+                |> SynExpr.callMethod "AsObject"
+                |> SynExpr.pipeThroughFunction (SynExpr.createIdent "ignore")
+                finalConstruction
+            ]
+            |> SynExpr.sequential
+        | _ ->
 
         (finalConstruction, assignments)
         ||> List.fold (fun final assignment -> SynExpr.createLet [ assignment ] final)

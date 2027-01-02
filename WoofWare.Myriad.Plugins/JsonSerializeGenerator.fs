@@ -23,6 +23,16 @@ type internal JsonNodeWithNullability =
         | NullableType _ -> JsonNodeWithNullability.Nullable
         | _ -> JsonNodeWithNullability.CannotBeNull
 
+/// When to leave a field out of the JSON: System.Text.Json's enum of the same name.
+[<RequireQualifiedAccess>]
+type internal JsonIgnoreCondition =
+    | Never
+    | Always
+    | WhenWritingDefault
+    | WhenWritingNull
+    | WhenWriting
+    | WhenReading
+
 [<RequireQualifiedAccess>]
 module internal JsonSerializeGenerator =
     open Fantomas.FCS.Text.Range
@@ -410,6 +420,87 @@ module internal JsonSerializeGenerator =
         |> List.tryFind (AstHelper.isAttributeNamed "JsonExtensionData")
         |> Option.isSome
 
+    /// Fail because we can't do what the `[<JsonIgnore>]` attribute on this field says.
+    let refuseJsonIgnore (typeName : LongIdent) (field : SynFieldData<Ident>) (reason : string) : 'a =
+        let typeName = typeName |> List.map _.idText |> String.concat "."
+        failwith $"[<JsonIgnore>] on the field '%s{field.Ident.idText}' of the type '%s{typeName}' %s{reason}"
+
+    /// What this field's `[<JsonIgnore>]` attribute says. This is `Never` if it doesn't have the attribute.
+    let getIgnoreCondition (typeName : LongIdent) (field : SynFieldData<Ident>) : JsonIgnoreCondition =
+        // `[<field : JsonIgnore>]` is an attribute of the private field which holds the value. System.Text.Json doesn't
+        // look there.
+        let isOnProperty (attr : SynAttribute) : bool =
+            match attr.Target with
+            | None -> true
+            | Some target -> target.idText = "property"
+
+        let attr =
+            field.Attrs
+            |> List.tryFind (fun attr -> AstHelper.isAttributeNamed "JsonIgnore" attr && isOnProperty attr)
+
+        match attr with
+        | None -> JsonIgnoreCondition.Never
+        | Some attr ->
+
+        let refuse () =
+            refuseJsonIgnore
+                typeName
+                field
+                "has an argument that we don't understand. We only understand `Condition = JsonIgnoreCondition.Foo`, where `Foo` is the name of a condition."
+
+        match SynExpr.stripOptionalParen attr.ArgExpr with
+        | SynExpr.Const (SynConst.Unit, _) -> JsonIgnoreCondition.Always
+        // Condition = {condition}
+        | SynExpr.App (_, _, SynExpr.App (_, true, _, SynExpr.Ident property, _), condition, _) when
+            property.idText = "Condition"
+            ->
+            match SynExpr.stripOptionalParen condition with
+            | SynExpr.LongIdent (_, SynLongIdent (ident, _, _), _, _) ->
+                match ident |> List.rev |> List.map _.idText with
+                | "Never" :: "JsonIgnoreCondition" :: _ -> JsonIgnoreCondition.Never
+                | "Always" :: "JsonIgnoreCondition" :: _ -> JsonIgnoreCondition.Always
+                | "WhenWritingDefault" :: "JsonIgnoreCondition" :: _ -> JsonIgnoreCondition.WhenWritingDefault
+                | "WhenWritingNull" :: "JsonIgnoreCondition" :: _ -> JsonIgnoreCondition.WhenWritingNull
+                | "WhenWriting" :: "JsonIgnoreCondition" :: _ -> JsonIgnoreCondition.WhenWriting
+                | "WhenReading" :: "JsonIgnoreCondition" :: _ -> JsonIgnoreCondition.WhenReading
+                | _ -> refuse ()
+            | _ -> refuse ()
+        | _ -> refuse ()
+
+    /// Do `write`, which adds this field to the JSON, unless the field is null and its `[<JsonIgnore>]` attribute says
+    /// to leave out a null.
+    let private unlessIgnoredNull
+        (typeName : LongIdent)
+        (field : SynFieldData<Ident>)
+        (condition : JsonIgnoreCondition)
+        (write : SynExpr)
+        : SynExpr
+        =
+        let leavesOutNull =
+            match condition, field.Type with
+            | JsonIgnoreCondition.WhenWritingNull, _
+            | JsonIgnoreCondition.WhenWritingDefault, OptionType _
+            | JsonIgnoreCondition.WhenWritingDefault, NullableType _
+            | JsonIgnoreCondition.WhenWritingDefault, JsonNode -> true
+            | JsonIgnoreCondition.WhenWritingDefault, _ ->
+                refuseJsonIgnore
+                    typeName
+                    field
+                    "has the condition WhenWritingDefault, which we only support on an option, a Nullable or a JsonNode."
+            | _ -> false
+
+        if leavesOutNull then
+            // This works for an option and a Nullable too: `box` turns None, and a Nullable with no value, into null.
+            let isNull =
+                SynExpr.createLongIdent' [ Ident.create "input" ; field.Ident ]
+                |> SynExpr.applyFunction (SynExpr.createIdent "box")
+                |> SynExpr.paren
+                |> SynExpr.applyFunction (SynExpr.createIdent "isNull")
+
+            SynExpr.ifThenElse isNull write (SynExpr.CreateConst ())
+        else
+            write
+
     /// `populateNode` will be inserted before we return the `node` variable.
     ///
     /// That is, we give you access to a `JsonObject` called `node`,
@@ -488,7 +579,12 @@ module internal JsonSerializeGenerator =
         refuseTwoExtensionFields typeName fields
 
         fields
-        |> List.map (fun fieldData ->
+        |> List.choose (fun fieldData ->
+            match getIgnoreCondition typeName fieldData with
+            | JsonIgnoreCondition.Always
+            | JsonIgnoreCondition.WhenWriting -> None
+            | condition ->
+
             let propertyName = getPropertyName fieldData.Ident fieldData.Attrs
             let isJsonExtension = getIsJsonExtension fieldData.Attrs
 
@@ -509,8 +605,12 @@ module internal JsonSerializeGenerator =
                     (SynExpr.createLongIdent' [ Ident.create "input" ; fieldData.Ident ])
             else
                 createSerializeRhsRecord propertyName fieldData.Ident fieldData.Type
+            |> unlessIgnoredNull typeName fieldData condition
+            |> Some
         )
-        |> SynExpr.sequential
+        |> function
+            | [] -> SynExpr.CreateConst ()
+            | writes -> SynExpr.sequential writes
         |> fun expr -> SynExpr.Do (expr, range0)
 
     let unionModule (spec : JsonSerializeOutputSpec) (typeName : LongIdent) (cases : SynUnionCase list) =
